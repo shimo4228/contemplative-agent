@@ -163,3 +163,7 @@ triage digest 2026-11-25 を推奨どおり承認: 次は部品 3（セッショ
 verdict: ask-owner
 
 11-25 の著者回答（部品 3 + 設計の選択 3 つを次の packet に）を受けて packet S60 を切る。タスクに部品 3 の完了条件の行が無いので、判断役の既定（1 日の目安 50 件 = 新規コメント + 返信、1 回の目安 = (目安 − その日の既発) ÷ その日の残りの定時回数、目安を超えた候補は新しい理由コードで残す、返信 → フィードの今の順は変えない）を digest で聞く。前提: 1 日の上限は `src/contemplative_agent/core/scheduler.py:167` の `comments_per_day - _comments_today`（本番 300）、reply key は `src/contemplative_agent/adapters/moltbook/reply_handler.py:614` の `reply:{post_id}:{comment_id}`、`src/contemplative_agent/core/report.py:150` の注記は残っている。部品 2 の後の 7 日の件数は weekly-2026-11-27 の Discarded 行: 69 / 66 / 51 / 70 / 70 / 69 / 69（50 を下回った日なし）。
+
+## 2026-11-28 著者回答 (by: owner)
+
+triage digest 2026-11-28 を推奨どおり承認: S60 を判断役の既定で開始する（1 日の目安 50 件 = 新規コメント + 返信の合計、1 回の目安 = (目安 − その日の既発) ÷ その日の残りの定時回数（JST 0/6/12/18 の 4 回）、目安を超えた候補は `not_reached_session_quota`、返信 → フィードの順は変えない）。設計の選択 3 つも同じ packet。

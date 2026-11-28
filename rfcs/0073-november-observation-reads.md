@@ -1,9 +1,9 @@
 ---
 title: 挙動を変えた後の 11 月の読みと ADR-0080 追補（2026-11）
-state: blocked
-state_since: 2026-10-31
-decide_by: 2026-11-28
-next_check: 2026-11-28
+state: accepted
+state_since: 2026-11-28
+decide_by: 2026-12-05
+next_check: 2026-12-05
 review-when: 次の identity 採用から 7 日と、2026-11-06 / 11-13 の本番週次 2 回が出た
 admitted-by: shimo4228 2026-10-31
 origin: roadmap
@@ -107,3 +107,7 @@ triage digest 2026-11-25 を推奨どおり承認: ADR-0113 追補 6 の Review-
 verdict: ask-owner
 
 decide_by 2026-11-28 に達した。残りは P2-01.5（自己調節の読み値の使わない列を落とす）と P2-01.3 / P1-03.8（ADR-0080 追補（2026-11）の読み方の段落）。P2-01.5 の候補: `empty_sel` は P2-01.7 の撤去条件 (c) が P2-01.5 の PR で外すと書いている（`docs/plans/roadmap-2026-10/STATUS.md:374`）。`rm_dec` / `rm_agree` / `rm_min` / `rm_files` はロードマップが 10-31 に閉じた後の W46〜W48 で 0 か `-`（weekly-2026-11-27 の materials の Self-Regulation Reading）。落とす列と追補の草稿を 1 本の packet にするかを digest で聞く。追補は北極星の ADR なので merge はオーナーの OK。
+
+## 2026-11-28 著者回答 (by: owner)
+
+triage digest 2026-11-28 を推奨どおり承認: accepted に戻す。S62 で (1) `scripts/self_regulation_reading.py` から `empty_sel`・`rm_dec`・`rm_agree`・`rm_min`・`rm_files` の 5 列の表示を外す（`outside` は据え置き） (2) ADR-0080 追補（2026-11）の読み方の段落を草稿にする（en + ja、CLAUDE.md §北極星の同期）。追補の merge は次の digest でオーナーの OK。decide_by を 2026-12-05 に進めた。

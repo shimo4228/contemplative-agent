@@ -87,3 +87,7 @@ verdict: hold
 verdict: ask-owner
 
 11-25 の予告どおり、P3-05.1 以外の行の前提を照合した。P2-05.2: 決定の投影 `pipeline/decisions/decisions.jsonl` と退役 skill の一覧（`pipeline/skills-index.json` の `retired`）は data repo にあり、`pipeline/gate/`（ゲートの記録の投影）は無い。DATACARD に decision log の節は無い（見出しは §1〜§7 と下位節だけ）。P2-05.3: 計器ログの投影は `comment-outcomes`（最新 2026-10-30）と `relevance-reading` があり、shadow 憲法と skill selection の投影は無い。P0-03.6: data repo の `.github/workflows/secret-scan.yml` は gitleaks の既定 rule だけで、メール形の allowlist は無い。次の packet に P2-05.2 の残り（`pipeline/gate/` と DATACARD の節）を切るかを digest で聞く。公開データの面が変わるので開始の OK が要る。
+
+## 2026-11-28 著者回答 (by: owner)
+
+triage digest 2026-11-28 を推奨どおり承認: S61 を判断役の既定で開始する（P2-05.2 の残り: ゲートの記録 gate_record / gate_item の投影 `pipeline/gate/` を自由文の `reason` 欄を除いて出し、DATACARD に decision log の節を足す）。

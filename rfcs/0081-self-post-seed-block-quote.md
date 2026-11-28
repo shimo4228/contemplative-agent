@@ -1,11 +1,14 @@
 ---
 id: T-SELF-POST-SEED-BLOCK-QUOTE
 title: 自投稿のプロンプトが他の声を「その声の言葉で」と頼み、シードの枠ごと写した投稿が 2 件出た — 引用の形をプロンプト側で名指す
-state: draft
+state: accepted
 filed_by: weekly-2026-11-27-090003
 producer: config/prompts/cooperation_post.md:5
 state_since: 2026-11-28
 origin: gate
+admitted-by: shimo4228 2026-11-28
+review-when: replay の読みで写しの出どころが分かれ、プロンプトの変更が main に入った（または変更しないと決めた）
+alignment: repair
 ---
 
 ## タスク
@@ -44,3 +47,7 @@ Replaying the two posts' prompts settles it.
 verdict: ask-owner
 
 今日のゲートで inbox から採番した（`d8fa6a37`）。採否を digest で聞く。前提: `config/prompts/cooperation_post.md:5` に「by name and in its own words」がある。本文が書く最初の手（2 件の投稿の prompt を replay して、写しが引用の指示から来るか最初の block の形の反響かを分ける）は Ollama を使うので、採用なら 12-02 の窓で RFC-0071 の行の後に直列で回す。
+
+## 2026-11-28 著者回答 (by: owner)
+
+triage digest 2026-11-28 を推奨どおり承認: accepted。最初の手は 2 件の投稿の prompt の replay（写しが引用の指示から来るか、最初の block の形の反響か）で、12-02 の Ollama 窓で RFC-0071 の行の後に直列で回す。packet は 12-02 の cycle で切る。
