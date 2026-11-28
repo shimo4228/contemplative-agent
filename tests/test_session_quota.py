@@ -5,8 +5,10 @@ Pinned: one session's quota is ceil((50 - already today) / sessions left in the
 day, this one included), 0 when nothing is left; replies spend it first and the
 feed takes the rest, and a candidate the quota stops is recorded
 ``not_reached_session_quota`` in its order log. Pinned with it, the three
-design choices the S57 acceptance left: a reply whose publish failed for the
-moment stays open for the next cycle while a rejected parent is retired; a
+design choices the S57 acceptance left: a reply the platform refused with a
+429 stays open for the next cycle, while every other failed or unverified write
+is declined and marked read (a retry is safe only when the write is known not
+to have happened) and a rejected parent is retired; a
 notification that names its comment keys the reply on that comment, so the
 notification route and the post's tree cannot reply to it twice (and a key the
 notification route wrote under the notification's id still counts); a reply
@@ -300,32 +302,97 @@ class TestRepliesSpendTheQuota:
         assert agent._ctx.session_quota_reached
 
 
+class _Home:
+    """The /home activity as the platform keeps it: a post marked read drops to 0 new."""
+
+    def __init__(self, client, *post_ids: str):
+        self.counts = dict.fromkeys(post_ids, 1)
+        client.mark_notifications_read_by_post.side_effect = lambda pid: self.counts.update(
+            {pid: 0}
+        )
+
+    def __call__(self) -> dict:
+        return {
+            "activity_on_your_posts": [
+                {"post_id": pid, "new_notification_count": n} for pid, n in self.counts.items()
+            ]
+        }
+
+
 class TestDeclinedDownstreamCarries:
-    def test_a_publish_that_failed_for_the_moment_stays_for_the_next_cycle(self, tmp_path):
-        """(iv) A 500 on the reply: declined_downstream, the post unread, the next cycle replies."""
+    def test_a_refused_write_429_stays_for_the_next_session(self, tmp_path):
+        """(iii) A 429: declined_downstream, the post left unread, the next session replies."""
         agent, client, scheduler = _agent(
             tmp_path, [_comment("c1", "alpha", "Alice")], p_by_marker={"alpha": 0.9}
         )
         client.post_comment.side_effect = [
-            MoltbookClientError("internal error", status_code=500),
+            MoltbookClientError("Too many requests", status_code=429),
             {"comment": {"id": "r1"}},
         ]
+        home = _Home(client, "p1")
         handler = agent._reply_handler
 
-        handler.run_cycle_from_home(client, scheduler, time.time() + 3600, _home("p1"))
+        handler.run_cycle_from_home(client, scheduler, time.time() + 3600, home())
 
         assert _reasons(tmp_path / "logs", "reply-order-", "comment_id") == {
             "c1": "declined_downstream"
         }
-        assert "reply:p1:c1" not in agent._ctx.commented_posts
         assert not agent._memory.has_commented_on("reply:p1:c1")
         client.mark_notifications_read_by_post.assert_not_called()
 
-        handler.run_cycle_from_home(client, scheduler, time.time() + 3600, _home("p1"))
+        agent._ctx._rate_limited = False  # the next session starts unthrottled
+        handler.run_cycle_from_home(client, scheduler, time.time() + 3600, home())
 
         reasons = [r["reason"] for r in _rows(tmp_path / "logs", "reply-order-")]
         assert reasons == ["declined_downstream", "replied"]
         client.mark_notifications_read_by_post.assert_called_once_with("p1")
+
+    @pytest.mark.parametrize(
+        ("error", "kind"),
+        [
+            (MoltbookClientError("Request failed: read timed out"), "transport"),
+            (MoltbookClientError("internal error", status_code=500), "5xx"),
+            (MoltbookClientError("bad request", status_code=400), "400"),
+        ],
+        ids=["transport", "5xx", "400"],
+    )
+    def test_any_other_failed_write_declines_and_is_marked_read(self, tmp_path, error, kind):
+        """(ii) A write that may have landed, or that fails the same way every time, is not retried."""
+        agent, client, scheduler = _agent(
+            tmp_path, [_comment("c1", "alpha", "Alice")], p_by_marker={"alpha": 0.9}
+        )
+        client.post_comment.side_effect = error
+        home = _Home(client, "p1")
+        handler = agent._reply_handler
+
+        handler.run_cycle_from_home(client, scheduler, time.time() + 3600, home())
+        handler.run_cycle_from_home(client, scheduler, time.time() + 3600, home())
+
+        assert client.post_comment.call_count == 1, kind
+        assert _reasons(tmp_path / "logs", "reply-order-", "comment_id") == {
+            "c1": "declined_downstream"
+        }
+        client.mark_notifications_read_by_post.assert_called_once_with("p1")
+
+    def test_an_unverified_reply_is_not_posted_again(self, tmp_path):
+        """(i) The reply exists, only unverified: marked read, and the next cycle does not post."""
+        agent, client, scheduler = _agent(
+            tmp_path, [_comment("c1", "alpha", "Alice")], p_by_marker={"alpha": 0.9}
+        )
+        client.post_comment.return_value = {"id": "r1", "verification": {"challenge": "1+1"}}
+        handler = agent._reply_handler
+        handler._handle_verification = lambda verification, *, action=None, target_id=None: False
+        home = _Home(client, "p1")
+
+        handler.run_cycle_from_home(client, scheduler, time.time() + 3600, home())
+        handler.run_cycle_from_home(client, scheduler, time.time() + 3600, home())
+
+        assert client.post_comment.call_count == 1
+        assert _reasons(tmp_path / "logs", "reply-order-", "comment_id") == {
+            "c1": "declined_downstream"
+        }
+        client.mark_notifications_read_by_post.assert_called_once_with("p1")
+        assert agent._ctx.session_spoken == 0
 
     def test_a_rejected_parent_is_retired_and_the_post_marked_read(self, tmp_path):
         agent, client, scheduler = _agent(
@@ -420,6 +487,26 @@ class TestOneReplyKey:
         client.post_comment.assert_not_called()
         (row,) = _rows(tmp_path / "logs", "reply-order-")
         assert (row["comment_id"], row["reason"]) == ("c1", "already_replied")
+
+    def test_a_bodyless_notification_scans_the_tree_though_its_comment_is_handled(self, tmp_path):
+        """(iv) No body, and c1 (the one it names) already replied to: the tree is still read."""
+        agent, client, scheduler = _agent(
+            tmp_path,
+            [_comment("c1", "alpha", "Alice"), _comment("c2", "bravo", "Bob")],
+            p_by_marker={"alpha": 0.9, "bravo": 0.9},
+        )
+        agent._memory.record_commented("reply:p1:c1")
+        client.get_notifications.return_value = [self._notification(content="")]
+        agent._ctx.own_post_ids = set()
+
+        agent._reply_handler.run_cycle(client, scheduler, time.time() + 3600)
+
+        client.get_post_comments.assert_called_once_with("p1")
+        assert [c.kwargs.get("parent_id") for c in client.post_comment.call_args_list] == ["c2"]
+        assert _reasons(tmp_path / "logs", "reply-order-", "comment_id") == {
+            "c1": "already_replied",
+            "c2": "replied",
+        }
 
     def test_a_notification_that_names_no_comment_keeps_its_own_key(self, tmp_path):
         agent, client, scheduler = _agent(tmp_path, p_by_marker={"alpha": 0.9})

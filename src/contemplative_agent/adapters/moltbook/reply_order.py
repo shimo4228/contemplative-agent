@@ -90,9 +90,9 @@ REASON_ABORTED_EXCEPTION = "aborted_exception"
 # Handed to the reply stage, but an existing check there wrote no reply: the
 # generation came back empty, the approval was declined, or the publish failed
 # or went unverified (``skill-selection-*.jsonl`` carries the publish outcome).
-# A publish that failed for a condition of the moment (transport, 429, unknown)
-# or went unverified leaves the candidate for a later cycle (RFC-0075 S60);
-# a parent the platform rejects (``parent_rejected``) retires the target.
+# A publish the platform refused with a 429 leaves the candidate for a later
+# cycle (RFC-0075 S60): the one failure known not to have written anything.
+# Every other one is marked read, and ``parent_rejected`` retires the target.
 REASON_DECLINED_DOWNSTREAM = "declined_downstream"
 REPLY_ORDER_REASONS: tuple[str, ...] = (
     REASON_REPLIED,
@@ -114,7 +114,7 @@ REPLY_ORDER_REASONS: tuple[str, ...] = (
 )
 # The reasons that leave a candidate for a later cycle: a post on the /home
 # route is marked read only when none of its candidates ended on one of these
-# (nor on a ``declined_downstream`` whose publish failed for the moment — the
+# (nor on a ``declined_downstream`` whose publish was refused with a 429 — the
 # reply stage marks those), so an unreached comment comes back on the next
 # cycle.
 CARRY_OVER_REASONS = frozenset(

@@ -113,6 +113,7 @@ def plan_session_quota(
     if window_end is None:
         issued, window_end = 0, now + _DAY
     elif now + half >= window_end:
+        # May overshoot the old day by the few comments made before it closes.
         issued, window_end, next_window = 0, window_end + _DAY, True
     later = [
         start

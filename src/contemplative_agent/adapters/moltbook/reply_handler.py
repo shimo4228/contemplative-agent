@@ -44,6 +44,7 @@ from ...core.scheduler import Scheduler
 from ...core.skill_selection import (
     PUBLISH_DECLINED,
     PUBLISH_FAILURE_PARENT_REJECTED,
+    PUBLISH_FAILURE_RATE_LIMITED,
     record_publish_outcome,
 )
 from . import reply_order
@@ -85,12 +86,16 @@ THREAD_REPLY_CAP_24H = 2
 # ``replied`` and the other two to ``declined_downstream``, and only the last
 # leaves the candidate for a later cycle (RFC-0075 S60).
 _REPLY_PUBLISHED = "published"
-# Nothing was published and a later try would not change that: the generation
-# came back empty, the approval was declined, the target is promotional, or the
-# platform rejected the parent (``parent_rejected`` — the target is retired).
+# Nothing was published, or a write may have reached the platform: the
+# generation came back empty, the approval was declined, the target is
+# promotional, the reply went unverified, or the publish failed in any way but
+# a 429 (transport, 5xx, other 4xx, ``parent_rejected`` — that one also retires
+# the target). Marked read as before S60.
 _REPLY_DECLINED = "declined"
-# The publish failed for a condition of the moment (transport, 429, unknown)
-# or went unverified: the candidate stays open for a later cycle.
+# The platform refused the write with a 429: the candidate stays open for a
+# later cycle. A retry is safe only when the write is known not to have
+# happened — an unverified reply already exists, and a timeout looks the same
+# as a write the server accepted — so a 429 is the one failure that carries.
 _REPLY_RETRYABLE = "retryable"
 
 # Where a notification names the comment it is about. The first non-empty one
@@ -270,8 +275,9 @@ class _ReplyCycle:
         self.p_tops: list[float | None] = []
         # Indexes of the candidates the gate passed, in arrival order.
         self.passed: list[int] = []
-        # Indexes whose publish failed for the moment (``declined_downstream``
-        # with ``_REPLY_RETRYABLE``): carried like an unreached candidate.
+        # Indexes whose publish the platform refused with a 429
+        # (``declined_downstream`` with ``_REPLY_RETRYABLE``): carried like an
+        # unreached candidate.
         self.retry: set[int] = set()
         self._keys: set[str] = set()
         # The scoring stage's stop reason, sticky once set.
@@ -814,10 +820,10 @@ class ReplyHandler:
         their_content = fields["content"]
 
         # If notification lacks comment body (e.g. post_comment type),
-        # fetch comments from the post and gather the unhandled ones
+        # fetch comments from the post and gather the unhandled ones. Scanned
+        # whatever ``handled`` says: the key may name one handled comment while
+        # the tree holds new ones, and the tree dedups each comment itself.
         if not their_content:
-            if handled:
-                return
             if self._gather_stop(cycle, client, scheduler, end_time) is not None:
                 return
             logger.debug(
@@ -880,8 +886,9 @@ class ReplyHandler:
 
         Returns ``_REPLY_PUBLISHED`` only when the reply was published and
         verified — the reply stage's ``replied``, counted against the session
-        quota; ``_REPLY_RETRYABLE`` when the publish failed for a condition of
-        the moment or went unverified; ``_REPLY_DECLINED`` for every other exit.
+        quota; ``_REPLY_RETRYABLE`` only when the platform refused the write
+        with a 429; ``_REPLY_DECLINED`` for every other exit, unverified
+        included (the reply exists on the platform).
 
         ``comment_id`` is the id of the comment being replied to, when known
         (the comment-scan paths and a notification that names its comment
@@ -1001,7 +1008,8 @@ class ReplyHandler:
                 target_id=post_id,
             ):
                 outcome.unverified()
-                return _REPLY_RETRYABLE
+                # Posted, only not visible: another try would post it twice.
+                return _REPLY_DECLINED
             # Recorded as soon as the reply is live and verified — see
             # feed_manager: the records that follow can be interrupted.
             outcome.published()
@@ -1074,9 +1082,12 @@ class ReplyHandler:
                 client.upvote_comment(comment_id)
         if published:
             return _REPLY_PUBLISHED
-        # The guard swallowed a client error before the reply was live. Only a
-        # rejected parent is permanent (``_reply_failed`` retired the key).
-        if failures and failures[0].failure_reason != PUBLISH_FAILURE_PARENT_REJECTED:
+        # The guard swallowed a client error before the reply was live. A retry
+        # is safe only when the write is known not to have happened: a 429 is
+        # the platform refusing it. A transport error may follow an accepted
+        # write, and a 4xx / 5xx that is not a 429 repeats on every retry
+        # (the RFC-0038 loop), so those decline.
+        if failures and failures[0].failure_reason == PUBLISH_FAILURE_RATE_LIMITED:
             return _REPLY_RETRYABLE
         return _REPLY_DECLINED
 
@@ -1186,7 +1197,7 @@ class ReplyHandler:
         the pre-fetched home dashboard data. A fetched post's notifications are
         marked read after the reply stage, and only when none of its
         candidates was left for a later cycle (``CARRY_OVER_REASONS``, or a
-        ``declined_downstream`` whose publish failed for the moment): a
+        ``declined_downstream`` whose publish the platform refused with a 429): a
         marked post has no new activity on the next /home, so its unreached
         comments would never be gathered again.
         """
