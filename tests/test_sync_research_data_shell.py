@@ -21,6 +21,7 @@ text of the script.
 
 from __future__ import annotations
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -646,6 +647,37 @@ def test_the_regime_table_is_copied_from_this_repo_not_mirrored(tmp_path: Path) 
     proc = _sync(env)
     assert proc.returncode == 0, proc.stderr
     assert (repo / "pipeline" / "regimes.json").read_bytes() == source.read_bytes()
+    first = _commits(repo, env)
+    assert _sync(env).returncode == 0
+    assert _commits(repo, env) == first
+
+
+def test_the_gate_projection_is_published_without_its_reason_and_twice_is_one_commit(
+    tmp_path: Path,
+) -> None:
+    """P2-05.2: logs/pipeline-metrics.jsonl stays home; its gate rows reach
+    pipeline/gate/gate.jsonl without the free-text reason. pipeline/ is an rsync
+    --delete mirror, so the projection is regenerated after the rsync each run and
+    an unchanged log leaves no new commit."""
+    env, store, repo = _sync_env(tmp_path)
+    (store / "logs").mkdir()
+    (store / "logs" / "pipeline-metrics.jsonl").write_text(
+        '{"ts": "2026-11-28T01:00:00+00:00", "run_id": "gate-2026-11-27",'
+        ' "event": "gate_item", "item": "x.md", "decision": "adopt",'
+        ' "reason": "PRIVATE GATE REASON"}\n'
+        '{"ts": "2026-11-28T00:00:00+00:00", "run_id": "chain-2026-11-27",'
+        ' "event": "chain_start"}\n',
+        encoding="utf-8",
+    )
+    proc = _sync(env)
+    assert proc.returncode == 0, proc.stderr
+    out = repo / "pipeline" / "gate" / "gate.jsonl"
+    rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+    assert [(r["event"], r["item"], r["decision"]) for r in rows] == [
+        ("gate_item", "x.md", "adopt")
+    ]
+    assert "PRIVATE GATE REASON" not in out.read_text(encoding="utf-8")
+    assert not (repo / "logs").exists()
     first = _commits(repo, env)
     assert _sync(env).returncode == 0
     assert _commits(repo, env) == first

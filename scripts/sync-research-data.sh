@@ -617,6 +617,17 @@ if ! python3 -I "$SCRIPT_DIR/decisions_projection.py" \
     echo "WARNING: decisions_projection.py failed; pipeline/decisions/ not regenerated" >&2
 fi
 
+# Gate projection (P2-05.2): the gate_start / gate_record / gate_item rows of
+# logs/pipeline-metrics.jsonl, allowlisted columns only (no reason, note or
+# verdict text; the allowlist is the script's header), as
+# pipeline/gate/gate.jsonl. Same placement as decisions/: the rsync above
+# deletes it, this regenerates the same bytes, so an unchanged log leaves no diff.
+if ! python3 -I "$SCRIPT_DIR/gate_projection.py" \
+        --metrics "$MOLTBOOK_HOME/logs/pipeline-metrics.jsonl" \
+        --out "$DATA_REPO/pipeline/gate/gate.jsonl"; then
+    echo "WARNING: gate_projection.py failed; pipeline/gate/ not regenerated" >&2
+fi
+
 # pipeline/regimes.json is the apparatus boundary table (P3-02.1). Its source
 # is docs/evidence/regimes/regimes.json in THIS repo: pipeline/ above is an
 # `rsync --delete` mirror of MOLTBOOK_HOME, so a copy placed by hand in the data

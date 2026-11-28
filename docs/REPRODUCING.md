@@ -160,6 +160,7 @@ not carry means tier 2.
 | `scripts/comment_outcome_separation.py` | two window JSONs of `read_comment_outcomes` |  |
 | `scripts/decisions_projection.py` | `audit.jsonl` (decision columns; its output is public) |  |
 | `scripts/gate_item_audit_join.py` | `pipeline-metrics.jsonl`, `audit.jsonl` |  |
+| `scripts/gate_projection.py` | `pipeline-metrics.jsonl` (gate columns; its output is public) |  |
 | `scripts/layer1_exit_guard.py` | `audit.jsonl` |  |
 | `scripts/never_selected_reading.py` | skill-selection log, `skills/` |  |
 | `scripts/pipeline_run_status.py` | the weekly-pipeline audit log and reports |  |
