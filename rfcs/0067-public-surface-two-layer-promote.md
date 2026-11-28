@@ -91,3 +91,14 @@ verdict: ask-owner
 ## 2026-11-28 著者回答 (by: owner)
 
 triage digest 2026-11-28 を推奨どおり承認: S61 を判断役の既定で開始する（P2-05.2 の残り: ゲートの記録 gate_record / gate_item の投影 `pipeline/gate/` を自由文の `reason` 欄を除いて出し、DATACARD に decision log の節を足す）。
+
+## 2026-11-28 検収 (by: judge)
+
+S61（P2-05.2 の残り）を main に取り込んだ（`5b92701d`..`82e31442`、ff-only。packet は [`docs/plans/rfc-0067-s61-gate-projection.md`](../docs/plans/rfc-0067-s61-gate-projection.md)）。`scripts/gate_projection.py` がゲートの記録（`gate_start` / `gate_record` / `gate_record_amend` / `gate_item`）を欄の許可リストで `pipeline/gate/gate.jsonl` に投影し、`sync-research-data.sh` が decisions の投影の後に呼ぶ。自由文（`reason`・`note`・`*_verdict`・`rec_revised` の散文ほか）は出さない。別プロセスのレビューで 3 件を差し戻して直した（訂正行 `gate_record_amend` を独立の行で出す、`rec_revised` の `<from>->` 接頭辞だけを `rec_original` に出す、`item` は短いラベルだと冒頭と DATACARD 文面に書く）。判断役の verify は exit 0（6555 passed）。本番ログに当てた投影は 451 行で、自由文の鍵は 0。
+
+残り:
+- DATACARD の decision log 節: data repo の `DATACARD.md` は手で保守していて（sync は `--exclude='DATACARD.md'`）、この repo から書かない。文面は `docs/evidence/regimes/datacard-patch.md` の block 5。次の sync で `pipeline/gate/` が出た後に、オーナーが §2 "Pipeline instruments (pipeline/)" に貼る。同じ貼り付けで data repo の `DATACARD.md:57`（"four files the sync writes"。実際は 7）も直せる
+- archived 一覧は `pipeline/skills-index.json` の `retired` で既に公開面にある
+- diff 外: `docs/decision-history/0010-research-data-sync.md:107`（2026-10-31 の追補）の rsync 後に生成するファイルの列挙に `pipeline/gate/` が無い。記録は当時の事実として据え置く。takedown（`retract_takedowns`、`sync-research-data.sh:519/560`）が生成物の書き出しより前に走るので、生成物への takedown は次の sync で戻る — `decisions/`・`value-layer/`・`skills-index` も同じで、S61 より前からある
+
+この RFC の残り: P2-05.3 / .8 / .9、P3-05.8、P3-05.1、P0-03.6、P3-02.2、上の DATACARD の貼り付け。state は accepted のまま。
