@@ -40,11 +40,13 @@ to it later; each retires with the weekly table at the latest.
   week's report is not written yet. The 2026-11-28 gate (D-P2-01-1 = B) reads
   the eight rows once to keep series (ii) as these columns or drop it. (c) Remove at
   11-28 if that gate drops series (ii), otherwise with the weekly table.
-- **Agreement** (`agree` / `rm_agree`, and the `recommender` coverage line, P2-01.5):
+- **Agreement** (`agree`, and the `recommender` coverage line, P2-01.5):
   per week, ruled `gate_item` rows whose `decision` equals the `recommendation`, the
-  roadmap's own rows apart; `k/n` with the Wilson interval from ten rows (P2-01.9's
-  rule). Same population as the census "Gate record" section, which splits it per
-  category. (a) The owner reads it at Step 1 every week. (b) The 2026-12-12 gate
+  roadmap's own rows left out (they count only in the `recommender` line); `k/n` with
+  the Wilson interval from ten rows (P2-01.9's rule). Same population as the census
+  "Gate record" section without its `roadmap` category; the census splits it per
+  category. The roadmap's own column `rm_agree` is no longer printed (RFC-0073
+  P2-01.5, ADR-0080 amendment 2026-11). (a) The owner reads it at Step 1 every week. (b) The 2026-12-12 gate
   reads the eight rows once to fix the n of the D-P2-01-2 audit (A: blind re-ruling of
   saved `gate_item` rows) and to see that `recommender` covers that population; after
   the audit, ADR-0099's Review-when (~100% sustained) is read from these cells at the

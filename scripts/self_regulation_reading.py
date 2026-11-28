@@ -5,7 +5,7 @@ stdlib only (run with bare ``python3``; ADR-0109). Read-only over the
 self-written logs under ``$MOLTBOOK_HOME`` (never ``logs/episodes/`` or any
 ``*.log``), the weekly reports under ``reports/analysis/`` (line counts only),
 ``rfcs/`` and ``git log`` of the checkout; writes nothing, holds no state.
-Roadmap: P2-01.2 / .3 / .5 / .7 / .8 / .13, P2-06.1.
+Roadmap: P2-01.2 / .3 / .5 / .8 / .13, P2-06.1.
 
 What one row (an ISO week, Monday-Sunday, eight of them) carries -- columns are
 **side by side and never composed** into one number (ADR-0080 amendment 2026-08-26,
@@ -17,26 +17,22 @@ numbers the three *load series* differently -- (i) rulings, (ii) reading volume
                       ``*_held`` is a deferral, not a ruling.
 ``agree``        P2-01.5  ``gate_item`` rows whose ``decision`` equals the briefing's
                       ``recommendation``, over the week's ruled rows other than
-                      ``category=roadmap`` (``rm_agree`` holds those). Same population as
-                      the census Gate record, which splits it per category: a row missing
+                      ``category=roadmap`` (those count only in the recommender line).
+                      Same population as the census Gate record without its ``roadmap``
+                      category, which splits it per category: a row missing
                       either side or a bundle closure (``closed``) is not counted. A row
                       is placed by its ``ts`` (the gate that wrote it), not by a
                       retroactive ``decided_at``. ``k/n`` with the Wilson interval from
                       ten rows (``_stats``, P2-01.9's rule).
 ``gate_min``     P2-01.2  minutes from the week's first ``gate_start`` to its last
-                      ``gate_record``, minus the roadmap part (compare with the
-                      127-minute timetable of weekly-gate Step 0). ``-`` when either
-                      end is missing.
+                      ``gate_record``, minus the ``roadmap_start``..``roadmap_end`` minutes
+                      (P2-01.13; compare with the 127-minute timetable of weekly-gate
+                      Step 0). ``-`` when either end is missing.
 ``drafts``       (ii) new ``origin: gate`` RFC files (first commit date in the week).
 ``outside``      (iii) distinct files other than ``rfcs/README.md`` touched by the
-                      week's Saturday commits that carry no ``Roadmap:`` trailer.
+                      week's Saturday commits that carry no ``Roadmap:`` trailer
+                      (P2-01.13: the roadmap's own commits are not work outside the gate).
 ``repairs``      ``fix`` commits of the week (any day) -- the repair-PR count.
-``rm_dec`` / ``rm_agree`` / ``rm_min`` / ``rm_files``   P2-01.13 the roadmap's own
-                      execution, separated: ``category=roadmap`` gate_item rows, their
-                      agreement (as ``agree``), the ``roadmap_start``..``roadmap_end``
-                      minutes, and the files of commits carrying a ``Roadmap:`` trailer.
-                      They are not in ``rulings`` / ``gate_min`` / ``outside``, so they
-                      cannot move the candidate declaration.
 ``staged/adopted/archived``  (vi) insight staged (``insight-staged.jsonl`` rows),
                       adopted and archived (``audit.jsonl``, same rules as the census
                       gate section). ``--changes pipeline/value-layer/changes.json``
@@ -44,12 +40,24 @@ numbers the three *load series* differently -- (i) rulings, (ii) reading volume
                       adopted / archived / identity approvals differ from the change
                       series' skills files added / removed and identity changes; the
                       counts themselves stay the script's own.
-``empty_sel``    P2-01.7 judged-empty / judged in ``skill-selection-*.jsonl`` with the
-                      Wilson interval (``_stats``); ``rejected_names``-only rows are a
-                      separate count. Under ten judged rows only the counts print.
 ``freeze``       P2-01.5 "stops" column: ``nonfix`` and ``quiet_weeks`` copied from
                       ``scripts/freeze_reading.py``'s one line for that week. This script
                       runs no git analysis of the frozen set itself.
+
+Columns no longer printed (RFC-0073 P2-01.5, owner 2026-11-28; recorded in the
+ADR-0080 amendment 2026-11):
+
+``empty_sel``    P2-01.7's removal condition (c): judged-empty read 0/2,507 over four
+                      weeks (``docs/evidence/adr-0081/skillsel-empty-selection-20261031.md``),
+                      so ``skill-selection-*.jsonl`` is not read here.
+``rm_dec`` / ``rm_agree`` / ``rm_min`` / ``rm_files``   they moved while the roadmap ran
+                      (W41-W48: ``rm_dec`` 0-91, ``rm_files`` 0-652); the roadmap closed on
+                      2026-10-31 and the four read 0 or ``-`` from W46 on. The separation
+                      stays where it keeps the roadmap out of the load series: the
+                      ``roadmap_start`` ..
+                      ``roadmap_end`` minutes are subtracted from ``gate_min``,
+                      ``Roadmap:``-trailer commits stay out of ``outside`` and
+                      ``category=roadmap`` rows stay out of ``agree``.
 
 Reading volume, load series (ii) (P2-01.3 / P2-06.1), is a second table with the
 same week rows (series (ii) is its own series; it is never summed with (i) or
@@ -126,7 +134,7 @@ read-only re-run with ``--end 2026-11-14`` (reports 10-30 → 11-06 → 11-13, t
 production weeks after the carried fold), and the 2026-11-28 gate (D-P2-01-1 = B)
 reads the eight rows once to keep or drop series (ii) as these columns; (c) it retires
 with the weekly table, or at 11-28 if that gate drops series (ii).
-``agree`` / ``rm_agree`` and the recommender line (P2-01.5): (a) the same gate reads
+``agree`` and the recommender line (P2-01.5): (a) the same gate reads
 them at Step 1; (b) the 2026-12-12 gate reads the eight rows once to fix the
 D-P2-01-2 audit's n and to check that ``recommender`` covers its population; after
 that ADR-0099's Review-when (~100% sustained) is read from them at the quarterly T4;
@@ -217,13 +225,6 @@ def read_jsonl(path: Path) -> list[dict]:
     return rows
 
 
-def read_glob(logs: Path, pattern: str) -> list[dict]:
-    rows: list[dict] = []
-    for p in sorted(logs.glob(pattern)):
-        rows += read_jsonl(p)
-    return rows
-
-
 def _day(rec: dict) -> date:
     dt = _ts(rec.get("ts"))
     assert dt is not None
@@ -249,20 +250,13 @@ class Week:
     drafts: int | None = None  # None = not read (no --repo)
     outside: int | None = None
     repairs: int | None = None
-    rm_dec: int = 0
     agree: int = 0  # gate_item recommendation == decision, categories other than roadmap
     agree_n: int = 0
-    rm_agree: int = 0  # the same, category=roadmap
-    rm_agree_n: int = 0
-    rm_min: int | None = None
-    rm_files: int | None = None
+    rm_min: int | None = None  # roadmap_start..roadmap_end, subtracted from gate_min; not printed
     staged: int = 0
     adopted: int = 0
     archived: int = 0
     identity: int = 0
-    judged: int = 0
-    empty: int = 0
-    rejected_only: int = 0
     freeze: str = "-"
     metrics: bool = True  # False = pipeline-metrics.jsonl missing: gate cells print "-"
     read: ReadVolume | None = None
@@ -550,17 +544,15 @@ def _agreement_pair(r: dict) -> tuple[str, str] | None:
 
 
 def _tally_item(w: Week, r: dict, recommender: dict[str, list[int]]) -> None:
-    """One ``gate_item`` row into the week's roadmap count and agreement cells."""
-    roadmap = r.get("category") == "roadmap"
-    if roadmap and r.get("decision") != "closed":
-        w.rm_dec += 1
+    """One ruled ``gate_item`` row into the week's agreement cell and the recommender tally.
+
+    ``category=roadmap`` rows stay out of ``agree`` and count only in the recommender line.
+    """
     if (pair := _agreement_pair(r)) is None:
         return
-    same = pair[0] == pair[1]
-    if roadmap:
-        w.rm_agree, w.rm_agree_n = w.rm_agree + same, w.rm_agree_n + 1
-    else:
-        w.agree, w.agree_n = w.agree + same, w.agree_n + 1
+    roadmap = r.get("category") == "roadmap"
+    if not roadmap:
+        w.agree, w.agree_n = w.agree + (pair[0] == pair[1]), w.agree_n + 1
     tally = recommender["roadmap" if roadmap else "gate"]
     tally[0] += bool(r.get("recommender"))
     tally[1] += 1
@@ -611,16 +603,6 @@ def _intake_columns(table: list[Week], logs: Path) -> None:
         w.adopted += _is_adopted(r)
         w.archived += _is_archived(r)
         w.identity += r.get("command") == "distill-identity" and r.get("decision") == "approved"
-    for r in read_glob(logs, "skill-selection-*.jsonl"):
-        w = by.get(week_of(_day(r)))
-        if w is None or r.get("kind", "selection") != "selection" or r.get("verdict") != "judged":
-            continue
-        w.judged += 1
-        if not r.get("selected"):
-            if r.get("rejected_names"):
-                w.rejected_only += 1
-            else:
-                w.empty += 1
 
 
 def _is_adopted(r: dict) -> bool:
@@ -633,14 +615,13 @@ def _is_archived(r: dict) -> bool:
 
 
 def _git_columns(table: list[Week], repo: Path, end: date) -> int:
-    """Drafts, repairs, outside / roadmap files and the freeze cell; returns open ledger."""
+    """Drafts, repairs, outside files and the freeze cell; returns open ledger."""
     by = {w.label: w for w in table}
     first, last = table[0].monday, table[-1].sunday
     days = new_gate_drafts(repo, first, last)
     # Tallied into locals and set only after every git read succeeded: a ScanError
     # mid-way leaves these cells None (printed "-"), never a partial or zero count.
     outside: dict[str, set[str]] = defaultdict(set)
-    rm_files: dict[str, set[str]] = defaultdict(set)
     repairs: dict[str, int] = defaultdict(int)
     for c in read_commits(repo, first, last):
         w = by.get(week_of(c.day))
@@ -648,12 +629,10 @@ def _git_columns(table: list[Week], repo: Path, end: date) -> int:
             continue
         if re.match(r"fix(\(|:|!)", c.subject):
             repairs[w.label] += 1
-        if c.roadmap:
-            rm_files[w.label] |= _files(repo, c.sha)
-        elif c.day.weekday() == 5:  # Saturday = the gate's day
+        if not c.roadmap and c.day.weekday() == 5:  # Saturday = the gate's day
             outside[w.label] |= _files(repo, c.sha) - {"rfcs/README.md"}
     for w in table:
-        w.outside, w.rm_files = len(outside[w.label]), len(rm_files[w.label])
+        w.outside = len(outside[w.label])
         w.repairs = repairs[w.label]
         w.drafts = sum(1 for d in days if week_of(d) == w.label)
     freeze_cells(repo, table, end)
@@ -770,10 +749,10 @@ def build(
     if recommender is None:
         footer["notes"].append(
             "reason=SELFREG_NO_METRICS pipeline-metrics.jsonl missing: rulings / agree / "
-            "gate_min / rm_dec / rm_agree / rm_min not read"
+            "gate_min not read"
         )
     if repo is None:
-        footer["notes"].append("no --repo: drafts / outside / repairs / rm_files / freeze not read")
+        footer["notes"].append("no --repo: drafts / outside / repairs / freeze not read")
     else:
         try:
             footer["open_ledger"] = _git_columns(table, repo, end)
@@ -952,26 +931,13 @@ def render(table: list[Week], footer: dict, n: int) -> str:
         "drafts",
         "outside",
         "repairs",
-        "rm_dec",
-        "rm_agree",
-        "rm_min",
-        "rm_files",
         "staged",
         "adopted",
         "archived",
-        "empty_sel (judged-empty/judged)",
         "freeze",
     )
     rows = []
     for w in table:
-        if w.judged >= MIN_DENOMINATOR:
-            sel = f"{format_rate(w.empty, w.judged)}" + (
-                f" +{w.rejected_only} rejected-only" if w.rejected_only else ""
-            )
-        else:
-            sel = f"{w.empty}/{w.judged}" + (
-                f" +{w.rejected_only} rejected-only" if w.rejected_only else ""
-            )
         gm = _cell(w.gate_min)
         if w.gate_min is not None and w.gate_min > TIMETABLE_MIN:
             gm += f" (>{TIMETABLE_MIN})"
@@ -993,22 +959,17 @@ def render(table: list[Week], footer: dict, n: int) -> str:
                 _cell(w.drafts),
                 _cell(w.outside),
                 _cell(w.repairs),
-                str(w.rm_dec) if w.metrics else "-",
-                format_rate(w.rm_agree, w.rm_agree_n) if w.metrics else "-",
-                _cell(w.rm_min),
-                _cell(w.rm_files),
                 str(w.staged),
                 str(w.adopted),
                 str(w.archived),
-                sel,
                 w.freeze,
             )
         )
     lines = [
         "## Self-Regulation Reading",
         "",
-        "Columns are read side by side, never summed. `rm_*` are the roadmap's own execution "
-        "and are outside rulings / gate_min / outside. `agree` / `rm_agree` = gate_item rows "
+        "Columns are read side by side, never summed. The roadmap's own execution stays "
+        "outside rulings / gate_min / outside / agree (P2-01.13). `agree` = gate_item rows "
         "whose decision equals the briefing's recommendation (k/n, with the Wilson interval "
         "from ten rows; P2-01.9). `-` = source unavailable.",
         "",

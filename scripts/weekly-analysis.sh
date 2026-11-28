@@ -529,12 +529,12 @@ else
 fi
 rm -f "$FREEZE_ERR"
 
-# --- Self-regulation reading (P2-01.5 / .7 / .13, P2-06.1) ---
+# --- Self-regulation reading (P2-01.5 / .13, P2-06.1) ---
 # Eight ISO weeks side by side: rulings, gate minutes, new gate drafts, files
-# touched outside rfcs/README.md, repairs, the roadmap's own execution (separate
-# columns), recommendation = decision agreement with its interval, insight
-# staged / adopted / archived, the empty-selection rate with its interval, and
-# the freeze reading's "stops" cells; below it the reading volume (load series
+# touched outside rfcs/README.md, repairs (the roadmap's own execution kept out
+# of all of them), recommendation = decision agreement with its interval,
+# insight staged / adopted / archived, and the freeze reading's "stops" cells;
+# below it the reading volume (load series
 # (ii): line counts per section of each week's report, this week's shows
 # "(report pending)" because the report is written after these materials), and
 # (vi) reconciled against the data repo's value-layer change series (P2-05.7)

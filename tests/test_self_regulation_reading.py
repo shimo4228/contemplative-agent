@@ -92,7 +92,7 @@ def test_rulings_minutes_and_the_roadmap_part_are_separated(home):
     )
     table, _ = srr.build(home, None, END, 8)
     w = _by_label(table)["2026-W42"]
-    assert (w.rulings, w.rm_dec, w.rm_min, w.gate_min) == (3, 1, 30, 90)  # 120 - 30 roadmap
+    assert (w.rulings, w.rm_min, w.gate_min) == (3, 30, 90)  # 120 - 30 roadmap
 
 
 def test_a_week_without_a_gate_is_not_a_zero_load_week(home, tmp_path):
@@ -170,19 +170,40 @@ def test_metabolism_floor_needs_eight_quiet_weeks_and_names_the_p4_event(home):
     assert "floor not reached" in srr.floor(table)
 
 
-def test_empty_selection_has_an_interval_and_a_rejected_only_count(home):
-    rows = [{"ts": _ts("2026-10-20"), "verdict": "judged", "selected": ["a"]} for _ in range(8)]
-    rows += [{"ts": _ts("2026-10-20"), "verdict": "judged", "selected": []} for _ in range(4)]
-    rows += [
-        {"ts": _ts("2026-10-20"), "verdict": "judged", "selected": [], "rejected_names": ["x"]}
-    ]
-    rows += [{"ts": _ts("2026-10-20"), "kind": "publish", "verdict": "judged"}]  # not a selection
-    _w(home / "logs" / "skill-selection-2026-10-20.jsonl", rows)
+HEAD = (
+    "| week | rulings | agree (rec = dec) | gate_min | drafts | outside | repairs "
+    "| staged | adopted | archived | freeze |"
+)
+
+
+def test_the_retired_columns_are_not_printed(home):
+    """RFC-0073 P2-01.5 (owner 2026-11-28): ``empty_sel`` and ``rm_dec`` / ``rm_agree`` /
+    ``rm_min`` / ``rm_files`` left the table; every other column stays in its place."""
+    _w(
+        home / "logs" / "skill-selection-2026-10-20.jsonl",
+        [{"ts": _ts("2026-10-20"), "verdict": "judged", "selected": []} for _ in range(12)],
+    )
+    _w(
+        home / "logs" / "pipeline-metrics.jsonl",
+        [
+            {"ts": _ts("2026-10-17", "03:00"), "event": "gate_start"},
+            {"ts": _ts("2026-10-17", "03:10"), "event": "roadmap_start"},
+            {"ts": _ts("2026-10-17", "03:40"), "event": "roadmap_end"},
+            _item("2026-10-17", "roadmap", "A", "A"),
+            {"ts": _ts("2026-10-17", "05:00"), "event": "gate_record", "insight_adopted": "1"},
+        ],
+    )
     table, footer = srr.build(home, None, END, 8)
-    w = _by_label(table)["2026-W43"]
-    assert (w.judged, w.empty, w.rejected_only) == (13, 4, 1)
     out = srr.render(table, footer, 8)
-    assert "4/13 = 30.8% [" in out and "+1 rejected-only" in out
+    lines = out.splitlines()
+    assert HEAD in lines
+    head = lines.index(HEAD)
+    assert lines[head + 1] == "|" + "---|" * 11
+    row = next(ln for ln in lines if ln.startswith("| 2026-W42"))
+    assert len(row.split(" | ")) == 11
+    for retired in ("empty_sel", "rm_dec", "rm_agree", "rm_min", "rm_files", "rejected-only"):
+        assert retired not in out
+    assert "0/12" not in out  # skill-selection-*.jsonl is not read
 
 
 def test_intake_line_counts_four_weeks_and_pending(home):
@@ -216,15 +237,13 @@ def test_a_git_failure_leaves_the_git_cells_dashed_not_zero(home, tmp_path):
     not_a_repo = tmp_path / "plain"
     (not_a_repo / "rfcs").mkdir(parents=True)
     table, footer = srr.build(home, not_a_repo, END, 2)
-    assert all(
-        (w.drafts, w.outside, w.repairs, w.rm_files) == (None, None, None, None) for w in table
-    )
+    assert all((w.drafts, w.outside, w.repairs) == (None, None, None) for w in table)
     assert any("git/rfcs columns unavailable" in n for n in footer["notes"])
     row = next(
         ln for ln in srr.render(table, footer, 8).splitlines() if ln.startswith("| 2026-W43")
     )
     cells = row.split(" | ")
-    assert cells[4:7] == ["-", "-", "-"] and cells[10] == "-"  # drafts outside repairs rm_files
+    assert cells[4:7] == ["-", "-", "-"]  # drafts outside repairs
 
 
 def test_missing_pipeline_metrics_prints_dashes_and_a_reason(home):
@@ -233,9 +252,9 @@ def test_missing_pipeline_metrics_prints_dashes_and_a_reason(home):
     out = srr.render(table, footer, 8)
     row = next(ln for ln in out.splitlines() if ln.startswith("| 2026-W43"))
     cells = row.split(" | ")
-    # week | rulings | agree | gate_min ... rm_dec | rm_agree
+    # week | rulings | agree | gate_min
     assert "(metrics not read)" in cells[0]
-    assert cells[1:4] == ["-", "-", "-"] and cells[7:9] == ["-", "-"]
+    assert cells[1:4] == ["-", "-", "-"]
     assert "recommender: not read." in out
     assert "reason=SELFREG_LOAD_UNREAD rulings" in srr.candidate(table, 8)
 
@@ -275,7 +294,6 @@ def test_git_columns_separate_roadmap_commits_and_exclude_the_readme(home, tmp_p
     w = _by_label(table)["2026-W43"]
     assert w.drafts == 1
     assert w.outside == 2  # 0001-a.md and other.txt; README.md excluded
-    assert w.rm_files == 1  # scripts.txt, from the Roadmap-trailer commit
     assert footer["open_ledger"] == 1
 
 
@@ -422,10 +440,9 @@ def test_agreement_columns_split_the_roadmap_and_skip_closures(home):
     _w(home / "logs" / "pipeline-metrics.jsonl", rows)
     table, footer = srr.build(home, None, END, 8)
     w = _by_label(table)["2026-W42"]
-    assert (w.agree, w.agree_n, w.rm_agree, w.rm_agree_n, w.rm_dec) == (9, 10, 1, 2, 2)
+    assert (w.agree, w.agree_n) == (9, 10)  # the two ruled roadmap rows stay out
     out = srr.render(table, footer, 8)
     assert "| 9/10 = 90.0% [" in out  # ten rows: the interval prints (P2-01.9)
-    assert "| 1/2 |" in out  # under ten: counts only
     assert "gate 0/10, roadmap 2/2" in out
     assert "MODEL-ID-SENTINEL" not in out  # recommender values are never printed
 
@@ -443,9 +460,9 @@ def test_agreement_matches_the_census_definition_on_the_same_rows(home):
     table, _ = srr.build(home, None, END, 8)
     w = _by_label(table)["2026-W42"]
     frame = pd.DataFrame(rows)
-    census = {r["category"]: r for r in census_series.gate_agreement(frame)}
-    assert census["(all)"]["agree"] == w.agree + w.rm_agree
-    assert census["(all)"]["n"] == w.agree_n + w.rm_agree_n
+    gate_rows = frame[frame["category"] != "roadmap"]
+    census = {r["category"]: r for r in census_series.gate_agreement(gate_rows)}
+    assert (census["(all)"]["agree"], census["(all)"]["n"]) == (w.agree, w.agree_n) == (2, 3)
 
 
 def _changes(path: Path, rows: list[dict], last: str = "2026-10-23T18:30:00Z") -> Path:

@@ -71,8 +71,8 @@ python3 scripts/pipeline_run_status.py {end-date}
 1 つ閉じるか期日を更新し、表が空になった週を記録する。
 
 **自己調節の読み（毎週 8 週表）**: 同じ `materials.md` の `## Self-Regulation Reading`（`scripts/self_regulation_reading.py`、
-P2-01.5）を直接読む。列は並べて読み、足し合わせない。`rm_*` 列はロードマップ執行分で裁定数・所要分・ゲート外作業から
-分けてある（P2-01.13）。`self-regulating candidate` / `metabolism floor reached` の行は材料で、十分性の verdict は
+P2-01.5）を直接読む。列は並べて読み、足し合わせない。読み方（何が見えたら何を問うか）は ADR-0080 追補（2026-11）。ロードマップ執行分は
+裁定数・所要分・ゲート外作業・一致率の外に置いてある（P2-01.13）。`self-regulating candidate` / `metabolism floor reached` の行は材料で、十分性の verdict は
 人間が report の `verdict` 群の項目の note に書き、セッションが Step 7 の `gate_record` の `--field self_regulation_verdict=<text>` に写す（読み値がまだ無い回は「材料なし」）。
 
 #### (c) 周辺ジョブ（distill / insight / backup）

@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted (amended 2026-08-26, 2026-10-24, 2026-10-31)
+accepted (amended 2026-08-26, 2026-10-24, 2026-10-31, 2026-11-28)
 
 ## Date
 
@@ -25,6 +25,10 @@ accepted (amended 2026-08-26, 2026-10-24, 2026-10-31)
 > [Amendment (2026-10-31)](#amendment-2026-10-31--where-the-human-word-stays-the-skill-store-exit-layer-1-and-how-run-length-triggers-are-read)
 > fixes the three points where the human word stays, names layer 1 of the
 > skill-store exit as the one exception to "Not gate dissolution", and reads the run-length triggers against their base rates.
+>
+> [Amendment (2026-11-28, instrument)](#amendment-2026-11-28-instrument--how-the-load-series-are-read-together-and-the-columns-the-reader-no-longer-prints)
+> reads the load series side by side, beside the 2026-08-26 load-to-zero test,
+> and records the columns the self-regulation reader no longer prints.
 
 ## Context
 
@@ -912,6 +916,153 @@ has been reached is written by the owner in `gate_record`.
   that the readers also print (CLAUDE.md a third, shorter one). All six lines
   rest on the independence assumption; the table is the 2026-10-31 reading and
   is not updated, the readers' lines are.
+
+## Amendment (2026-11-28, instrument) — how the load series are read together, and the columns the reader no longer prints
+
+Drafted on 2026-11-28 for the owner (RFC-0073: P2-01.3, P1-03.8, P2-01.5) and
+adopted by the owner's merge on 2026-11-28. The owner approved the 2026-11-28
+triage digest as recommended. That approval covers the column removal (the
+second section below) and the drafting of this text. The owner approved the
+amendment itself, including the reading rules of the first section, in a
+session on the same day. Form: additive and dated, like the earlier ones. The
+original Decision and every earlier amendment stand. The definitions of the
+series stay in the 2026-10-24 section
+`How "load" and "metabolism not stopped" are read (D-P2-01-1 = B, D-P2-01-3 = B)`.
+This amendment adds how the series are read *together*, and it
+records the columns that `scripts/self_regulation_reading.py` stopped printing.
+The CLAUDE.md § 北極星 summary is synced in the same commit.
+
+The amendment is filed under layer `instrument`; the owner chose the layer on
+2026-11-28. The reason is that it changes how an instrument is read and which
+columns the reader prints, and it changes no code path or gate. The layer word
+after the date in the heading keeps the amendment out of the freeze reading's
+mechanism count (`scripts/freeze_reading.py:377-384`). This is the first
+amendment in the corpus to carry a layer word. The earlier amendments are left
+as written. Its consequences sub-heading does not use the word "amendment". The
+freeze reading reads every added heading that contains the word, and it would
+take this ADR's own layer for such a sub-heading. ADR-0080 has no `## Layer`,
+so that layer reads as unlayered, which counts as mechanism.
+
+### Reading the load series side by side (P2-01.3)
+
+The series are the three of the 2026-10-24 section: (i) rulings, with `gate_min`
+beside them; (ii) reading volume, the reader's second table; (iii) `outside`.
+The agreement column `agree` is read beside them. It is not a fourth load
+series: it says how the rulings were made, not how many there were.
+
+- **No combined measure, no weight, no common scale.** Each series is read
+  against its own earlier rows, never against another series. A reading names
+  the week and the column ("W45 `outside` 447 with 0 rulings"), not a total.
+  This is the 2026-08-26 "no single scalar" rule applied to load. The candidate
+  rule's (i) + (ii-drafts) + (iii) = 0 (2026-10-24) does not contradict it. It
+  tests that rulings, drafts and outside are each zero. Those are counts that
+  cannot be negative, so the sum is 0 only when each count is 0, and the sum
+  is not used as a measure.
+- **Two readings, side by side.** "Load approaches zero" stays the 2026-08-26
+  test (§A). It is one of the two necessary tests for layer 1: the approval
+  gates remain as authority while their load approaches zero, and sufficiency
+  is the owner's. Beside it the rows are read for a second question, the
+  2026-10-24 amendment's "is it closed?". That amendment asks the question of
+  the agent's loop. A zero row says the gate rules nothing. It does not say
+  whether the loop regulates itself or whether nothing new reaches it, so a
+  zero row is read with the metabolism floor line beside it. Neither reading
+  replaces the other.
+- **What a pattern asks.** Each line is a question for the gate, not a
+  conclusion, and adds no threshold:
+  - `gate_min` (or the rulings) falls while (ii) holds or grows: the gate spends
+    less time ruling but reads as much. Ask which report sections carry items no
+    reader needs any more (carried Exceptions, Discarded). That is a question
+    about the report's shape (P2-06.1), not about the gate. In the 2026-11-27
+    materials (W41–W47) rulings stayed flat at 0–2 and `gate_min` fell from 289
+    to 8, while (ii) held: the report at 258–307 lines, Exceptions at 58–114
+    lines.
+  - (i) is 0 while (iii) is large: the work moved off the rulings into commits on
+    the gate's day. Before reading the number as load, ask which of those files
+    are gate work. The approximation also counts other Saturday work, and it can
+    only block a candidate (2026-10-24).
+  - `agree` stays near 100% for weeks: the briefing's recommendation is ruled as
+    given. Ask whether the human word still does work at those items. The row
+    cannot tell an easy queue from a rubber stamp. That is read in the blind
+    re-ruling audit D-P2-01-2 = A and in the ADR-0099 Review-when. High
+    agreement is not a reduction of load.
+  - Rulings, drafts and outside are all 0: ask the metabolism floor line first
+    (D-P2-01-3 = B). A zero-load run beside a reached floor is material for the
+    end-of-run consideration event under P4-01. It is not a self-regulating
+    candidate to accept on sight.
+  - A series rises after a quiet run: ask what reached the gate. It can be a new
+    input (a draft, a census exception), a mechanism change (the freeze
+    reading's `nonfix`) or growth of the report itself. A rise alone is not a
+    regression.
+  - `gate_min` goes above the 127-minute timetable
+    (`scripts/self_regulation_reading.py` `TIMETABLE_MIN`): read (ii) of the
+    same week before the minutes. The span from `gate_start` to `gate_record`
+    includes the reading.
+- `drafts` is one of the three counts the candidate needs at zero. It is the
+  candidate's (ii-drafts), not the reading volume (ii) of this section.
+  `repairs` are mechanism-layer motion. They are read with the freeze reading,
+  not as gate load.
+- Each reading is material. The verdict stays the owner's, written as
+  `self_regulation_verdict=` in `gate_record`.
+
+### Columns the reader no longer prints (P2-01.5)
+
+Removing a column is the third of the three points where the human word stays
+(the 2026-10-31 amendment, under ADR-0101). The owner's word is the approval of
+the 2026-11-28 triage digest.
+
+- **`empty_sel`**. P2-01.7 read judged-empty as 0/2,507 over the four weeks
+  2026-10-03 to 10-30 (rule of three: 95% upper bound 0.12%; 0/9,741 over the
+  whole history, `docs/evidence/adr-0081/skillsel-empty-selection-20261031.md`).
+  That is the "zeros continue" branch of its consumption plan, and its removal
+  condition (c) placed the column's removal in RFC-0073 P2-01.5 (S62). The
+  reader no longer reads `skill-selection-*.jsonl`. The materials'
+  skill-selection reading (ADR-0076 / ADR-0081) still prints judged-empty per
+  week and per day.
+- **`rm_dec` / `rm_agree` / `rm_min` / `rm_files`**. They moved while the
+  roadmap ran: in W41–W48, `rm_dec` read 0–91, `rm_agree` reached 89/91 in W44
+  and `rm_files` read 0–652. The roadmap closed on 2026-10-31, and from W46 on
+  the four read 0 or `-` (the 2026-11-27 materials). The P2-01.13 separation
+  stays in the computation, and the `recommender` line still counts the roadmap
+  rows:
+  - the `roadmap_start`..`roadmap_end` minutes are still subtracted from
+    `gate_min`;
+  - commits with a `Roadmap:` trailer still stay out of `outside`;
+  - `category=roadmap` rows still stay out of `agree`.
+
+  A later bundle that uses those three marks still cannot move the candidate;
+  only its own size is no longer printed. `rm_min` read 0 or `-` in every week
+  from W37 to W48 (the frozen table and the 2026-11-27 materials), so the
+  subtraction has so far removed nothing from `gate_min`.
+- **Series (ii) is not ruled on.** The 2026-11-28 answer did not rule on
+  series (ii), and the reader's second table keeps it. The one-time read that
+  `docs/evidence/adr-0080/README.md:40-42` planned for the 2026-11-28 gate
+  (keep series (ii) as these columns or drop it, D-P2-01-1 = B) is not
+  recorded.
+- **`outside` stays as it is, and no reason was given.** The 2026-10-24 section
+  placed tightening the approximation at the 2026-11-28 gate. The approximation
+  counts every Saturday commit without a `Roadmap:` trailer. The owner kept
+  `outside` as it is in the answer to the 2026-11-28 triage digest
+  (`rfcs/0073-november-observation-reads.md`, the 2026-11-28 著者回答 section),
+  not at the gate, and gave no reason. The option this declines is the
+  tightening. W45, with `outside` 447 and 0 rulings, is the over-count that the
+  tightening was meant to address. Of the 447 files, 415 come from one commit,
+  `bca91ef8`, the 2026-11-07 move from `docs/adr/` to `docs/decision-history/`.
+  That commit also holds 356 of the 367 `docs/` files counted that Saturday.
+- The frozen first table (`docs/evidence/adr-0080/self-regulation-2026-10-31.md`)
+  keeps every column. It is a dated reading and is not regenerated.
+
+### Consequences of this reading change
+
+- The weekly table has 11 columns instead of 16. The gate no longer reads four
+  columns that have been 0 or `-` since W46, or `empty_sel`, which read 0
+  judged-empty in every week. The reader also drops one log glob.
+- The questions above give each of the patterns listed a named next question,
+  so "load fell" is not read as "finished".
+- The cost: the roadmap's own execution, and that of any later bundle of the
+  same shape, no longer shows as a number in the table. It shows only as being
+  excluded, and recovering its size takes `pipeline-metrics.jsonl` and `git log`.
+  An empty-selection signal now reaches the gate only through the skill-selection
+  reading, not beside the load series.
 
 ## References
 

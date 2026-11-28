@@ -129,7 +129,7 @@ class TestRateReadingRule:
 # P2-01.9's done-criterion: every rate reading the roadmap adds shares this module
 # instead of carrying its own interval. One row per roadmap item that names a rate.
 RATE_READERS = {
-    "P2-01.5": "self_regulation_reading.py",  # agreement, empty selection
+    "P2-01.5": "self_regulation_reading.py",  # agreement
     "P2-07.2": "store_state.py",  # saturation axes
     "P1-05.2": "observation_ledger.py",  # baseline band check
     "P3-06.9": "principle_coverage.py",  # the (a)(b)(c) columns
