@@ -111,3 +111,16 @@ decide_by 2026-11-28 に達した。残りは P2-01.5（自己調節の読み値
 ## 2026-11-28 著者回答 (by: owner)
 
 triage digest 2026-11-28 を推奨どおり承認: accepted に戻す。S62 で (1) `scripts/self_regulation_reading.py` から `empty_sel`・`rm_dec`・`rm_agree`・`rm_min`・`rm_files` の 5 列の表示を外す（`outside` は据え置き） (2) ADR-0080 追補（2026-11）の読み方の段落を草稿にする（en + ja、CLAUDE.md §北極星の同期）。追補の merge は次の digest でオーナーの OK。decide_by を 2026-12-05 に進めた。
+
+## 2026-11-28 検収 (by: judge)
+
+S62 を main に取り込んだ（`b86f1d71` packet + `a41a709e`、ff-only。packet は [`docs/plans/rfc-0073-s62-self-regulation-columns.md`](../docs/plans/rfc-0073-s62-self-regulation-columns.md)）。
+
+- P2-01.5: `scripts/self_regulation_reading.py` の週次表から `empty_sel`・`rm_dec`・`rm_agree`・`rm_min`・`rm_files` の表示を外した（16 列 → 11 列）。`gate_min`・`outside`・`agree` の値は main と同じ（別プロセスの `/code-review` で確認）。列名を書いていた weekly-gate skill・`weekly-analysis.sh` のコメント・evidence README も同じ commit
+- P2-01.3 / P1-03.8: ADR-0080 に追補 `(2026-11-28, instrument)` を足した（en + ja、CLAUDE.md §北極星に 1 行）。オーナーがこの日のセッションで追補そのもの（読み方の規則を含む）と層 `instrument` を承認した。decision-history-reviewer は 2 回差し戻し、3 回目で要修正なし
+- build の 3 commit は判断役が 1 commit に squash した。`scripts/freeze_reading.py` は commit ごとの patch を読むので、途中の日付の無い見出しが unlayered（= 機構）の追補として数えられるのを避けるため。取り込み後の freeze reading の W48 は `adr_amend[2026-11]=instrument=1,unlayered=1`（unlayered の 1 件は S60 が ADR-0113 に足した注記）
+- 判断役の verify は exit 0（6581 passed）
+
+据え置いた点: `outside` はオーナーの回答どおり据え置き（追補に理由の記載なしと書いた）。系列 (ii) の残すか外すかは回答が裁いておらず、表は残している。`llms.txt:138` の ADR-0080 の行は 2026-10-24 の追補しか名指していない（手書き、テストなし）。`scripts/freeze_reading.py:468-470` は "amendment" を含む下位見出しも追補として数える — ADR-0080 の既存の `### Consequences of this amendment` は層を持たず、ずっと機構の追補として数えられてきた（記録は当時のまま）。
+
+残り: P2-01.7 ほかこの RFC の他の行。decide_by 2026-12-05 は据え置く。
