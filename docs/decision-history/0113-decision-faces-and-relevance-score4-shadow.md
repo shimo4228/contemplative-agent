@@ -9,6 +9,8 @@ accepted (amended 2026-10-07, 2026-10-09, 2026-10-17, 2026-10-24) — partially-
 > **Note (2026-11-11, RFC-0075 S54)**: the feed cycle now scores every candidate first and then engages the ones at or above `relevance_score4` in descending P(top), instead of engaging each post as it arrives; the cut, the threshold value and fail-closed are unchanged. Every candidate's rank and closed reason code (`commented`, `below_threshold`, `not_reached_*` ...) go to `logs/feed-order-{date}.jsonl` (`adapters/moltbook/feed_order.py`).
 >
 > **Note (2026-11-21, RFC-0075 S57)**: the reply cycle is now a third caller of the gate (`source: "reply"`): each counterparty comment is read with the same score4 question and cut at the same `relevance_score4`, and only the ones at or above it are replied to, highest P(top) first, at most twice to one counterparty on one post in 24 hours and without the cross-session cache. Every candidate's rank and closed reason code go to `logs/reply-order-{date}.jsonl` (`adapters/moltbook/reply_order.py`).
+>
+> **Note (2026-11-28, RFC-0075 S60)**: the gate's cut and its readers are unchanged; what changed is how many of the candidates it passes a session speaks to. Each session plans one share of a daily target of 50 comments and replies (`DAILY_ENGAGEMENT_TARGET`, `adapters/moltbook/session_quota.py`), spends it on replies first and the feed second, and records the passed candidates past it as `not_reached_session_quota` in both order logs; a reply episode now carries the `relevance_p_top` it was chosen on.
 
 ## Date
 

@@ -11,11 +11,19 @@ A reply cycle runs in two stages (RFC-0075 S57), on each of its three routes
    at ``relevance_score4`` — the feed's question and cut, no threshold of its
    own;
 2. replying — the candidates at or above the cut, highest P(top) first, each
-   through ``_process_reply`` as before.
+   through ``_process_reply`` as before, until the session's share of the
+   day's engagement target is spent (``SessionContext.session_quota_reached``,
+   RFC-0075 S60 — replies spend it first, the feed takes what is left).
 
-Both stages stop on the same column (``ReplyHandler._stop_reason``), and every
-candidate's outcome goes to ``logs/reply-order-{date}.jsonl`` (``reply_order``)
-with a closed reason code.
+Both stages stop on the same column (``ReplyHandler._stop_reason``; the quota
+is asked in the reply stage only), and every candidate's outcome goes to
+``logs/reply-order-{date}.jsonl`` (``reply_order``) with a closed reason code.
+
+Every route keys a reply on the comment it answers, ``reply:{post_id}:{comment_id}``
+(RFC-0075 S60): a notification that names its comment is the same candidate as
+that comment seen in the post's tree, so the two routes cannot reply to it
+twice. A key written before then on the notification route holds the
+notification's id; the dedup asks both (``_reply_dedup``).
 """
 
 from __future__ import annotations
@@ -72,6 +80,28 @@ logger = logging.getLogger(__name__)
 # (``MemoryStore.count_recent_replies_on_post``), keyed on the counterparty's
 # name as the feed's per-author limit is.
 THREAD_REPLY_CAP_24H = 2
+
+# What ``_process_reply`` came to. Closed; the reply stage maps the first to
+# ``replied`` and the other two to ``declined_downstream``, and only the last
+# leaves the candidate for a later cycle (RFC-0075 S60).
+_REPLY_PUBLISHED = "published"
+# Nothing was published and a later try would not change that: the generation
+# came back empty, the approval was declined, the target is promotional, or the
+# platform rejected the parent (``parent_rejected`` — the target is retired).
+_REPLY_DECLINED = "declined"
+# The publish failed for a condition of the moment (transport, 429, unknown)
+# or went unverified: the candidate stays open for a later cycle.
+_REPLY_RETRYABLE = "retryable"
+
+# Where a notification names the comment it is about. The first non-empty one
+# that is a valid id wins; a notification without one (a mention in a post
+# body, say) keys on its own id and replies top-level, as before.
+_NOTIFICATION_COMMENT_ID_KEYS = (
+    "relatedCommentId",
+    "related_comment_id",
+    "commentId",
+    "comment_id",
+)
 
 # Notification types that warrant a reply
 _REPLY_TYPES = frozenset(
@@ -178,6 +208,19 @@ def extract_notification_fields(notif: dict) -> dict:
     return fields
 
 
+def notification_comment_id(notif: dict) -> str:
+    """The id of the comment a notification is about, or "" when it names none.
+
+    Platform-authored, so it must pass ``VALID_ID_PATTERN`` before it builds a
+    reply key or a ``parent_id``.
+    """
+    for key in _NOTIFICATION_COMMENT_ID_KEYS:
+        value = notif.get(key)
+        if isinstance(value, str) and value and VALID_ID_PATTERN.match(value):
+            return value
+    return ""
+
+
 def _is_promotional_target(their_content: str, original_post: str) -> bool:
     """The promotional gate on a reply target: the comment, or the post it sits on.
 
@@ -196,10 +239,10 @@ def _fmt_p(p_top: float | None) -> str:
 class _ReplyCandidate:
     """One counterparty comment a reply cycle gathered.
 
-    ``target_id`` is the id the reply key is built on (the comment's id, or
-    the notification's on the notification route, whose payload carries no
-    comment id); ``comment_id`` is the parent the reply threads under, ""
-    when unknown (notification route: a top-level reply).
+    ``target_id`` is the id the reply key is built on: the comment's id, or
+    the notification's for a notification that names no comment;
+    ``comment_id`` is the parent the reply threads under, "" when unknown (a
+    top-level reply).
     """
 
     route: str
@@ -227,6 +270,9 @@ class _ReplyCycle:
         self.p_tops: list[float | None] = []
         # Indexes of the candidates the gate passed, in arrival order.
         self.passed: list[int] = []
+        # Indexes whose publish failed for the moment (``declined_downstream``
+        # with ``_REPLY_RETRYABLE``): carried like an unreached candidate.
+        self.retry: set[int] = set()
         self._keys: set[str] = set()
         # The scoring stage's stop reason, sticky once set.
         self.stop: str | None = None
@@ -308,6 +354,10 @@ class ReplyHandler:
             return reply_order.REASON_NOT_REACHED_END_TIME
         if self._ctx.is_rate_limited:
             return reply_order.REASON_NOT_REACHED_RATE_LIMITED
+        # Before the comment limit: once the share is spent, the 20 s interval
+        # after the last reply is not why the rest wait.
+        if not reading and self._ctx.session_quota_reached:
+            return reply_order.REASON_NOT_REACHED_SESSION_QUOTA
         if not scheduler.can_comment():
             return reply_order.REASON_NOT_REACHED_COMMENT_LIMIT
         if not client.has_write_budget():
@@ -468,7 +518,8 @@ class ReplyHandler:
         """Stage 2: the passed candidates, highest P(top) first; fills their reasons.
 
         A stable sort, so ties keep arrival order. The thread cap is asked
-        again, because a reply earlier in this stage counts toward it. When the
+        again, because a reply earlier in this stage counts toward it; the stop
+        column also asks the session quota (RFC-0075 S60). When the
         decision backend stopped answering (``enforce_backend_null``) the stage
         does not run: the note and the reply call the same local Ollama, and
         the candidates carry to the next cycle, where the memo answers them.
@@ -490,7 +541,7 @@ class ReplyHandler:
             if self._thread_capped(candidate):
                 cycle.reasons[index] = reply_order.REASON_THREAD_CAP
                 continue
-            published = self._process_reply(
+            result = self._process_reply(
                 client=client,
                 scheduler=scheduler,
                 post_id=candidate.post_id,
@@ -500,10 +551,14 @@ class ReplyHandler:
                 replier_id=candidate.replier_id,
                 replier_name=candidate.replier_name,
                 comment_id=candidate.comment_id,
+                relevance_p_top=cycle.p_tops[index],
             )
-            cycle.reasons[index] = (
-                reply_order.REASON_REPLIED if published else reply_order.REASON_DECLINED_DOWNSTREAM
-            )
+            if result == _REPLY_PUBLISHED:
+                cycle.reasons[index] = reply_order.REASON_REPLIED
+                continue
+            cycle.reasons[index] = reply_order.REASON_DECLINED_DOWNSTREAM
+            if result == _REPLY_RETRYABLE:
+                cycle.retry.add(index)
 
     def _record(self, cycle: _ReplyCycle) -> None:
         """One reply-order row per candidate of this cycle (RFC-0075 S57, ADR-0075).
@@ -603,16 +658,26 @@ class ReplyHandler:
                 cycle, client, scheduler, fields, reply_key, handled, i, end_time
             )
 
-    def _reply_dedup(self, post_id: str, comment_id: str) -> tuple[str, bool]:
+    def _reply_dedup(self, post_id: str, comment_id: str, legacy_id: str = "") -> tuple[str, bool]:
         """Return the reply dedup key and whether it was already handled.
 
         A reply is "handled" if its key is in the in-session
         ``commented_posts`` set or the persistent ``has_commented_on`` cache.
         Shared by the notification path and the post-comment scan; each caller
         keeps its own logging / skip behavior.
+
+        *legacy_id* is a notification's own id, for a notification that names
+        its comment: before RFC-0075 S60 that route keyed the reply on the
+        notification's id, so a reply sent then is found under that key. The
+        returned key is always the comment's.
         """
         key = f"reply:{post_id}:{comment_id}"
-        handled = key in self._ctx.commented_posts or self._ctx.memory.has_commented_on(key)
+        keys = [key]
+        if legacy_id and legacy_id != comment_id:
+            keys.append(f"reply:{post_id}:{legacy_id}")
+        handled = any(
+            k in self._ctx.commented_posts or self._ctx.memory.has_commented_on(k) for k in keys
+        )
         return key, handled
 
     def _reply_failed(
@@ -642,13 +707,15 @@ class ReplyHandler:
         reply keys at all, so a retired target comes back if the cache file is
         lost — the same hole published reply keys already have.
 
-        Reached from the notification path too, where the key's second half is
-        a notification id and the reply was posted top-level
-        (``parent_id=None``) — a genuine parent rejection cannot arise there,
-        so a code seen on that path is a false positive by construction. Left
-        actuating rather than gated on ``comment_id``, because which of the two
-        paths produced the observed replays is not in the RFC-0038 evidence and
-        gating on an unverified guess would leave the measured loop running.
+        Reached from the notification path too. A notification that names its
+        comment is keyed and threaded on that comment like the other routes
+        (RFC-0075 S60). One that names none keys on its own id and posts
+        top-level (``parent_id=None``) — a genuine parent rejection cannot
+        arise there, so a code seen on that path is a false positive by
+        construction. Left actuating rather than gated on ``comment_id``,
+        because which of the paths produced the observed replays is not in the
+        RFC-0038 evidence and gating on an unverified guess would leave the
+        measured loop running.
         """
         outcome.failed(failure)
         if failure.failure_reason != PUBLISH_FAILURE_PARENT_REJECTED:
@@ -662,6 +729,10 @@ class ReplyHandler:
 
     def _validated_notification(self, notif: dict, i: int) -> tuple[dict, str, bool] | None:
         """Gate one notification; return (fields, reply_key, handled) or None to skip.
+
+        ``fields["comment_id"]`` is the comment the notification names
+        (``notification_comment_id``), "" when none; the reply key is built on
+        it when present, and on the notification's own id otherwise.
 
         Skips non-actionable types and invalid post ids. ``handled`` says the
         reply key is already in the dedup ledger — this session
@@ -688,7 +759,14 @@ class ReplyHandler:
             logger.debug("Notification[%d] skipped: invalid post_id=%r", i, post_id)
             return None
 
-        reply_key, handled = self._reply_dedup(post_id, fields["id"])
+        comment_id = notification_comment_id(notif)
+        fields["comment_id"] = comment_id
+        if comment_id:
+            reply_key, handled = self._reply_dedup(
+                post_id, comment_id, legacy_id=str(fields["id"] or "")
+            )
+        else:
+            reply_key, handled = self._reply_dedup(post_id, fields["id"])
         if handled:
             logger.debug(
                 "Notification[%d] already handled key=%s",
@@ -761,14 +839,19 @@ class ReplyHandler:
             logger.debug("Notification[%d] skipped: own comment", i)
             return
 
+        # The comment the notification names, when it names one: the same
+        # candidate the post's tree would give — keyed, threaded and upvoted on
+        # that comment (RFC-0075 S60). Otherwise the notification's own id
+        # keys it and the reply goes top-level.
+        comment_id = fields.get("comment_id", "")
         self._admit(
             cycle,
             _ReplyCandidate(
                 route=reply_order.ROUTE_NOTIFICATION,
                 post_id=post_id,
                 reply_key=reply_key,
-                target_id=str(fields["id"] or ""),
-                comment_id="",  # notification payload has no comment id
+                target_id=comment_id or str(fields["id"] or ""),
+                comment_id=comment_id,
                 their_content=their_content,
                 original_post=fields["post_content"],
                 replier_id=replier_id,
@@ -791,16 +874,21 @@ class ReplyHandler:
         replier_id: str,
         replier_name: str,
         comment_id: str = "",
-    ) -> bool:
+        relevance_p_top: float | None = None,
+    ) -> str:
         """Generate and send a reply to a comment, recording interactions.
 
-        True only when the reply was published and verified — the reply
-        stage's ``replied``; every other exit is its ``declined_downstream``.
+        Returns ``_REPLY_PUBLISHED`` only when the reply was published and
+        verified — the reply stage's ``replied``, counted against the session
+        quota; ``_REPLY_RETRYABLE`` when the publish failed for a condition of
+        the moment or went unverified; ``_REPLY_DECLINED`` for every other exit.
 
         ``comment_id`` is the id of the comment being replied to, when known
-        (the comment-scan path supplies it). The notification path passes ""
-        because the notification payload carries no comment id — see the
-        courtesy-upvote guard below.
+        (the comment-scan paths and a notification that names its comment
+        supply it). A notification that names none passes "" — see the
+        courtesy-upvote guard below. ``relevance_p_top`` is the score4 reading
+        the reply stage acted on; the activity episode carries it as the
+        feed's comment episode does, so the comment report shows it.
         """
         # Where whitespace becomes absence for everything this function decides
         # (T-REPLY-BLANKPOST). _gather_post_comments passes original_post=""
@@ -820,7 +908,7 @@ class ReplyHandler:
         # its own.
         if _is_promotional_target(their_content, original_post):
             logger.info("Skipped promotional reply target: %s", post_id[:12])
-            return False
+            return _REPLY_DECLINED
 
         ctx = self._ctx
 
@@ -835,7 +923,7 @@ class ReplyHandler:
         )
         reply = generated.text
         if reply is None:
-            return False
+            return _REPLY_DECLINED
         # RFC-0028: the selection this reply was generated under. Recorded at
         # every exit below, so "never published" is a reason code rather than
         # an absent row.
@@ -854,7 +942,7 @@ class ReplyHandler:
                 reply_key=reply_key,
                 parent_comment_id=parent_comment_id,
             )
-            return False
+            return _REPLY_DECLINED
 
         # Record the incoming comment first (chronological order)
         ctx.memory.record_interaction(
@@ -871,6 +959,13 @@ class ReplyHandler:
         # Set once the reply is live and verified; the guard below may still
         # swallow a client error raised after that (the courtesy upvote).
         published = False
+        # The classified client error the guard swallowed, if one was.
+        failures: list[PublishFailure] = []
+
+        def _on_failure(failure: PublishFailure) -> None:
+            failures.append(failure)
+            self._reply_failed(outcome, failure, reply_key)
+
         # publish_outcome OUTSIDE the guard: the guard swallows the client
         # error, so only an exit outside it can tell "never published" from
         # "published and recorded".
@@ -885,7 +980,7 @@ class ReplyHandler:
                 # entered left to right. The guard is the last place the error
                 # is visible, so this is also where a permanently rejected
                 # target can leave the queue (RFC-0038).
-                on_failure=lambda failure: self._reply_failed(outcome, failure, reply_key),
+                on_failure=_on_failure,
             ),
         ):
             # post_comment verifies the response envelope (audit H2): a
@@ -906,11 +1001,12 @@ class ReplyHandler:
                 target_id=post_id,
             ):
                 outcome.unverified()
-                return False
+                return _REPLY_RETRYABLE
             # Recorded as soon as the reply is live and verified — see
             # feed_manager: the records that follow can be interrupted.
             outcome.published()
             published = True
+            ctx.record_spoken()
             ctx.commented_posts.add(reply_key)
             # Persist cross-session so a later session does not re-reply to the
             # same target (mirrors feed_manager._post_comment_and_record's
@@ -949,6 +1045,11 @@ class ReplyHandler:
                     "original_post": original_post,
                     "internal_note": note,
                     "thinking": generated.thinking,
+                    # The score4 reading this reply was chosen on (RFC-0075
+                    # S57/S60), rounded as the feed's comment episode is.
+                    "relevance_p_top": (
+                        round(relevance_p_top, 4) if relevance_p_top is not None else None
+                    ),
                 },
             )
             ctx.memory.record_interaction(
@@ -961,9 +1062,9 @@ class ReplyHandler:
                 interaction_type="reply",
             )
             # Upvote their comment as a courtesy — only when we actually hold
-            # the comment id. The notification path keys reply_key on the
-            # notification id (not a comment id), so deriving the id from
-            # reply_key there upvotes the wrong target: a failing
+            # the comment id. A notification that names no comment keys
+            # reply_key on the notification id (not a comment id), so deriving
+            # the id from reply_key there upvotes the wrong target: a failing
             # POST /comments/{notification_id}/upvote that wastes write budget.
             if (
                 comment_id
@@ -971,7 +1072,13 @@ class ReplyHandler:
                 and self._confirm_side_effect(f"Upvote comment {comment_id}")
             ):
                 client.upvote_comment(comment_id)
-        return published
+        if published:
+            return _REPLY_PUBLISHED
+        # The guard swallowed a client error before the reply was live. Only a
+        # rejected parent is permanent (``_reply_failed`` retired the key).
+        if failures and failures[0].failure_reason != PUBLISH_FAILURE_PARENT_REJECTED:
+            return _REPLY_RETRYABLE
+        return _REPLY_DECLINED
 
     def _handle_post_comments(
         self,
@@ -1078,7 +1185,8 @@ class ReplyHandler:
         This avoids individual notification + comment fetches by using
         the pre-fetched home dashboard data. A fetched post's notifications are
         marked read after the reply stage, and only when none of its
-        candidates was left for a later cycle (``CARRY_OVER_REASONS``): a
+        candidates was left for a later cycle (``CARRY_OVER_REASONS``, or a
+        ``declined_downstream`` whose publish failed for the moment): a
         marked post has no new activity on the next /home, so its unreached
         comments would never be gathered again.
         """
@@ -1113,8 +1221,10 @@ class ReplyHandler:
 
         carried = {
             candidate.post_id
-            for candidate, reason in zip(cycle.candidates, cycle.reasons, strict=True)
-            if reason in reply_order.CARRY_OVER_REASONS
+            for index, (candidate, reason) in enumerate(
+                zip(cycle.candidates, cycle.reasons, strict=True)
+            )
+            if reason in reply_order.CARRY_OVER_REASONS or index in cycle.retry
         }
         for post_id in fetched:
             if post_id in carried:

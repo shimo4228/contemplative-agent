@@ -6,6 +6,7 @@ import re
 import signal
 import time
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
 from ...core._io import log_safe_identifier
@@ -40,6 +41,7 @@ from .novelty import NoveltyGate
 from .post_pipeline import PostPipeline
 from .reply_handler import ReplyHandler
 from .session_context import SessionContext
+from .session_quota import SessionQuota, plan_session_quota
 from .submolt_scope import SubmoltScopeScan, scan_submolt_scope
 from .verification import (
     VerificationAction,
@@ -146,6 +148,10 @@ class Agent:
 
         # Shared session state for collaborators
         self._ctx = SessionContext(memory=self._memory)
+        # This session's share of the day's engagement target (RFC-0075 S60);
+        # None until planned, and when the plan could not be made.
+        self._session_quota: SessionQuota | None = None
+        self._session_quota_error: str | None = None
 
         # Collaborators — receive explicit context instead of Agent reference
         self._feed_manager = FeedManager(
@@ -818,6 +824,11 @@ class Agent:
         end_time = time.time() + (duration_minutes * 60)
         self._ctx.actions_taken.clear()
         self._shutdown_requested = False
+        # Planned after setup (``_plan_session_quota``); a setup abort ends the
+        # session with no plan rather than the previous session's.
+        self._session_quota = None
+        self._session_quota_error = None
+        self._ctx.set_session_quota(None)
 
         # Install graceful shutdown handlers
         original_sigterm = signal.getsignal(signal.SIGTERM)
@@ -857,6 +868,7 @@ class Agent:
 
         try:
             self._setup_session(client, duration_minutes)
+            self._plan_session_quota(scheduler, duration_minutes)
 
             end_reason = "duration"
             while time.time() < end_time and not self._shutdown_requested:
@@ -889,10 +901,63 @@ class Agent:
 
         return list(self._ctx.actions_taken)
 
+    def _plan_session_quota(self, scheduler: Scheduler, duration_minutes: int) -> None:
+        """Plan this session's share of the day's engagement target (RFC-0075 S60).
+
+        Read once, before the first cycle, from the scheduler's day
+        (``Scheduler.daily_window``) and the local clock launchd schedules in;
+        ``session_quota`` holds the arithmetic. A plan that cannot be made
+        (an unreadable rate state) leaves the session unplanned — nothing stops
+        on the quota, as before RFC-0075 S60 — and says so at WARNING and on
+        the session-end episode (``session_quota_error``).
+        """
+        self._session_quota = None
+        self._session_quota_error = None
+        try:
+            issued, window_end = scheduler.daily_window()
+            # Typed at the boundary: a rate state that is not numbers is not
+            # a day to plan against.
+            if not isinstance(issued, int) or not (
+                window_end is None or isinstance(window_end, float)
+            ):
+                raise TypeError(f"daily_window answered {type(issued).__name__}")
+            now = datetime.now().astimezone()
+            plan = plan_session_quota(
+                now=now,
+                issued=issued,
+                window_end=(
+                    datetime.fromtimestamp(window_end, tz=now.tzinfo)
+                    if window_end is not None
+                    else None
+                ),
+                session_minutes=duration_minutes,
+            )
+        except Exception as exc:
+            self._session_quota_error = type(exc).__name__
+            self._ctx.set_session_quota(None)
+            logger.warning("Session quota not planned (%s); nothing stops on it", exc)
+            return
+        self._session_quota = plan
+        self._ctx.set_session_quota(plan.quota)
+        logger.info(
+            "Session quota: %d (target %d, %d already today, %d session(s) left%s)",
+            plan.quota,
+            plan.target,
+            plan.issued,
+            plan.sessions_left,
+            ", counted in the next day" if plan.next_window else "",
+        )
+
     def _run_session_cycle(
         self, client: MoltbookClient, scheduler: Scheduler, end_time: float
     ) -> None:
         """One engagement cycle: replies, feed, then the post pipeline.
+
+        Replies and the feed spend one budget, the session quota planned at
+        the session's start (``_plan_session_quota``, RFC-0075 S60): replies
+        first, the feed takes what is left, and once it is spent both record
+        the rest ``not_reached_session_quota``. The post pipeline is not
+        counted (posts are not comments).
 
         Each step is isolated (bug-audit 2026-07-06 H4): an uncaught error
         in the reply step must not silently skip feed engagement and the
@@ -1034,6 +1099,19 @@ class Agent:
                 # was simply off-topic: both used to read as 0 actions.
                 "fail_closed_count": self._feed_manager.fail_closed_count,
                 "fail_closed_reasons": self._feed_manager.fail_closed_reasons,
+                # The session's share of the day's engagement target and what
+                # it published against it (RFC-0075 S60): why a session that
+                # stopped speaking stopped. None when no plan was made.
+                "session_quota": (
+                    {**self._session_quota.as_record(), "spoken": self._ctx.session_spoken}
+                    if self._session_quota is not None
+                    else None
+                ),
+                **(
+                    {"session_quota_error": self._session_quota_error}
+                    if self._session_quota_error
+                    else {}
+                ),
             },
         )
 

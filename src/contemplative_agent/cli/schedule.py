@@ -639,8 +639,8 @@ def _add_install_schedule_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--interval",
         type=int,
-        default=6,
-        help="Hours between sessions (default: 6)",
+        default=config.SCHEDULED_SESSION_INTERVAL_HOURS,
+        help=f"Hours between sessions (default: {config.SCHEDULED_SESSION_INTERVAL_HOURS})",
     )
     parser.add_argument(
         "--session",

@@ -147,7 +147,12 @@ def _parse_log(
                     **_base_entry(entry, data),
                     **pin,
                     "context": data.get("their_comment", ""),
-                    "relevance": "",  # replies are notification-driven, not scored
+                    # Replies are chosen on the score4 gate since RFC-0075 S57;
+                    # the episode carries the reading from S60 on. An older
+                    # reply has none and renders "—". No free-generated score
+                    # was ever written for a reply, so ``relevance`` stays "".
+                    "relevance": "",
+                    "relevance_p_top": data.get("relevance_p_top"),
                     "counterparty": data.get("target_agent", ""),
                 }
             )
@@ -234,7 +239,8 @@ def _entry_lines(
 
     The header skeleton is identical across COMMENT / REPLY / POST; a
     dimension that does not apply to a kind renders as ``—`` (relevance for
-    replies/posts) or ``self`` (counterparty for posts) rather than changing
+    posts, and for replies recorded before their episode carried P(top)) or
+    ``self`` (counterparty for posts) rather than changing
     the structure. ``Title`` / ``Submolt`` appear only when present (posts).
     All external text is URL-defanged.
     """

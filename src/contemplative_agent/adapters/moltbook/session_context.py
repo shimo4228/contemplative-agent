@@ -38,6 +38,8 @@ class SessionContext:
         "actions_taken",
         "_rate_limited",
         "auth_rejected",
+        "_session_quota",
+        "_session_spoken",
     )
 
     def __init__(
@@ -56,6 +58,11 @@ class SessionContext:
         # Set when the platform rejects the API key (401/403): the session
         # ends instead of running every remaining cycle into the same wall.
         self.auth_rejected: bool = False
+        # RFC-0075 S60: this session's share of the day's engagement target
+        # (``session_quota.plan_session_quota``) and the comments + replies
+        # published against it. None is "no plan": nothing stops on it.
+        self._session_quota: int | None = None
+        self._session_spoken: int = 0
 
     def is_self(self, author_id: str, author_name: str) -> bool:
         """True when the counterparty is this agent (id or name match).
@@ -127,6 +134,24 @@ class SessionContext:
                 days,
             )
         return len(seeded)
+
+    def set_session_quota(self, quota: int | None) -> None:
+        """Start counting against *quota* (None: no plan, never reached)."""
+        self._session_quota = quota
+        self._session_spoken = 0
+
+    def record_spoken(self) -> None:
+        """One comment or reply published and verified this session."""
+        self._session_spoken += 1
+
+    @property
+    def session_spoken(self) -> int:
+        return self._session_spoken
+
+    @property
+    def session_quota_reached(self) -> bool:
+        """The session's share is spent: the reply and feed stages say no more."""
+        return self._session_quota is not None and self._session_spoken >= self._session_quota
 
     @property
     def is_rate_limited(self) -> bool:

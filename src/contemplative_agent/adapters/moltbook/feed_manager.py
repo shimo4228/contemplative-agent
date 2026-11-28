@@ -403,13 +403,16 @@ class FeedManager:
         stage 1. The gate's verdict is the one stage 1 read; only the
         engagement gates are asked again, because a comment earlier in this
         stage can close them (the per-author 24h limit, the same-author repeat
-        topic) exactly as it could in the arrival-order loop.
+        topic) exactly as it could in the arrival-order loop. After the stop
+        column it asks the session quota (RFC-0075 S60): the replies earlier in
+        the session cycle spend it first, and once it is spent the rest are
+        ``not_reached_session_quota`` — no upvote, no note, no comment.
         """
         stop: str | None = None
         for index, judgment in sorted(
             passed, key=lambda item: p_tops[item[0]] or 0.0, reverse=True
         ):
-            stop = stop or self._stop_reason(client, end_time)
+            stop = stop or self._stop_reason(client, end_time) or self._quota_stop()
             if stop is not None:
                 reasons[index] = stop
                 continue
@@ -418,6 +421,13 @@ class FeedManager:
                 reasons[index] = feed_order.REASON_DECLINED_DOWNSTREAM
                 continue
             reasons[index] = self._engage_passed(post, judgment, client, scheduler)
+
+    def _quota_stop(self) -> str | None:
+        """``not_reached_session_quota`` once the session's share is spent; None before."""
+        if self._ctx.session_quota_reached:
+            logger.info("Session quota reached, pausing feed engagement")
+            return feed_order.REASON_NOT_REACHED_SESSION_QUOTA
+        return None
 
     def _stop_reason(self, client: MoltbookClient, end_time: float) -> str | None:
         """The first stop condition that holds now, as a feed-order reason; None to go on.
@@ -1055,6 +1065,8 @@ class FeedManager:
             # AND visible (verified) — a gate-rejected, failed, or unverified
             # comment must not poison a legitimate same-session retry.
             self._get_content().mark_posted(comment)
+            # Live and verified: one against the session quota (RFC-0075 S60).
+            ctx.record_spoken()
             ctx.commented_posts.add(post_id)
             ctx.memory.record_commented(post_id)
             ctx.actions_taken.append(f"Commented on {post_id} (relevance P(top): {_fmt_p(p_top)})")

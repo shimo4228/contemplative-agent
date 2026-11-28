@@ -124,6 +124,20 @@ class RateLimits:
 
 RATE_LIMITS = RateLimits()
 
+# The day's engagement target, comments and replies together (RFC-0075 部品 3,
+# owner-approved 2026-11-28): Moltbook's own figure — skill.md 1.12.0 "50
+# comments per day (generous for genuine use, stops farming)" and the rules.md
+# table "Comments: ... 50/day". A target, not a cap: each session takes its
+# share of what is left of the day (``session_quota``) and the cap above stays
+# the runaway guard.
+DAILY_ENGAGEMENT_TARGET = 50
+
+# Hours between scheduled sessions; launchd starts one at every multiple of it
+# from local midnight (JST 0 / 6 / 12 / 18 at 6). ``install-schedule
+# --interval`` defaults to this value, and the session quota counts the day's
+# remaining sessions from it.
+SCHEDULED_SESSION_INTERVAL_HOURS = 6
+
 
 @dataclass(frozen=True)
 class AdaptiveBackoffConfig:

@@ -9,6 +9,8 @@ accepted（追補 2026-10-07、2026-10-09、2026-10-17、2026-10-24）— partia
 > **注記（2026-11-11、RFC-0075 S54）**: feed の cycle は、届いた順に 1 件ずつ関与するのをやめ、候補を先に全部採点してから `relevance_score4` 以上のものに P(top) の高い順に関与するようになった。切り値・閾値の値・fail-closed は変わらない。各候補の順位と閉じた理由コード（`commented`、`below_threshold`、`not_reached_*` など）は `logs/feed-order-{date}.jsonl`（`adapters/moltbook/feed_order.py`）に残る。
 >
 > **注記（2026-11-21、RFC-0075 S57）**: 返信の cycle が gate の 3 つ目の呼び手になった（`source: "reply"`）。相手のコメントを同じ score4 の問いで読み、同じ `relevance_score4` で切り、それ以上のものにだけ P(top) の高い順に、同じ相手 × 同じ post へは 24 時間で 2 回まで、cross-session の cache を使わずに返信する。各候補の順位と閉じた理由コードは `logs/reply-order-{date}.jsonl`（`adapters/moltbook/reply_order.py`）に残る。
+>
+> **注記（2026-11-28、RFC-0075 S60）**: gate の切り値と読み手は変わらない。変わったのは、gate を通った候補のうち 1 回の session が何件に話すか。各 session は 1 日 50 件（コメントと返信の合計、`DAILY_ENGAGEMENT_TARGET`、`adapters/moltbook/session_quota.py`）の目安から自分の分を 1 つ決め、返信、次に feed の順で使い、それを超えた通過候補は両方の順序ログに `not_reached_session_quota` で残る。返信の episode は選ばれたときの `relevance_p_top` を持つようになった。
 
 ## Date
 

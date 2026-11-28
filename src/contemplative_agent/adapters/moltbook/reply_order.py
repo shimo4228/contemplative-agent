@@ -81,11 +81,18 @@ REASON_NOT_REACHED_CIRCUIT_OPEN = "not_reached_circuit_open"
 # cycle, or it passed but the decision backend had stopped answering
 # (``enforce_backend_null``), so the reply stage did not run.
 REASON_NOT_REACHED_FAIL_CLOSED = "not_reached_fail_closed"
+# Passed the gate, but this session had already published its share of the
+# day's engagement target (RFC-0075 S60, ``session_quota``): not replied. Asked
+# in the reply stage only; the scoring stage still reads every candidate.
+REASON_NOT_REACHED_SESSION_QUOTA = "not_reached_session_quota"
 # The cycle ended on an exception before this candidate's outcome was set.
 REASON_ABORTED_EXCEPTION = "aborted_exception"
 # Handed to the reply stage, but an existing check there wrote no reply: the
 # generation came back empty, the approval was declined, or the publish failed
 # or went unverified (``skill-selection-*.jsonl`` carries the publish outcome).
+# A publish that failed for a condition of the moment (transport, 429, unknown)
+# or went unverified leaves the candidate for a later cycle (RFC-0075 S60);
+# a parent the platform rejects (``parent_rejected``) retires the target.
 REASON_DECLINED_DOWNSTREAM = "declined_downstream"
 REPLY_ORDER_REASONS: tuple[str, ...] = (
     REASON_REPLIED,
@@ -101,12 +108,15 @@ REPLY_ORDER_REASONS: tuple[str, ...] = (
     REASON_NOT_REACHED_COMMENT_LIMIT,
     REASON_NOT_REACHED_CIRCUIT_OPEN,
     REASON_NOT_REACHED_FAIL_CLOSED,
+    REASON_NOT_REACHED_SESSION_QUOTA,
     REASON_ABORTED_EXCEPTION,
     REASON_DECLINED_DOWNSTREAM,
 )
 # The reasons that leave a candidate for a later cycle: a post on the /home
-# route is marked read only when none of its candidates ended on one of these,
-# so an unreached comment comes back on the next cycle.
+# route is marked read only when none of its candidates ended on one of these
+# (nor on a ``declined_downstream`` whose publish failed for the moment — the
+# reply stage marks those), so an unreached comment comes back on the next
+# cycle.
 CARRY_OVER_REASONS = frozenset(
     {
         REASON_FAIL_CLOSED,
@@ -117,6 +127,7 @@ CARRY_OVER_REASONS = frozenset(
         REASON_NOT_REACHED_COMMENT_LIMIT,
         REASON_NOT_REACHED_CIRCUIT_OPEN,
         REASON_NOT_REACHED_FAIL_CLOSED,
+        REASON_NOT_REACHED_SESSION_QUOTA,
         REASON_ABORTED_EXCEPTION,
     }
 )
@@ -126,9 +137,9 @@ CARRY_OVER_REASONS = frozenset(
 class ReplyRow:
     """One reply candidate's outcome in one reply cycle.
 
-    ``comment_id`` is the id the reply key is built on: the comment's id, or
-    on the notification route the notification's id (that payload carries no
-    comment id). ``arrival`` is the 0-based place in the order the cycle
+    ``comment_id`` is the id the reply key is built on: the comment's id on
+    every route (RFC-0075 S60), and the notification's id only for a
+    notification that names no comment. ``arrival`` is the 0-based place in the order the cycle
     gathered candidates — the order it replied in before RFC-0075 S57.
     ``rank`` is the 1-based place by P(top), descending, among the candidates
     scored this cycle (ties keep arrival order); None when it has no P(top).

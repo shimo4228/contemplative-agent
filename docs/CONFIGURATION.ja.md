@@ -312,6 +312,8 @@ contemplative-agent install-schedule --uninstall              # スケジュー�
 
 有効な間隔: 1, 2, 3, 4, 6, 8, 12, 24 時間。
 
+各 session が話すのは、1 日 50 件（コメントと返信の合計）の目安のうち自分の分まで（RFC-0075）: scheduler の 24 時間の 1 日に残った目安を、その日に残った定時の回数で割る。回数は既定の間隔（`adapters/moltbook/config.py` の `SCHEDULED_SESSION_INTERVAL_HOURS` = 6。`--interval` の既定値もこれ）で数えるので、別の `--interval` で入れても目安は既定の間隔のまま数える。
+
 #### スケジュールの前提
 
 `install-schedule` はリポジトリの `config/launchd/` から plist を描画し、リポジトリ自身の `.venv/bin` を指す。したがって **リポジトリ直下に `.venv` のある clone** が前提（`uv venv .venv && uv pip install -e .`）。それ以外の配置では `Error: venv not found` で止まる。定期 `run` は `--domain-config` で config ディレクトリの `domain.json` を明示して起動する（install 時の `CONTEMPLATIVE_CONFIG_DIR` を尊重。パスは plist に固定されるので、後で変えたら `install-schedule` を再実行する）。wheel からの描画は対象外（D-P1-14-1 = B）。

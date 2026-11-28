@@ -65,6 +65,11 @@ REASON_NOT_REACHED_CIRCUIT_OPEN = "not_reached_circuit_open"
 # had stopped answering (``enforce_backend_null``), so the engagement stage
 # did not run.
 REASON_NOT_REACHED_FAIL_CLOSED = "not_reached_fail_closed"
+# Passed the gate, but this session had already published its share of the
+# day's engagement target (RFC-0075 S60, ``session_quota``): not engaged — no
+# upvote, no note, no comment. Asked in the engagement stage only; the scoring
+# stage still reads every candidate.
+REASON_NOT_REACHED_SESSION_QUOTA = "not_reached_session_quota"
 # The cycle ended on an exception before this candidate's outcome was set: the
 # one in hand when it was raised and every one not reached yet.
 REASON_ABORTED_EXCEPTION = "aborted_exception"
@@ -87,6 +92,7 @@ FEED_ORDER_REASONS: tuple[str, ...] = (
     REASON_NOT_REACHED_READ_BUDGET,
     REASON_NOT_REACHED_CIRCUIT_OPEN,
     REASON_NOT_REACHED_FAIL_CLOSED,
+    REASON_NOT_REACHED_SESSION_QUOTA,
     REASON_ABORTED_EXCEPTION,
     REASON_COMMENT_LIMIT,
     REASON_DECLINED_DOWNSTREAM,

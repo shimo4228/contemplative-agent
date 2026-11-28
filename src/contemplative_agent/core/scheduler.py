@@ -166,6 +166,21 @@ class Scheduler:
         self._reset_daily_if_needed()
         return max(0, self._limits.comments_per_day - self._comments_today)
 
+    def daily_window(self) -> tuple[int, float | None]:
+        """The comments counted in the live 24 h window and when it closes. Writes nothing.
+
+        The same day the daily cap counts (``_reset_daily_if_needed``): a
+        window opens on the first check after the last one closed and lasts
+        86400 s. ``(0, None)`` when no window is live — the next check opens
+        one. Read-only on purpose: the session-quota plan (RFC-0075 S60) reads
+        the day here, and resetting from a read would move the window's start.
+        """
+        self._load_state()
+        now = time.time()
+        if now - self._day_start > 86400:
+            return 0, None
+        return int(self._comments_today), float(self._day_start + 86400)
+
     def wait_for_post(self) -> None:
         wait = self.seconds_until_post()
         if wait > 0:
