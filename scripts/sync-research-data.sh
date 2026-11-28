@@ -617,8 +617,8 @@ if ! python3 -I "$SCRIPT_DIR/decisions_projection.py" \
     echo "WARNING: decisions_projection.py failed; pipeline/decisions/ not regenerated" >&2
 fi
 
-# Gate projection (P2-05.2): the gate_start / gate_record / gate_item rows of
-# logs/pipeline-metrics.jsonl, allowlisted columns only (no reason, note or
+# Gate projection (P2-05.2): the gate_start / gate_record / gate_record_amend /
+# gate_item rows of logs/pipeline-metrics.jsonl, allowlisted columns only (no reason, note or
 # verdict text; the allowlist is the script's header), as
 # pipeline/gate/gate.jsonl. Same placement as decisions/: the rsync above
 # deletes it, this regenerates the same bytes, so an unchanged log leaves no diff.

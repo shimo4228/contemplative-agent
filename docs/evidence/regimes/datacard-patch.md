@@ -136,21 +136,23 @@ In §2 Composition, "Pipeline instruments (`pipeline/`)": add the row below to t
 `scripts/gate_projection.py`; when that header changes, this block changes with it.
 
 ----- begin block 5 -----
-| `gate/gate.jsonl` (from the next sync) | `scripts/gate_projection.py`, at every sync: the `gate_start`, `gate_record` and `gate_item` rows of `logs/pipeline-metrics.jsonl`, allowlisted columns only, sorted by `ts` | ADR-0010 amendment 2026-10-31 (P2-05.2) | readers; joins `decisions/decisions.jsonl` on `content_hash` | — (record) |
+| `gate/gate.jsonl` (from the next sync) | `scripts/gate_projection.py`, at every sync: the `gate_start`, `gate_record`, `gate_record_amend` and `gate_item` rows of `logs/pipeline-metrics.jsonl`, allowlisted columns only, sorted by `ts` | ADR-0010 amendment 2026-10-31 (P2-05.2) | readers; joins `decisions/decisions.jsonl` on `content_hash` | — (record) |
 
-**What `pipeline/gate/gate.jsonl` holds.** One row per Saturday-gate event, three kinds. `gate_start`: when the
+**What `pipeline/gate/gate.jsonl` holds.** One row per Saturday-gate event, four kinds. `gate_start`: when the
 gate began, the framework commit (`git_head`) and the gate instructions' digest (`gate_sha12`). `gate_record`: the
 week's counts (insight adopted / rejected / held, identity adopted, dead code deleted / whitelisted / held, skills
 archived / archive candidates / total, docs fixed, census changed, baselines, RFCs filed, reports promoted, T4
-runs), `report_created_at` and `approval_at`, and the signing `approver`. `gate_item`: one row per ruled item, with
-`item` (the staged name, file name or ID), `category`, the recommendation and the decision, `recommender`,
-`decided_at`, `approver`, `content_hash` (the matching row in `decisions/decisions.jsonl`) and, for a promoted
-report, the approved bytes' `sha256`. Every value is the string the gate wrote; a column a row lacks is null.
-**What it does not hold.** The free text the gate writes in prose: the item's `reason`, `note` and `rec_revised`,
-and the record's verdict sentences (`*_verdict`), `constitution_amendment` and `approval_channel`. Any column not
-listed above, every other event of the log (the weekly chain's stages, roadmap start and end, the one
-`gate_record_amend` row, run `gate-2026-09-18`) and `logs/` itself are not published. The gate's minutes (weekly-gate
-Step 7) are `report_created_at - gate_start.ts` plus `gate_record.ts - approval_at`. The insight counts of
-`gate-2026-09-18` were amended the same day by a row that is not in this file; read that week's insight rulings
-from its `gate_item` rows.
+runs), `report_created_at` and `approval_at`, and the signing `approver`. `gate_record_amend`: the same count
+columns, written after the record to correct it; an amend row supersedes the same `run_id`'s counts (it is its own
+row, not merged into the record). `gate_item`: one row per ruled item, with `item` (the gate's short label for the
+item: a file name, an ID or a short label, never the reason), `category`, the recommendation and the decision,
+`rec_original` (when the recommendation was revised before the ruling, the recommendation it was revised from; null
+otherwise), `recommender`, `decided_at`, `approver`, `content_hash` (the matching row in
+`decisions/decisions.jsonl`) and, for a promoted report, the approved bytes' `sha256`. Every value is the value the
+gate wrote; a column a row lacks is null.
+**What it does not hold.** The free text the gate writes in prose: the item's `reason` and `note`, the explanation
+that follows a revision (only its `<from>` reaches `rec_original`), the record's verdict sentences (`*_verdict`),
+`constitution_amendment` and `approval_channel`, and the amend row's `note`. Any column not listed above, every
+other event of the log (the weekly chain's stages, roadmap start and end) and `logs/` itself are not published. The
+gate's minutes (weekly-gate Step 7) are `report_created_at - gate_start.ts` plus `gate_record.ts - approval_at`.
 ----- end block 5 -----
