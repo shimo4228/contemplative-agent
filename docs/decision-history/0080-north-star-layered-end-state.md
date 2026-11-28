@@ -471,7 +471,7 @@ freeze") are not here; they sit in the deferral rows of the roadmap.
 
 | row | due | who judges | what disappears when it holds |
 |---|---|---|---|
-| RFC-0012 (accepted) | the next constitution-amendment gate (planned 2026-11-14) | owner | one unconsumed shadow-constitution reading |
+| RFC-0012 (accepted) | the 2026-12-12 Saturday gate (D-P0-07-2, on the post-amendment shadow pair) | owner | one unconsumed shadow-constitution reading |
 | RFC-0048 (open) | with P2-07.1 | owner | the exit-maintenance design question |
 | ADR-0111 `revise` option B and the insight retirement judgement | at the Review-when reading of ADR-0111 | owner | an open Review-when on a mechanism ADR |
 | ADR-0112 "Deferred" (revisit at the enforcement reading) | at that reading | owner | an open Deferred line |

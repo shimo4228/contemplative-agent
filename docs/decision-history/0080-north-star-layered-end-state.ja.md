@@ -398,7 +398,7 @@ test が両者を結ぶ）。`weekly-gate/SKILL.md`・`.claude/verify.*`・`CLAU
 
 | 行 | 期日 | 判断役 | 成立したら消えるもの |
 |---|---|---|---|
-| RFC-0012（accepted） | 次回の憲法改正ゲート（2026-11-14 予定） | オーナー | 未消費の shadow 憲法の読み値 |
+| RFC-0012（accepted） | 2026-12-12 の土曜ゲート（採択後の shadow 対で D-P0-07-2） | オーナー | 未消費の shadow 憲法の読み値 |
 | RFC-0048（open） | P2-07.1 と同時 | オーナー | 出口の自己維持の設計課題 |
 | ADR-0111 の `revise` 案 B と insight 退役判定 | ADR-0111 の Review-when の読み | オーナー | 機構 ADR の未決 Review-when |
 | ADR-0112 の「Deferred」（enforcement の読みで再訪） | その読み | オーナー | 未決の Deferred 行 |
