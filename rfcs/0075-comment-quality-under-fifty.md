@@ -167,3 +167,16 @@ verdict: ask-owner
 ## 2026-11-28 著者回答 (by: owner)
 
 triage digest 2026-11-28 を推奨どおり承認: S60 を判断役の既定で開始する（1 日の目安 50 件 = 新規コメント + 返信の合計、1 回の目安 = (目安 − その日の既発) ÷ その日の残りの定時回数（JST 0/6/12/18 の 4 回）、目安を超えた候補は `not_reached_session_quota`、返信 → フィードの順は変えない）。設計の選択 3 つも同じ packet。
+
+## 2026-11-28 検収 (by: judge)
+
+S60（部品 3 と設計の選択 3 つ）を main に取り込んだ（`dc7e3b7a`..`dc7847e5`、ff-only、11:27 JST。packet は [`docs/plans/rfc-0075-s60-session-allocation.md`](../docs/plans/rfc-0075-s60-session-allocation.md)）。
+
+- 部品 3: 1 日の目安 `DAILY_ENGAGEMENT_TARGET = 50`（新規コメント + 返信）を、scheduler の 1 日の窓の残りの定時回数（`SCHEDULED_SESSION_INTERVAL_HOURS = 6`、今の session を含む）で割った 1 回の目安で、返信 → フィードの順に消費する（`adapters/moltbook/session_quota.py`）。目安を超えた候補は `not_reached_session_quota`。上限 300 と閾値はそのまま
+- 設計の選択 (1) は packet より狭めた（判断役の裁定）: 次の cycle に残すのは 429 で拒まれた返信だけ。検証の失敗・transport・5xx・他の 4xx は辞退として既読にする（main と同じ）。別プロセスのレビューが、検証の失敗とタイムアウト後の受理で同じコメントへ 2 回目を出す経路（C1）と、恒久的な 4xx の再生成ループ（C2、RFC-0038 と同型）を見つけたため。書き込みが起きなかったと分かっている失敗だけを再試行する
+- 設計の選択 (2): reply key をコメント id にそろえ、既読の判定で旧 key（通知 id）も引く。ただし skill.md 1.12.0（2026-11-28 に読んだ）は通知オブジェクトのスキーマを書いておらず、通知がどのコメントのものかを示す欄名は build の推測（`relatedCommentId` ほか 4 つ）。欄が無ければ旧挙動に戻るので壊れないが、通知の経路で効いているかは未確認。自分の投稿のコメントの経路では効く
+- 設計の選択 (3): 返信の episode に P(top) を載せ、comment report に出す（`core/report.py`）
+- レビュー C3（本文の無い通知がスレッドを読まなくなっていた）も直した。再レビューで C1〜C3 の解消と、新しい誤りなしを確かめた。判断役の verify は pytest 6581 passed（markdownlint の 1 件は判断役の RFC-0067 のメモで、別 commit で直した）
+- AAP: 注記を足した ADR-0113 は `agent-attribution-practice` の対応表に無い（2026-11-28 に検索して 0 件）
+
+残り: 研究データの境目 R36（`docs/evidence/regimes/regimes.json`、status proposed）と `docs/research/LOG.md` の日付は、新しいコードで走る最初の定時 session（12:00 JST の予定）を確かめて判断役が埋める。部品 4（間隔）と部品 5（返信と新規の配分）はこの RFC に残る。build の optional（目安は検証済みの件数を数え、scheduler は作成数を数える。目安を使い切った後も採点の段は木を読む。「返信が先」は cycle の中だけ）は commit 本文と review に残した。
