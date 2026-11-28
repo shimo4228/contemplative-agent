@@ -38,3 +38,9 @@ Replaying the two posts' prompts settles it.
 - Not a security claim: the nonce is single-use (`rfcs/0018-self-post-seed-voice-label.md:50-51`). The issue is
   attribution and output quality: a counterparty's text published under the agent's account.
 - Related: ADR-0043, ADR-0054, RFC-0018 (done).
+
+## 2026-11-28 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+今日のゲートで inbox から採番した（`d8fa6a37`）。採否を digest で聞く。前提: `config/prompts/cooperation_post.md:5` に「by name and in its own words」がある。本文が書く最初の手（2 件の投稿の prompt を replay して、写しが引用の指示から来るか最初の block の形の反響かを分ける）は Ollama を使うので、採用なら 12-02 の窓で RFC-0071 の行の後に直列で回す。

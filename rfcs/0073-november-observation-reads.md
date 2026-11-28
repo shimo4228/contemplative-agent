@@ -101,3 +101,9 @@ next_check 2026-11-28。11-21 の検収が残した問い（ADR-0113 追補 6 �
 ## 2026-11-25 著者回答 (by: owner)
 
 triage digest 2026-11-25 を推奨どおり承認: ADR-0113 追補 6 の Review-when の「`[ollama changed]` の週に margin の比率が区間を超えて動いた」は外す。11-21 の注記（英語版と .ja.md）に退役の 1 文を足した。next_check は 11-28 のまま。
+
+## 2026-11-28 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+decide_by 2026-11-28 に達した。残りは P2-01.5（自己調節の読み値の使わない列を落とす）と P2-01.3 / P1-03.8（ADR-0080 追補（2026-11）の読み方の段落）。P2-01.5 の候補: `empty_sel` は P2-01.7 の撤去条件 (c) が P2-01.5 の PR で外すと書いている（`docs/plans/roadmap-2026-10/STATUS.md:374`）。`rm_dec` / `rm_agree` / `rm_min` / `rm_files` はロードマップが 10-31 に閉じた後の W46〜W48 で 0 か `-`（weekly-2026-11-27 の materials の Self-Regulation Reading）。落とす列と追補の草稿を 1 本の packet にするかを digest で聞く。追補は北極星の ADR なので merge はオーナーの OK。

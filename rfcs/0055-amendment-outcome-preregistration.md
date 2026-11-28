@@ -156,3 +156,9 @@ verdict: dead-band
 verdict: dead-band
 
 照合先は 2026-12-12 の土曜ゲート（(c)(d)(e) を読んで `done`）。改正後の shadow の対は今夜の RFC-0012 S59 で取る。
+
+## 2026-11-28 triage 照合 (by: judge)
+
+verdict: dead-band
+
+照合先は 2026-12-12 の土曜ゲート（(c)(d)(e) を読んで `done`）。採択後の shadow の対は 11-25 に取れている（RFC-0012 S59）。

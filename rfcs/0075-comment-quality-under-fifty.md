@@ -157,3 +157,9 @@ decide_by 2026-11-25。部品 3〜5 のどれを次に入れるかと、11-21 �
 ## 2026-11-25 著者回答 (by: owner)
 
 triage digest 2026-11-25 を推奨どおり承認: 次は部品 3（セッションへの配分）。11-21 の検収が残した設計の選択 3 つ — (1) `declined_downstream` を既読にせず持ち越しに入れる (2) 通知 id とコメント id で別れている reply key を 1 つにそろえ、同じコメントに 2 回返しうる穴を閉じる (3) `src/contemplative_agent/core/report.py:150` の「replies are notification-driven, not scored」を直し、返信の episode にも P(top) を載せる — を同じ packet に入れる。部品 4・5 は残るので state は accepted のまま。
+
+## 2026-11-28 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+11-25 の著者回答（部品 3 + 設計の選択 3 つを次の packet に）を受けて packet S60 を切る。タスクに部品 3 の完了条件の行が無いので、判断役の既定（1 日の目安 50 件 = 新規コメント + 返信、1 回の目安 = (目安 − その日の既発) ÷ その日の残りの定時回数、目安を超えた候補は新しい理由コードで残す、返信 → フィードの今の順は変えない）を digest で聞く。前提: 1 日の上限は `src/contemplative_agent/core/scheduler.py:167` の `comments_per_day - _comments_today`（本番 300）、reply key は `src/contemplative_agent/adapters/moltbook/reply_handler.py:614` の `reply:{post_id}:{comment_id}`、`src/contemplative_agent/core/report.py:150` の注記は残っている。部品 2 の後の 7 日の件数は weekly-2026-11-27 の Discarded 行: 69 / 66 / 51 / 70 / 70 / 69 / 69（50 を下回った日なし）。

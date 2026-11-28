@@ -56,3 +56,9 @@ RFC-0071 と直列。RFC-0071 の次の Ollama 計測は 11-25 以降。
 verdict: dead-band
 
 RFC-0071 と直列。RFC-0071 の次の Ollama 行は 11-28 の cycle で窓を決める。
+
+## 2026-11-28 triage 照合 (by: judge)
+
+verdict: dead-band
+
+RFC-0071 と直列。RFC-0071 の次の Ollama 行は 12-02 の窓。

@@ -99,3 +99,9 @@ triage digest 2026-11-21 を推奨どおり承認: P1-06.1 の受入を `--requi
 verdict: hold
 
 今夜（11-25）の guard 窓は RFC-0012 の採択後 shadow 読み（S59）に充てる。12-12 のゲートが読む期限のある方を先にした。残りの Ollama 行（P1-04.15 → P1-04.8 から）は次の空き窓で 1 本ずつ。窓は 11-28 の土曜 cycle（weekly-gate Step 8）で決める。
+
+## 2026-11-28 triage 照合 (by: judge)
+
+verdict: hold
+
+今日の guard 窓（13:00〜16:45 JST）は RFC-0070 の Ollama 行に充てる（オーナー同席の作業を先にする）。残りの Ollama 行（P1-04.15 → P1-04.8 から）は 12-02（水）の cycle の後、19:00〜22:45 JST の窓で 1 本。

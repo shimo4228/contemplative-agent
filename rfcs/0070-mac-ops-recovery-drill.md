@@ -83,3 +83,9 @@ verdict: ask-owner
 ## 2026-11-25 著者回答 (by: owner)
 
 triage digest 2026-11-25 を推奨どおり承認: ドリルと運用作業の次の窓は 11-28 の土曜ゲートの後、同じ席。済んだ行の答えは空欄だったので、記帳する行は無い。Ollama を触る行（P2-04.5 / P1-07.11 / P0-05.10）は guard 窓で、定時 session と重ねない。
+
+## 2026-11-28 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+11-25 の著者回答で次の窓は「11-28 の土曜ゲートの後、同じ席」。ゲートは 10:10 JST に閉じた。`ollama --version` 0.34.2、`~/Library/LaunchAgents/com.moltbook.ollama-restart.plist` は未変更。今日の席で始めるかを digest で聞く（既定: Ollama を触らない行を今、Ollama を触る行を 13:00〜16:45 JST の guard 窓で。JST 12 時の定時 session と重ねない）。

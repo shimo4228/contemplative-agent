@@ -208,3 +208,9 @@ verdict: ready
 S59 を取り込んだ（[packet](../docs/plans/rfc-0012-s59-post-amendment-shadow-pair.md)、`6b43f323`、ff-only）。採択後の shadow 読みを同じコーパスで 2 本、直列に取った（19:01 と 19:04 JST、18 時の定時 session の終了後）: run `e3835c50` cosine 0.774（4 節）、run `ddf7b236` cosine 0.813（5 節）、対の差 0.039。両方とも Boundless Care 系の語（care / compassion / suffering / kindness）は 0。`docs/evidence/adr-0092/shadow-series.md` の行 6・7 と「Post-amendment pair (2026-11-25)」節に入れた。比べた live の本文は amendment 4: 計器の `current_sha256` は読み込んだ本文の hash `8c016f4f…` で、ファイルの hash `937fad4b…`（ADR と `audit.jsonl` が引く値）とは別の領域の hash（packet の前提はこの 2 つを直接照合していたので、build が 2 つをたどって同じ本文だと確かめた）。2 本目の前には計器自身の埋め込みモデル（nomic-embed-text）が gemma の横に残っていた。判断役の verify は rebase 後の先頭で exit 0（6543 passed）。別プロセスの review は correctness の指摘 0 件（optional 3 件 — 新しい行のコーパスは paper view との重なりが 0.235 で行 3〜4 の 0.43 と違う、live 数 16,142 の定義、「noise floor」の言い回し — は採らない。重なりの差は 12-12 のゲートで読むときに併せて見る）。読みの判定（収束したか、改正ゲートに配線するか）は 12-12 の土曜ゲートのオーナーがする。state は accepted のまま。
 
 Next action: 12-12 の土曜ゲートで、行 6・7 を RFC-0055 の (b) 行と併せて読み、D-P0-07-2 を決める。
+
+## 2026-11-28 triage 照合 (by: judge)
+
+verdict: dead-band
+
+照合先は 2026-12-12 の土曜ゲート（D-P0-07-2）。今日のゲートで ADR-0080 の停止リストの RFC-0012 行の期日を 12-12 に移した（`d8fa6a37`、gate-2026-11-27 g-07）。

@@ -81,3 +81,9 @@ verdict: hold
 verdict: hold
 
 11-21 以降、この RFC と ADR-0093 に触れた commit なし。P3-05.1 は ADR-0093 の追補が待つもの（段の順序 P2-04.13、data repo のパス）が未成立のまま。hold が 3 回続き、理由が P3-05.1 にしか当たっていないので、11-28 の cycle で残りの行（P2-05.2 の残り、P2-05.3 / .8 / .9、P0-03.6、P3-02.2）の前提を照合し、出せる行を packet に切る。
+
+## 2026-11-28 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+11-25 の予告どおり、P3-05.1 以外の行の前提を照合した。P2-05.2: 決定の投影 `pipeline/decisions/decisions.jsonl` と退役 skill の一覧（`pipeline/skills-index.json` の `retired`）は data repo にあり、`pipeline/gate/`（ゲートの記録の投影）は無い。DATACARD に decision log の節は無い（見出しは §1〜§7 と下位節だけ）。P2-05.3: 計器ログの投影は `comment-outcomes`（最新 2026-10-30）と `relevance-reading` があり、shadow 憲法と skill selection の投影は無い。P0-03.6: data repo の `.github/workflows/secret-scan.yml` は gitleaks の既定 rule だけで、メール形の allowlist は無い。次の packet に P2-05.2 の残り（`pipeline/gate/` と DATACARD の節）を切るかを digest で聞く。公開データの面が変わるので開始の OK が要る。
