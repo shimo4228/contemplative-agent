@@ -103,3 +103,9 @@ S61（P2-05.2 の残り）を main に取り込んだ（`5b92701d`..`82e31442`�
 - diff 外: `docs/decision-history/0010-research-data-sync.md:107`（2026-10-31 の追補）の rsync 後に生成するファイルの列挙に `pipeline/gate/` が無い。記録は当時の事実として据え置く。takedown（`retract_takedowns`、`sync-research-data.sh:519/560`）が生成物の書き出しより前に走るので、生成物への takedown は次の sync で戻る — `decisions/`・`value-layer/`・`skills-index` も同じで、S61 より前からある
 
 この RFC の残り: P2-05.3 / .8 / .9、P3-05.8、P3-05.1、P0-03.6、P3-02.2、上の DATACARD の貼り付け。state は accepted のまま。
+
+## 2026-12-02 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+S61 の投影は公開面に出た: data repo の `pipeline/gate/` がある（data `9c6b234`、2026-12-02 の sync）。DATACARD の decision log 節の貼り付け（`docs/evidence/regimes/datacard-patch.md` の block 5、オーナーの手）はまだ（data repo の `DATACARD.md` に `pipeline/gate` の行が無い）。次の packet の候補は P2-05.3 の残り — shadow 憲法（`logs/constitution-shadow.jsonl`）と skill selection（`logs/skill-selection-*.jsonl`）の本文抜き投影。公開データの面が変わるので開始の OK を digest で聞く。

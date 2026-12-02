@@ -62,3 +62,9 @@ RFC-0071 と直列。RFC-0071 の次の Ollama 行は 11-28 の cycle で窓を�
 verdict: dead-band
 
 RFC-0071 と直列。RFC-0071 の次の Ollama 行は 12-02 の窓。
+
+## 2026-12-02 triage 照合 (by: judge)
+
+verdict: dead-band
+
+RFC-0071 と直列。今夜（12-02）の窓は RFC-0071 の S63（P1-04.15、Ollama を使わない見込みの CPU 計算）に充てた。IPD の次は RFC-0071 の Ollama 行の後。

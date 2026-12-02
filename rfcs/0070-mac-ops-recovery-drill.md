@@ -93,3 +93,9 @@ verdict: ask-owner
 ## 2026-11-28 著者回答 (by: owner)
 
 triage digest 2026-11-28 を推奨どおり承認: 今日この席で始める。Ollama を触らない行（P2-04.19 / P2-04.22 / P1-10.9）を先に、Ollama を触る行（P2-04.5 / P1-07.11 / P0-05.10）は 13:00〜16:45 JST の guard 窓で。
+
+## 2026-12-02 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+11-28 の著者回答（今日この席で始める）の後、この RFC・`docs/runbooks/`・evidence に触れた commit は無い。`~/Library/LaunchAgents/com.moltbook.ollama-restart.plist` の mtime は 2026-08-01 のまま（P2-04.5 は未）、Ollama は 0.34.2、`docs/runbooks/runtime-backup-restore.md:106` の Restore drills は 2026-07-11 の 1 行だけ（P2-04.19 は未）。main の作業ツリーに `docs/runbooks/credential-rotation.md` の未 commit の変更がある（mtime 2026-11-28 11:19 JST。Moltbook 鍵の行を owner dashboard での回転に差し替える内容 — P1-10.9 の行に当たる）。窓の承認は 11-21・11-25・11-28 の 3 回で、どれも記録が残っていない。digest で 2 つ聞く: (1) この未 commit の変更を P1-10.9 として commit してよいか (2) 窓を判断役が毎 cycle 提案するのをやめ、オーナーが席を言ったときに始める形（RFC-0069 と同じ hold）にするか。

@@ -105,3 +105,9 @@ verdict: hold
 verdict: hold
 
 今日の guard 窓（13:00〜16:45 JST）は RFC-0070 の Ollama 行に充てる（オーナー同席の作業を先にする）。残りの Ollama 行（P1-04.15 → P1-04.8 から）は 12-02（水）の cycle の後、19:00〜22:45 JST の窓で 1 本。
+
+## 2026-12-02 triage 照合 (by: judge)
+
+verdict: ready
+
+対象は P1-04.15 だけ（11-28 の照合が 12-02 の窓に置いた行）。前提を確かめた: `grep -c '2026-1' src/contemplative_agent/core/thresholds.py` → 0、`docs/CONFIGURATION.md` の Threshold Registry で `SIM_UPDATE` / `DEDUP_IMPORTANCE_FLOOR` の Calibrated は `—`、本番の `knowledge.json` は 18,175 行で embedding を持たず、ベクトルは `pattern-embeddings.sqlite`（Ollama を使わない CPU 計算の見込み）。D-P0-01-1 = A（`docs/plans/roadmap-2026-10/decisions.md:182`）なので insight 側も読む。S63 として Agent build（worktree、opus）に出した。重い計算は 19:00〜22:45 JST。読みメモまでで、動かすか据え置きかの判定は次の digest。

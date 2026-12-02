@@ -180,3 +180,9 @@ S60（部品 3 と設計の選択 3 つ）を main に取り込んだ（`dc7e3b7
 - AAP: 注記を足した ADR-0113 は `agent-attribution-practice` の対応表に無い（2026-11-28 に検索して 0 件）
 
 残り: 研究データの境目 R36（`docs/evidence/regimes/regimes.json`、status proposed）と `docs/research/LOG.md` の日付は、新しいコードで走る最初の定時 session（12:00 JST の予定）を確かめて判断役が埋める。部品 4（間隔）と部品 5（返信と新規の配分）はこの RFC に残る。build の optional（目安は検証済みの件数を数え、scheduler は作成数を数える。目安を使い切った後も採点の段は木を読む。「返信が先」は cycle の中だけ）は commit 本文と review に残した。
+
+## 2026-12-02 triage 照合 (by: judge)
+
+verdict: dead-band
+
+R36（S60 の境目）の最初の定時セッションを確かめた: S60 は 11-28 11:27 JST に main に入り、12:00 JST の定時セッション（session `ea0eac29`）が `logs/feed-order-2026-11-28.jsonl` に最初の `not_reached_session_quota` を 2026-11-28T03:12:50Z に書いた。R36 の確定（`docs/evidence/regimes/regimes.json` の time 03:00Z / status confirmed / evidence、`docs/research/LOG.md` の日付、DATACARD patch の再生成）を digest の記帳に出す。1 日の件数（comment report、UTC 日、Comments + Replies）: 11-28 28+4=32、11-29 28+18=46、11-30 31+13=44、12-01 29+19=48。S60 の後の 4 日はすべて 50 未満。review-when (a) の 7 日目は 12-04（UTC）で、12-05 の土曜ゲートで読める。読み方の注意: 返信は S60 の前の 1 日 28〜47 件から 4〜19 件に下がり、新規コメントは 28〜31 件のまま — 1 回の目安の大半を feed のコメントが使っている（reply-order の `not_reached_session_quota` は 1 日 2,064〜4,641 行、feed-order は 53〜667 行）。「返信が先」は cycle の中だけ、という S60 の optional（11-28 の検収）の形が数に出ている。部品 5（返信と新規の配分）の判断材料として 12-05 に並べる。decide_by 2026-11-25 は過ぎているので 12-05 に進めることも記帳に出す。

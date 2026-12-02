@@ -124,3 +124,9 @@ S62 を main に取り込んだ（`b86f1d71` packet + `a41a709e`、ff-only。pac
 据え置いた点: `outside` はオーナーの回答どおり据え置き（追補に理由の記載なしと書いた）。系列 (ii) の残すか外すかは回答が裁いておらず、表は残している。`llms.txt:138` の ADR-0080 の行は 2026-10-24 の追補しか名指していない（手書き、テストなし）。`scripts/freeze_reading.py:468-470` は "amendment" を含む下位見出しも追補として数える — ADR-0080 の既存の `### Consequences of this amendment` は層を持たず、ずっと機構の追補として数えられてきた（記録は当時のまま）。
 
 残り: P2-01.7 ほかこの RFC の他の行。decide_by 2026-12-05 は据え置く。
+
+## 2026-12-02 triage 照合 (by: judge)
+
+verdict: dead-band
+
+decide_by / next_check 2026-12-05（土曜ゲート、P1-15.2 の label set）。S62 は 11-28 に取り込み済み。それより前に動かせる行は無い。
