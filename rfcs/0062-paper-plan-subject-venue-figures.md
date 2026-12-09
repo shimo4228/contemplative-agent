@@ -135,3 +135,9 @@ verdict: dead-band
 verdict: dead-band
 
 照合先は 2027-02-13 の土曜ゲート（今日は 2026-12-02）。
+
+## 2026-12-09 triage 照合 (by: judge)
+
+verdict: dead-band
+
+照合先は 2027-02-13 の土曜ゲート。

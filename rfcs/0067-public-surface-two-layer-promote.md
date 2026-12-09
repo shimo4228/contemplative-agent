@@ -109,3 +109,9 @@ S61（P2-05.2 の残り）を main に取り込んだ（`5b92701d`..`82e31442`�
 verdict: ask-owner
 
 S61 の投影は公開面に出た: data repo の `pipeline/gate/` がある（data `9c6b234`、2026-12-02 の sync）。DATACARD の decision log 節の貼り付け（`docs/evidence/regimes/datacard-patch.md` の block 5、オーナーの手）はまだ（data repo の `DATACARD.md` に `pipeline/gate` の行が無い）。次の packet の候補は P2-05.3 の残り — shadow 憲法（`logs/constitution-shadow.jsonl`）と skill selection（`logs/skill-selection-*.jsonl`）の本文抜き投影。公開データの面が変わるので開始の OK を digest で聞く。
+
+## 2026-12-09 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+12-02 の照合が digest に出すとした P2-05.3 の次の packet（shadow 憲法 `logs/constitution-shadow.jsonl` と skill selection `logs/skill-selection-*.jsonl` の本文抜き投影）は、12-02 の digest が公開されなかったので今回の digest の開始の OK に出す。前提: gate の投影は `scripts/sync-research-data.sh:620`（P2-05.2）にあり、同じ置き方を足す形。2 種のログは 154 ファイルある。DATACARD の decision log 節の貼り付け（オーナーの手）は data repo でまだ。

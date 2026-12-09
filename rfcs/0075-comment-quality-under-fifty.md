@@ -186,3 +186,9 @@ S60（部品 3 と設計の選択 3 つ）を main に取り込んだ（`dc7e3b7
 verdict: dead-band
 
 R36（S60 の境目）の最初の定時セッションを確かめた: S60 は 11-28 11:27 JST に main に入り、12:00 JST の定時セッション（session `ea0eac29`）が `logs/feed-order-2026-11-28.jsonl` に最初の `not_reached_session_quota` を 2026-11-28T03:12:50Z に書いた。R36 の確定（`docs/evidence/regimes/regimes.json` の time 03:00Z / status confirmed / evidence、`docs/research/LOG.md` の日付、DATACARD patch の再生成）を digest の記帳に出す。1 日の件数（comment report、UTC 日、Comments + Replies）: 11-28 28+4=32、11-29 28+18=46、11-30 31+13=44、12-01 29+19=48。S60 の後の 4 日はすべて 50 未満。review-when (a) の 7 日目は 12-04（UTC）で、12-05 の土曜ゲートで読める。読み方の注意: 返信は S60 の前の 1 日 28〜47 件から 4〜19 件に下がり、新規コメントは 28〜31 件のまま — 1 回の目安の大半を feed のコメントが使っている（reply-order の `not_reached_session_quota` は 1 日 2,064〜4,641 行、feed-order は 53〜667 行）。「返信が先」は cycle の中だけ、という S60 の optional（11-28 の検収）の形が数に出ている。部品 5（返信と新規の配分）の判断材料として 12-05 に並べる。decide_by 2026-11-25 は過ぎているので 12-05 に進めることも記帳に出す。
+
+## 2026-12-09 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+review-when (a) が成立した: 1 日の件数（comment report、UTC 日、Comments + Replies）は S60 の後の 11 日すべて 50 未満 — 11-28 32、11-29 46、11-30 44、12-01 48、12-02 38+10=48、12-03 31+18=49、12-04 23+25=48、12-05 37+11=48、12-06 38+11=49、12-07 30+15=45、12-08 37+10=47。この RFC の目的（上限で切らずに 50 を下回る）は満たされたので、`done` を digest に出す（部品 4・5 は「組み合わせは未決」の候補で、完了条件ではない）。読み方の注意: 合計は 45〜49 で `DAILY_ENGAGEMENT_TARGET = 50` に張り付いている — 下回っているのは目安の配分の結果。12-02 以降は新規コメントが 30〜38 件に増え、返信は 10〜25 件。R36 の確定（12-02 の照合）も同じ digest の記帳に出す。

@@ -111,3 +111,9 @@ verdict: hold
 verdict: ready
 
 対象は P1-04.15 だけ（11-28 の照合が 12-02 の窓に置いた行）。前提を確かめた: `grep -c '2026-1' src/contemplative_agent/core/thresholds.py` → 0、`docs/CONFIGURATION.md` の Threshold Registry で `SIM_UPDATE` / `DEDUP_IMPORTANCE_FLOOR` の Calibrated は `—`、本番の `knowledge.json` は 18,175 行で embedding を持たず、ベクトルは `pattern-embeddings.sqlite`（Ollama を使わない CPU 計算の見込み）。D-P0-01-1 = A（`docs/plans/roadmap-2026-10/decisions.md:182`）なので insight 側も読む。S63 として Agent build（worktree、opus）に出した。重い計算は 19:00〜22:45 JST。読みメモまでで、動かすか据え置きかの判定は次の digest。
+
+## 2026-12-09 triage 照合 (by: judge)
+
+verdict: in_progress
+
+12-02 に出した S63 の build は packet の commit（`f58f364b`）だけを残して止まっていた（判断役 session の終了で Agent build も止まる）。同じ packet で Agent build（worktree、opus）を再開した: 新しい worktree を `f58f364b` に合わせ、読みメモの名前を `threshold-reread-2026-12-09.md` に、store のコピーは 18:00 JST の定時セッションの前に、重い計算は 19:00〜22:45 JST。古い worktree と branch は消した（commit は新しい branch に残る）。判定（動かす / 据え置き）は読みの検収の後の digest。

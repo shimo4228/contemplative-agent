@@ -57,3 +57,9 @@ triage digest 2026-11-28 を推奨どおり承認: accepted。最初の手は 2 
 verdict: ask-owner
 
 replay の入力が読める log にどこまで残るかを確かめた。11-17 の投稿（`f670c32d`、03:25 UTC）は seed の読みの行が `logs/relevance-2026-11-17.jsonl` に `source: seed` で 5 行あり（03:16〜03:55、本文は `content_b64`）、prompt の照合には `logs/llm-calls-2026-11-17.jsonl` の `cooperation_post` 行の `prompt_sha256` が使える（prompt の本文は持たない）。11-25 の投稿（`299575b0`、03:24 UTC）は `source: seed` の行が 0 — seed 選びが cache を引いたときは行を書かない（`src/contemplative_agent/adapters/moltbook/feed_manager.py:75-79`）ので、どの投稿が seed だったかは読める log に無い。本文の「2 件の prompt を replay する」は 11-17 の 1 件だけが組み直せる。また replay で分けるには比べる arm が要り、task の本文も 11-28 の著者回答も arm を名指していない（本番と比べる測定の arm はオーナーが決める項目）。判断役の既定を digest の開始の OK に出す: 11-17 の prompt を `prompt_sha256` が一致するまで組み直し、arm A = 本番の prompt、arm B = `config/prompts/cooperation_post.md:5` の "and then by name and in its own words" だけを「名前を挙げ、自分の文の中で短い句として引く」形に替えたもの、各 10 本を本番の設定（temperature・think）で生成し、正解の定義は task の regex（出力に `^<untrusted_content_[0-9a-f]{16}>$` の行がある）。今夜の窓は RFC-0071 S63 に使い、承認後の次の窓で回す。
+
+## 2026-12-09 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+12-02 の照合が digest の開始の OK に出すとした replay の既定（11-17 の prompt を `prompt_sha256` が一致するまで組み直す、arm A = 本番、arm B = `config/prompts/cooperation_post.md:5` の "and then by name and in its own words" だけを「名前を挙げ、自分の文の中で短い句として引く」に替える、各 10 本、本番の設定、正解 = 出力に `^<untrusted_content_[0-9a-f]{16}>$` の行がある）は、12-02 の digest が公開されなかったので今回の digest に出す。

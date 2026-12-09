@@ -130,3 +130,9 @@ S62 を main に取り込んだ（`b86f1d71` packet + `a41a709e`、ff-only。pac
 verdict: dead-band
 
 decide_by / next_check 2026-12-05（土曜ゲート、P1-15.2 の label set）。S62 は 11-28 に取り込み済み。それより前に動かせる行は無い。
+
+## 2026-12-09 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+decide_by / next_check 2026-12-05（土曜ゲート、P1-15.2 の label set）は過ぎた。12-05 の土曜ゲートは commit を残していない（weekly-2026-12-04-090005 の成果物はある）。decide_by / next_check を 2026-12-12 に進める記帳を digest に出す。
