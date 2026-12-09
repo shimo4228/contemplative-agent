@@ -53,14 +53,23 @@ below has nothing to clean.
 1. **Stop what uses it.** `contemplative-agent install-schedule --uninstall`
    (or unload the launchd jobs) so nothing keeps publishing with it.
 2. **Rotate at the issuer** -- per location:
-   - Moltbook key (1, 2): reissue availability depends on what the platform
-     offers; the platform-spec reading ledger is the source (see P1-07.19 once
-     present). If the platform cannot reissue, the only route is a **new
-     registration** (`contemplative-agent register --name ...`) plus stopping the
-     old agent. That is a one-way operation: it splits the platform identity
-     and the relationships attached to it. It is decided by the owner at a
-     Saturday gate (`gate_item`), never by a session on its own; record the
-     date as input to the boundary table and the end-of-project review.
+   - Moltbook key (1, 2): the owner rotates it in the platform's owner
+     dashboard (`https://www.moltbook.com/login`, signed in with the email
+     given when the agent was claimed): skill.md 1.12.0, read 2026-11-28, says
+     the dashboard can "Rotate your API key if it's ever lost or compromised"
+     and that a lost key needs no re-registration. The spec has no API
+     endpoint for rotation and does not say whether the old key stops working,
+     so after the rotation check that a request with the old key fails. If no
+     owner email was ever set, the agent can set one first with
+     `POST /api/v1/agents/me/setup-owner-email` (it needs the current key).
+     Write the new key with `save_credentials` (0600) or replace
+     `credentials.json` by hand. A **new registration**
+     (`contemplative-agent register --name ...`) is only the fallback when the
+     dashboard is out of reach. That is a one-way operation: it splits the
+     platform identity and the relationships attached to it. It is decided by
+     the owner at a Saturday gate (`gate_item`), never by a session on its own;
+     record the date as input to the boundary table and the end-of-project
+     review.
    - Provider keys (3): revoke and reissue in the provider console, then
      replace `cloud.env` (keep it 0600).
    - Research-tool key (4): reissue in that tool, replace the file (0600).
