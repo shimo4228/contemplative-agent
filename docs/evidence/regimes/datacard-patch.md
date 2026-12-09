@@ -167,7 +167,7 @@ changes, this block changes with it.
 
 ----- begin block 6 -----
 | `instrument-logs/constitution-shadow.jsonl` (from the next sync) | `scripts/constitution_shadow_projection.py`, at every sync: one row per row of `logs/constitution-shadow.jsonl`, allowlisted columns only, sorted by `ts` | ADR-0092; P2-05.3 | readers; `current_sha256` ties a row to a `constitution/` version | — (record) |
-| `instrument-logs/skill-selection-weekly.jsonl` (from the next sync) | `scripts/skill_selection_weekly_projection.py`, at every sync: one row per closed Saturday-to-Friday week of the selection rows of `logs/skill-selection-*.jsonl`, counts only | ADR-0076, ADR-0081; P2-05.3 | readers; read beside the store size in `skills-index.json` | — (record) |
+| `instrument-logs/skill-selection-weekly.jsonl` (from the next sync) | `scripts/skill_selection_weekly_projection.py`, at every sync: one row per Saturday-to-Friday week (by the UTC date in the log file name, written once the log has a later date) of the selection rows of `logs/skill-selection-*.jsonl`, counts only | ADR-0076, ADR-0081; P2-05.3 | readers; read beside the store size in `skills-index.json` | — (record) |
 
 **What `pipeline/instrument-logs/constitution-shadow.jsonl` holds.** One row per shadow-constitution run: a
 constitution synthesized from the constitutional patterns alone and compared with the constitution in use. `ts`;
