@@ -27,6 +27,8 @@ owner.
 | `effective_importance` evaluated at | run time, 2026-12-09 ~19:00 JST (the function takes no `now`) |
 | `.last_insight` marker (read only) | `2026-12-04T23:06+00:00` |
 
+> Correction (judge, 2026-12-09): the `pgrep -fl "contemplative-agent run"` checks in this table could not detect a scheduled session — launchd starts `…/bin/contemplative-agent --auto --domain-config … run --session 60`, which never contains the literal string "contemplative-agent run" (`~/Library/LaunchAgents/com.moltbook.agent.plist`). They are not evidence. What supports no overlap is the time of day: the copy at 17:09 JST is between sessions; the 18:00 JST session last posted at 18:41 JST (comment report) and has a 60-minute cap, so the heavy run at 19:00:42 JST may have overlapped its last seconds. That run used CPU only (no Ollama, 19.7 s), and no number here depends on the session.
+
 Commands (from the repository root):
 
 ```sh
