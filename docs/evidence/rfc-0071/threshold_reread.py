@@ -11,8 +11,12 @@ Readings (same items as the 2026-04-17 sweep, plus the ones marked "added"):
 1. effective_importance percentiles over the live candidates
    (+ added: how many pass ``DEDUP_IMPORTANCE_FLOOR``)
 2. pairwise cosine percentiles over the upper triangle
-   (+ added: nearest-neighbour cosine per candidate; the same counts inside
-   the dedup scope, i.e. both rows at or above ``DEDUP_IMPORTANCE_FLOOR``)
+   (+ added: nearest-neighbour cosine per candidate; the same counts over the
+   pairs whose BOTH rows are at or above ``DEDUP_IMPORTANCE_FLOOR`` at run time,
+   gated rows excluded. This is NOT the production dedup comparison set:
+   ``distill._dedup_against_live_pool`` filters only the existing side, at the
+   moment a fresh pattern (importance ~1) arrives, and its ``is_live`` pool
+   keeps gated rows — so this reading is a lower bound on that set)
 3. average-linkage cluster count and size distribution at
    {0.55, 0.60, 0.65, 0.70, 0.75}
    (+ added: size buckets around ``MIN_PATTERNS_REQUIRED``, batches and the
@@ -147,11 +151,15 @@ def hist_percentile(hist: np.ndarray, total: int, q: float) -> float:
     return -1.0 + (b + 0.5) * (2.0 / HIST_BINS)
 
 
-def pair_stats(unit: np.ndarray, in_scope: np.ndarray, sim_out: np.ndarray | None) -> dict:
+def pair_stats(unit: np.ndarray, above_floor: np.ndarray, sim_out: np.ndarray | None) -> dict:
     """Upper-triangle cosine distribution, pair counts and nearest neighbours, in row blocks.
 
     When ``sim_out`` is given, the float32 cosine block is written into it as
     float64 (what ``_merge_clusters`` does with ``similarity.astype``).
+
+    ``above_floor`` marks candidates at or above ``DEDUP_IMPORTANCE_FLOOR`` at run
+    time; the ``both_floor`` readings take pairs with both ends marked. That is
+    not production's one-sided, arrival-time, gated-inclusive comparison set.
     """
     n = unit.shape[0]
     hist = np.zeros(HIST_BINS, dtype=np.int64)
@@ -159,10 +167,10 @@ def pair_stats(unit: np.ndarray, in_scope: np.ndarray, sim_out: np.ndarray | Non
     acc = 0.0
     vmax = -np.inf
     ge_all = dict.fromkeys(PAIR_THRESHOLDS, 0)
-    ge_scope = dict.fromkeys(PAIR_THRESHOLDS, 0)
-    scope_pairs = 0
+    ge_floor = dict.fromkeys(PAIR_THRESHOLDS, 0)
+    floor_pairs = 0
     nn_all = np.full(n, -np.inf, dtype=np.float64)
-    nn_scope = np.full(n, -np.inf, dtype=np.float64)
+    nn_floor = np.full(n, -np.inf, dtype=np.float64)
     cols = np.arange(n)
     for r0 in range(0, n, BLOCK_ROWS):
         r1 = min(n, r0 + BLOCK_ROWS)
@@ -180,28 +188,28 @@ def pair_stats(unit: np.ndarray, in_scope: np.ndarray, sim_out: np.ndarray | Non
             ((vals.astype(np.float64) + 1.0) / 2.0 * HIST_BINS).astype(np.int64), 0, HIST_BINS - 1
         )
         hist += np.bincount(idx, minlength=HIST_BINS)
-        scope_mask = upper & in_scope[r0:r1, None] & in_scope[None, :]
-        svals = blk[scope_mask]
-        scope_pairs += svals.size
+        floor_mask = upper & above_floor[r0:r1, None] & above_floor[None, :]
+        svals = blk[floor_mask]
+        floor_pairs += svals.size
         for t in PAIR_THRESHOLDS:
             ge_all[t] += int((vals >= t).sum())
-            ge_scope[t] += int((svals >= t).sum())
+            ge_floor[t] += int((svals >= t).sum())
         self_masked = blk.astype(np.float64)
         self_masked[np.arange(r1 - r0), np.arange(r0, r1)] = -np.inf
         nn_all[r0:r1] = self_masked.max(axis=1)
-        self_masked[:, ~in_scope] = -np.inf
-        nn_scope[r0:r1] = self_masked.max(axis=1)
-    scope_nn = nn_scope[in_scope]
+        self_masked[:, ~above_floor] = -np.inf
+        nn_floor[r0:r1] = self_masked.max(axis=1)
+    floor_nn = nn_floor[above_floor]
     return {
         "pairs": total,
         "percentiles": {f"P{q}": round(hist_percentile(hist, total, q), 4) for q in PCTS_COSINE},
         "max": round(vmax, 4),
         "mean": round(acc / total, 4) if total else None,
         "ge": {f"{t:.2f}": ge_all[t] for t in PAIR_THRESHOLDS},
-        "scope_pairs": scope_pairs,
-        "scope_ge": {f"{t:.2f}": ge_scope[t] for t in PAIR_THRESHOLDS},
+        "both_floor_pairs": floor_pairs,
+        "both_floor_ge": {f"{t:.2f}": ge_floor[t] for t in PAIR_THRESHOLDS},
         "nn_all": nn_summary(nn_all),
-        "nn_scope": nn_summary(scope_nn),
+        "nn_both_floor": nn_summary(floor_nn),
     }
 
 
@@ -353,12 +361,12 @@ def main() -> int:
         },
     }
     imps = np.array([effective_importance(p) for p in cands], dtype=np.float64)
-    in_scope = imps >= DEDUP_IMPORTANCE_FLOOR
+    above_floor = imps >= DEDUP_IMPORTANCE_FLOOR
     out["effective_importance"] = {
         "percentiles": {f"P{q}": round(float(np.percentile(imps, q)), 4) for q in PCTS_IMPORTANCE},
         "min": round(float(imps.min()), 4),
         "max": round(float(imps.max()), 4),
-        "at_or_above_floor": int(in_scope.sum()),
+        "at_or_above_floor": int(above_floor.sum()),
     }
 
     if args.asof:
@@ -373,7 +381,7 @@ def main() -> int:
 
     n = unit.shape[0]
     sim = np.empty((n, n), dtype=np.float64)
-    out["pairs"] = pair_stats(unit, in_scope, sim)
+    out["pairs"] = pair_stats(unit, above_floor, sim)
     t2 = time.perf_counter()
     groups = merge_sweep(sim, CLUSTER_THRESHOLDS)
     del sim

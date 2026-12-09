@@ -81,7 +81,21 @@ matched the exact `np.percentile` / `>=` values to 4 decimals.
 - **Section 5 not reproduced.** The 2026-04 section 5 (sample cluster texts) is
   left out: no pattern text appears here.
 - **Added readings, not in 2026-04:**
-  - the dedup scope (both rows at or above `DEDUP_IMPORTANCE_FLOOR`)
+  - pairs whose both rows are at or above `DEDUP_IMPORTANCE_FLOOR` as of
+    2026-12-09, gated excluded (called "both ≥ floor" below)
+- **"both ≥ floor" is not the production dedup comparison set.**
+  - Production (`core/distill.py:907-911`) filters only the existing side:
+    the existing rows at or above the floor at the moment a new pattern
+    arrives. The new pattern itself is fresh (importance ≈ 1).
+  - The production pool is `is_live` only (`core/pattern_dedup.py:89-93`), so
+    it keeps the 192 live gated rows.
+  - This reading takes both ends at or above the floor at today's time, with
+    gated rows excluded. It is therefore a lower bound on production's
+    comparison set. The production-scope value was not measured (the store
+    copy is deleted).
+- **Survivorship.** The pair counts at ≥ 0.80 / ≥ 0.90 are taken after dedup
+  has already dropped (SKIP) or soft-invalidated the pairs that crossed
+  those lines on arrival. The 2026-04-17 reading has the same property.
   - nearest-neighbour cosine per candidate
   - size buckets around `MIN_PATTERNS_REQUIRED`, batches, and the tail demoted
     past `MAX_BATCH`
@@ -118,7 +132,7 @@ Nearest-neighbour cosine per candidate (2026-12-09 only):
 | population | n | P10 | P50 | P90 | P99 | max | NN ≥ 0.80 | NN ≥ 0.90 |
 |---|---|---|---|---|---|---|---|---|
 | all live candidates | 17,369 | 0.7393 | 0.7719 | 0.7968 | 0.8211 | 0.9262 | 1,049 | 6 |
-| dedup scope (both ends ≥ floor) | 7,261 | 0.7351 | 0.7679 | 0.7924 | 0.8034 | 0.8381 | 129 | 0 |
+| both rows ≥ floor as of the run, gated excluded (≠ the production dedup comparison set) | 7,261 | 0.7351 | 0.7679 | 0.7924 | 0.8034 | 0.8381 | 129 | 0 |
 
 ## Constants
 
@@ -129,8 +143,8 @@ Nearest-neighbour cosine per candidate (2026-12-09 only):
 | pairs ≥ 0.90, all live candidates | 0 | 3 (0.000002% of pairs) |
 | pairs ≥ 0.92, all live candidates | 0 | 1 |
 | pairs ≥ 0.95, all live candidates | 0 | 0 |
-| pairs ≥ 0.90, dedup scope (26,357,430 pairs) | — | 0 |
-| max pairwise cosine | 0.8980 | 0.9262 (all) / 0.8381 (dedup scope, NN max) |
+| pairs ≥ 0.90, both ≥ floor, gated excluded (26,357,430 pairs; ≠ production set) | — | 0 |
+| max pairwise cosine | 0.8980 | 0.9262 (all) / 0.8381 (NN max, both ≥ floor, gated excluded; ≠ production set) |
 
 Values of this constant as recorded:
 
@@ -150,9 +164,9 @@ Values of this constant as recorded:
 | pairs ≥ 0.75, all live candidates | — (not in the memo) | 100,900 (0.067%) |
 | pairs ≥ 0.80, all live candidates | 86 (1.85%) | 1,005 (0.00067%) |
 | pairs ≥ 0.85, all live candidates | — | 35 |
-| pairs ≥ 0.80, dedup scope | — | 85 |
-| pairs ≥ 0.75, dedup scope | — | 25,368 |
-| candidates whose NN ≥ 0.80 (all / dedup scope) | — | 1,049 / 129 |
+| pairs ≥ 0.80, both ≥ floor, gated excluded (≠ production set) | — | 85 |
+| pairs ≥ 0.75, both ≥ floor, gated excluded (≠ production set) | — | 25,368 |
+| candidates whose NN ≥ 0.80 (all / both ≥ floor, gated excluded; ≠ production set) | — | 1,049 / 129 |
 
 ### `DEDUP_IMPORTANCE_FLOOR` (code: 0.05)
 
