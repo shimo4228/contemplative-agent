@@ -278,14 +278,14 @@ def test_selection_no_column_outside_the_allowlist_reaches_the_output(tmp_path: 
     assert res.returncode == 0, res.stderr
     assert MARK not in out.read_text(encoding="utf-8")
     (row,) = _read(out)
-    assert set(row) == {
+    columns = {
         "week_end",
         "selection_rows",
         "top_selected",
-        "unknown_selected",
         "catalog_count",
         "never_selected_count",
     }
+    assert set(row) == columns == set(ssp.COLUMNS)
     assert row["week_end"] == "2026-11-27"
     assert row["selection_rows"] == 5  # 4 kind=selection + 1 without kind; publish rows not counted
     assert row["top_selected"] == [
@@ -296,13 +296,15 @@ def test_selection_no_column_outside_the_allowlist_reaches_the_output(tmp_path: 
     assert row["never_selected_count"] == len(CATALOG) - 2
 
 
-def test_selection_a_name_outside_the_rows_catalog_is_only_counted(tmp_path: Path) -> None:
+def test_selection_a_name_outside_the_rows_catalog_never_enters_top_selected(
+    tmp_path: Path,
+) -> None:
     out = tmp_path / "o.jsonl"
     assert _weekly(_write_days(tmp_path / "logs", _days()), out).returncode == 0
     (row,) = _read(out)
     names = [entry["skill"] for entry in row["top_selected"]]
     assert "skill-02" not in names and not any("hallucinated" in n for n in names)
-    assert row["unknown_selected"] == 2
+    assert "unknown_selected" not in row
 
 
 def test_selection_top_ten_is_cut_by_count_then_name(tmp_path: Path) -> None:

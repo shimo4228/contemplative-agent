@@ -182,11 +182,11 @@ ids of the patterns the run used or the paper view found; the patterns' epistemi
 the log.
 
 **What `pipeline/instrument-logs/skill-selection-weekly.jsonl` holds.** One row per week, named by its Friday
-(`week_end`; the week runs Saturday to Friday in UTC days, the window of the Saturday weekly chain). A week appears
-once the log has a day after its Friday. `selection_rows`: how many times the agent chose which skills to load before
-writing (every outcome, the fail-open ones included). `top_selected`: the ten skills chosen most often, with their
-counts. `unknown_selected`: how many chosen names were not in the catalog shown to the model (counted, not named).
-`catalog_count`: how many distinct skills the week's catalogs held. `never_selected_count`: how many of those were
+(`week_end`; the week runs Saturday to Friday by the UTC date in the log file name; the weekly chain works on JST
+dates, so the two are offset by 9 hours). A week is written once the log has a later date than its Friday; rows
+appended to that Friday's file later can still change it. `selection_rows`: how many times the agent chose which
+skills to load before writing (every outcome, the fail-open ones included). `top_selected`: the ten skills chosen most
+often, with their counts; only names in the catalog shown to the model are counted. `catalog_count`: how many distinct skills the week's catalogs held. `never_selected_count`: how many of those were
 never chosen that week. The store size alone overstates how many skills are in use; read it beside this file.
 **What it does not hold.** Any single selection: no row of the log is copied, and neither the names the model
 returned that were not in the catalog, the catalog lists, comment or session ids, nor the prompts and outputs leave.

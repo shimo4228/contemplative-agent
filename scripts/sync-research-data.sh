@@ -636,10 +636,13 @@ fi
 #   overlap_vs_paper_view, current_sha256 and constitution_files (file names
 #   only). No prompt / output / thinking text or digest, no pattern ids, no
 #   epistemic counts.
-# - pipeline/instrument-logs/skill-selection-weekly.jsonl: one row per closed
-#   Saturday-to-Friday week of logs/skill-selection-*.jsonl selection rows with
-#   week_end, selection_rows, top_selected (10 catalog names and their counts),
-#   unknown_selected, catalog_count and never_selected_count. No row is
+# - pipeline/instrument-logs/skill-selection-weekly.jsonl: one row per week
+#   (Saturday to Friday by the UTC date in the log file name; the weekly chain
+#   works on JST dates, so the two are offset by 9 hours) of the selection rows
+#   of logs/skill-selection-*.jsonl, with week_end, selection_rows,
+#   top_selected (10 catalog names and their counts), catalog_count and
+#   never_selected_count. A week is written once the log has a later date
+#   (rows appended to that Friday's file later can change it). No row is
 #   copied: no rejected names, catalog lists, comment / session ids or texts.
 if ! python3 -I "$SCRIPT_DIR/constitution_shadow_projection.py" \
         --log "$MOLTBOOK_HOME/logs/constitution-shadow.jsonl" \

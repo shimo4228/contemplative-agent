@@ -13,14 +13,14 @@ Rows counted: selection rows only -- ``kind`` is ``selection``, or the row has
 no ``kind`` (the format before RFC-0028; ``core/selection_window.py`` reads it
 the same way). ``kind: publish`` rows and any other kind are not counted.
 
-Weeks: the day is the file name's date (UTC, the writer's clock; the same rule
-as ``core/selection_window.py``), and a week runs Saturday to Friday and is
-named by its Friday -- the window of the Saturday weekly chain
-(``scripts/weekly-pipeline.sh``: end date = the Friday before, 7 days) and the
-date in its per-week file names (``pipeline/<instrument>/<name>-<Friday>.json``).
-A week is written once the log holds a day after its Friday, so a week still
-being written never goes out and a published row only changes if a past day's
-file changes.
+Weeks: Saturday to Friday by the UTC date in the log file name (the writer's
+clock; the same rule as ``core/selection_window.py``), named by the Friday --
+the same Saturday-to-Friday shape and Friday name as the weekly chain
+(``scripts/weekly-pipeline.sh``) and its per-week file names
+(``pipeline/<instrument>/<name>-<Friday>.json``). The weekly chain works on JST
+dates, so the two windows are offset by 9 hours. A week is written once the log
+has a later date than its Friday; rows appended to that Friday's file after
+that can still change the week's row.
 
 Columns, one row per week, and only these:
 
@@ -29,9 +29,8 @@ Columns, one row per week, and only these:
   verdict, fail-open ones included).
 * ``top_selected`` -- the 10 skills chosen in the most rows, as
   ``{"skill": name, "count": rows}``, by count then name. A name counts only
-  where the row's own ``catalog_names`` holds it.
-* ``unknown_selected`` -- how many selected names were not in their row's
-  ``catalog_names`` (counted, never named).
+  where the row's own ``catalog_names`` holds it, so a name outside the
+  catalog never reaches the output.
 * ``catalog_count`` -- the number of distinct names across the week's
   ``catalog_names`` (the catalog can change within a week, at the Saturday
   gate).
@@ -77,6 +76,7 @@ from pathlib import Path
 from typing import Any
 
 TOP_N = 10
+COLUMNS = ("week_end", "selection_rows", "top_selected", "catalog_count", "never_selected_count")
 _FRIDAY = 4  # date.weekday()
 _FILE_NAME = re.compile(r"^skill-selection-(\d{4}-\d{2}-\d{2})\.jsonl$")
 _SELECTION_KIND = "selection"
@@ -87,7 +87,6 @@ class _Week:
     """Module-private accumulator, folded into one output row by ``_row``."""
 
     rows: int = 0
-    unknown: int = 0
     chosen: Counter[str] = field(default_factory=Counter)
     catalog: set[str] = field(default_factory=set)
 
@@ -110,22 +109,20 @@ def _add(week: _Week, rec: dict[str, Any]) -> None:
     week.rows += 1
     week.catalog |= catalog
     for name in _names(rec.get("selected")):
-        if name in catalog:
+        if name in catalog:  # the guard that keeps names outside the catalog out of the top 10
             week.chosen[name] += 1
-        else:
-            week.unknown += 1
 
 
 def _row(end: date, week: _Week) -> dict[str, Any]:
     ranked = sorted(week.chosen.items(), key=lambda item: (-item[1], item[0]))
-    return {
+    row: dict[str, Any] = {
         "week_end": end.isoformat(),
         "selection_rows": week.rows,
         "top_selected": [{"skill": name, "count": n} for name, n in ranked[:TOP_N]],
-        "unknown_selected": week.unknown,
         "catalog_count": len(week.catalog),
         "never_selected_count": len(week.catalog - set(week.chosen)),
     }
+    return row
 
 
 def _day_files(log_dir: Path) -> list[tuple[date, Path]]:
