@@ -628,6 +628,30 @@ if ! python3 -I "$SCRIPT_DIR/gate_projection.py" \
     echo "WARNING: gate_projection.py failed; pipeline/gate/ not regenerated" >&2
 fi
 
+# Instrument-log projections (P2-05.3), same placement as gate/: regenerated
+# after the rsync, the same logs give the same bytes, a failure is a WARNING.
+# The allowlists are the scripts' headers; nothing else of either log leaves.
+# - pipeline/instrument-logs/constitution-shadow.jsonl: one row per
+#   logs/constitution-shadow.jsonl row with ts, verdict, cosine_vs_current,
+#   overlap_vs_paper_view, current_sha256 and constitution_files (file names
+#   only). No prompt / output / thinking text or digest, no pattern ids, no
+#   epistemic counts.
+# - pipeline/instrument-logs/skill-selection-weekly.jsonl: one row per closed
+#   Saturday-to-Friday week of logs/skill-selection-*.jsonl selection rows with
+#   week_end, selection_rows, top_selected (10 catalog names and their counts),
+#   unknown_selected, catalog_count and never_selected_count. No row is
+#   copied: no rejected names, catalog lists, comment / session ids or texts.
+if ! python3 -I "$SCRIPT_DIR/constitution_shadow_projection.py" \
+        --log "$MOLTBOOK_HOME/logs/constitution-shadow.jsonl" \
+        --out "$DATA_REPO/pipeline/instrument-logs/constitution-shadow.jsonl"; then
+    echo "WARNING: constitution_shadow_projection.py failed; pipeline/instrument-logs/constitution-shadow.jsonl not regenerated" >&2
+fi
+if ! python3 -I "$SCRIPT_DIR/skill_selection_weekly_projection.py" \
+        --log-dir "$MOLTBOOK_HOME/logs" \
+        --out "$DATA_REPO/pipeline/instrument-logs/skill-selection-weekly.jsonl"; then
+    echo "WARNING: skill_selection_weekly_projection.py failed; pipeline/instrument-logs/skill-selection-weekly.jsonl not regenerated" >&2
+fi
+
 # pipeline/regimes.json is the apparatus boundary table (P3-02.1). Its source
 # is docs/evidence/regimes/regimes.json in THIS repo: pipeline/ above is an
 # `rsync --delete` mirror of MOLTBOOK_HOME, so a copy placed by hand in the data

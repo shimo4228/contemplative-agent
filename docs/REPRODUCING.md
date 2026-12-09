@@ -158,6 +158,7 @@ not carry means tier 2.
 | `docs/evidence/adr-0096/surprise-calibration-20260817.py` | `audit.jsonl`, `knowledge.json`, embeddings | |
 | `docs/evidence/verify-solve-model-compare-20260701/replay_qwen_vs_gemma.py` | verification audit corpus | Ollama |
 | `scripts/comment_outcome_separation.py` | two window JSONs of `read_comment_outcomes` |  |
+| `scripts/constitution_shadow_projection.py` | `constitution-shadow.jsonl` (reading columns; its output is public) |  |
 | `scripts/decisions_projection.py` | `audit.jsonl` (decision columns; its output is public) |  |
 | `scripts/gate_item_audit_join.py` | `pipeline-metrics.jsonl`, `audit.jsonl` |  |
 | `scripts/gate_projection.py` | `pipeline-metrics.jsonl` (gate columns; its output is public) |  |
@@ -166,6 +167,7 @@ not carry means tier 2.
 | `scripts/pipeline_run_status.py` | the weekly-pipeline audit log and reports |  |
 | `scripts/rfc0041_slot_enum_lab.py` | two JSONL inputs built from an insight run | Ollama |
 | `scripts/self_regulation_reading.py` | the self-written logs |  |
+| `scripts/skill_selection_weekly_projection.py` | skill-selection log (weekly counts; its output is public) |  |
 | `scripts/skills_index.py` | `skills/`, `skills/.archive/`, `audit.jsonl` (ts, source, file name) |  |
 | `scripts/source_pattern_age.py` | skill-selection log, `audit.jsonl` (`source_ids`), `knowledge.json`, `name:` of `skills/` and `snapshots/` |  |
 | `scripts/staged_item_axes.py` | `.staged/*.meta.json`, `insight-novelty.jsonl` |  |
