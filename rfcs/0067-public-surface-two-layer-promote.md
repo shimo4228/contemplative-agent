@@ -115,3 +115,7 @@ S61 の投影は公開面に出た: data repo の `pipeline/gate/` がある（d
 verdict: ask-owner
 
 12-02 の照合が digest に出すとした P2-05.3 の次の packet（shadow 憲法 `logs/constitution-shadow.jsonl` と skill selection `logs/skill-selection-*.jsonl` の本文抜き投影）は、12-02 の digest が公開されなかったので今回の digest の開始の OK に出す。前提: gate の投影は `scripts/sync-research-data.sh:620`（P2-05.2）にあり、同じ置き方を足す形。2 種のログは 154 ファイルある。DATACARD の decision log 節の貼り付け（オーナーの手）は data repo でまだ。
+
+## 2026-12-09 著者回答 (by: owner)
+
+triage digest 2026-12-09 を推奨どおり承認: P2-05.3 の残り（shadow 憲法 `logs/constitution-shadow.jsonl` と skill selection `logs/skill-selection-*.jsonl` の本文抜き投影）を S64 として Agent build に出す。投影の許可列は判断役の既定（shadow 憲法 = 時刻・session id・判定の enum・スコアの数値、skill selection = 時刻・選ばれた skill 名・候補数・理由コード。本文と b64 の列は出さない）。

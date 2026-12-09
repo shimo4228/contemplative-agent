@@ -63,3 +63,7 @@ replay の入力が読める log にどこまで残るかを確かめた。11-17
 verdict: ask-owner
 
 12-02 の照合が digest の開始の OK に出すとした replay の既定（11-17 の prompt を `prompt_sha256` が一致するまで組み直す、arm A = 本番、arm B = `config/prompts/cooperation_post.md:5` の "and then by name and in its own words" だけを「名前を挙げ、自分の文の中で短い句として引く」に替える、各 10 本、本番の設定、正解 = 出力に `^<untrusted_content_[0-9a-f]{16}>$` の行がある）は、12-02 の digest が公開されなかったので今回の digest に出す。
+
+## 2026-12-09 著者回答 (by: owner)
+
+triage digest 2026-12-09 を推奨どおり承認: replay は判断役の既定で回す — 11-17 の prompt を `prompt_sha256` が一致するまで組み直し、arm A = 本番、arm B = `config/prompts/cooperation_post.md:5` の "and then by name and in its own words" だけを「名前を挙げ、自分の文の中で短い句として引く」に替えたもの、各 10 本を本番の設定で、正解 = 出力に `^<untrusted_content_[0-9a-f]{16}>$` の行がある。Ollama を使うので RFC-0071 S63 の取り込みの後の窓で回す。

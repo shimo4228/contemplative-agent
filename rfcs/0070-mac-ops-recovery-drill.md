@@ -105,3 +105,7 @@ verdict: ask-owner
 verdict: ask-owner
 
 12-02 の 2 つの問いは 12-02 の digest が公開されなかったので今回の digest に出す: (1) main の作業ツリーにある `docs/runbooks/credential-rotation.md` の未 commit の変更（mtime 2026-11-28 11:19 JST、Moltbook 鍵の回転を owner dashboard で行う形に差し替える — P1-10.9）を commit してよいか (2) 窓を判断役が毎 cycle 提案するのをやめ、オーナーが席を言ったときに始める hold にするか。照合: `~/Library/LaunchAgents/com.moltbook.ollama-restart.plist` の mtime は 2026-08-01 のまま、Ollama 0.34.2。
+
+## 2026-12-09 著者回答 (by: owner)
+
+triage digest 2026-12-09 を推奨どおり承認: (1) P1-10.9 — `docs/runbooks/credential-rotation.md` の変更を commit した（`7ec1d8f7`。Moltbook 鍵は owner dashboard で回転し、新規登録は dashboard に届かないときの fallback）。dashboard での実際の回転と旧鍵の確認はオーナーの操作として残る（期日なし）。(2) hold — 判断役は窓を提案しない。オーナーが「今やる」と言った session で残りの行（P2-04.5 / P2-04.19 / P2-04.22 / P1-07.11 / P0-05.10）を始める。以後の照合は dead-band（照合先: オーナーの開始の一言）。

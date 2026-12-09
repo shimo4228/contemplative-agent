@@ -2,8 +2,8 @@
 title: 挙動を変えた後の 11 月の読みと ADR-0080 追補（2026-11）
 state: accepted
 state_since: 2026-11-28
-decide_by: 2026-12-05
-next_check: 2026-12-05
+decide_by: 2026-12-12
+next_check: 2026-12-12
 review-when: 次の identity 採用から 7 日と、2026-11-06 / 11-13 の本番週次 2 回が出た
 admitted-by: shimo4228 2026-10-31
 origin: roadmap
@@ -136,3 +136,7 @@ decide_by / next_check 2026-12-05（土曜ゲート、P1-15.2 の label set）�
 verdict: ask-owner
 
 decide_by / next_check 2026-12-05（土曜ゲート、P1-15.2 の label set）は過ぎた。12-05 の土曜ゲートは commit を残していない（weekly-2026-12-04-090005 の成果物はある）。decide_by / next_check を 2026-12-12 に進める記帳を digest に出す。
+
+## 2026-12-09 著者回答 (by: owner)
+
+triage digest 2026-12-09 を推奨どおり承認（記帳）: decide_by / next_check を 2026-12-12 の土曜ゲート（P1-15.2 の label set）に進めた。
