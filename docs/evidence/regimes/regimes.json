@@ -619,7 +619,8 @@
     {
       "id": "R36",
       "date": "2026-11-28",
-      "status": "proposed",
+      "time": "03:00Z",
+      "status": "confirmed",
       "kind": "gate",
       "change": "Session allocation: each session plans one share of a daily target of 50 comments and replies together (ceil((50 - already posted in the scheduler's 24 h day) / scheduled sessions left in that day, this one included), 0 when none is left) and stops speaking once it is spent, replies first and the feed second, instead of speaking to every candidate that passes until the session ends; the daily cap (300) and relevance_score4 (t = 0.3) are unchanged. In the same change a reply the platform refused with a 429 stays for the next cycle, a notification that names its comment is keyed on that comment (one reply per comment across routes), and a reply episode carries relevance_p_top, so the comment report shows P(top) on replies. How many comments and replies a day, their spread over the day's sessions and the reply relevance column change. Per-candidate reason not_reached_session_quota in logs/feed-order-*.jsonl and logs/reply-order-*.jsonl, the plan on the session-end episode (private)",
       "affects": [
@@ -630,7 +631,7 @@
         "RFC-0075",
         "ADR-0113"
       ],
-      "evidence": "S60 (docs/plans/rfc-0075-s60-session-allocation.md). The date is a placeholder (the earliest merge day, the build's own date) and the status says so: the judge sets date, time (the first scheduled session on the merged code) and status confirmed at merge, as R35 was"
+      "evidence": "S60 (docs/plans/rfc-0075-s60-session-allocation.md). Merged 2026-11-28 11:27 JST (dc7e3b7a..dc7847e5); the scheduled agent runs the main checkout's editable install, and the first scheduled session on the merged code wrote the first not_reached_session_quota line of logs/feed-order-2026-11-28.jsonl at 2026-11-28T03:12:50Z (confirmed at the 2026-12-09 triage digest)"
     }
   ],
   "serving_history": [
