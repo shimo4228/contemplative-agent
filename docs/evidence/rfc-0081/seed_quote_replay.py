@@ -161,11 +161,16 @@ def serving() -> dict:
     return {"ollama_version": version.get("version"), "model": MODEL, "model_digest": digest}
 
 
+# launchd starts a session as `caffeinate -s .../.venv/bin/contemplative-agent --auto
+# --domain-config <path> run --session 60` (com.moltbook.agent.plist), so options sit between
+# the binary and `run`; a literal "contemplative-agent run" never matches it. This pattern
+# matches that line, the venv-python child carrying the same argv, and a bare `... run`, and
+# misses other subcommands (distill, insight, install-schedule) and `run`-prefixed words.
+SESSION_PATTERN = r"bin/contemplative-agent( [^ ]+)* run( |$)"
+
+
 def session_running() -> bool:
-    return (
-        subprocess.run(["pgrep", "-f", "contemplative-agent run"], capture_output=True).returncode
-        == 0
-    )
+    return subprocess.run(["pgrep", "-f", SESSION_PATTERN], capture_output=True).returncode == 0
 
 
 def score(text: str | None, prompt: str, labels: list[str]) -> dict:

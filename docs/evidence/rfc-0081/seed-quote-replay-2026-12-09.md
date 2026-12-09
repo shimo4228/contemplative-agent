@@ -8,19 +8,18 @@ while producing it. It states no verdict; whether to change
 `config/prompts/cooperation_post.md` is the judge's and the owner's call.
 
 Plan: [`docs/plans/rfc-0081-s65-seed-quote-replay.md`](../../plans/rfc-0081-s65-seed-quote-replay.md).
-Script: [`seed_quote_replay.py`](seed_quote_replay.py) (sha256 `ce4bf1d1b0d3…`, run as committed).
+Script: [`seed_quote_replay.py`](seed_quote_replay.py). The run used the version with sha256 `ce4bf1d1b0d3…`, first committed as `50f4ef52`. The only change since then is the session-guard pattern (`SESSION_PATTERN`; see Run).
 
 ## Run
 
 | item | value |
 |---|---|
 | date | 2026-12-09, Ollama in use 19:24:18 → 19:33:34 JST (10:24:18 → 10:33:34 UTC), 9 min 16 s |
-| before the run (19:24:14 JST) | `pgrep -fl "contemplative-agent run"` empty (exit 1); `/api/ps` listed no loaded model |
-| before each call | the script ran `pgrep -f "contemplative-agent run"`; empty all 20 times |
-| after the run (19:34:01 JST) | `pgrep` empty (exit 1) |
+| no overlap with a scheduled session | Shown by the clock and the serving state, not by `pgrep`. The run (19:24–19:33 JST) sits between the 18:00 session, capped at 60 minutes (`run --session 60` in `com.moltbook.agent.plist`), and the 00:00 one. `/api/ps` at 19:24:14 JST listed no loaded model. The production `llm-calls-2026-12-09.jsonl` has its last row of the 18:00 session at 10:00:07 UTC (19:00:07 JST) and no row inside the run window. |
+| `pgrep` guard (not evidence) | The run checked `pgrep -f "contemplative-agent run"` before the run, before each of the 20 calls and after, and all were empty. That pattern cannot match a scheduled session: launchd's command line puts `--auto --domain-config <path>` between the binary and `run`. The script now uses `bin/contemplative-agent( [^ ]+)* run( |$)`. It was checked against fixed strings — the plist's ProgramArguments joined with spaces, the venv-python child line, `distill` / `insight` / `install-schedule` / `runtime-check` lines, `ollama run` and the replay itself — and against a decoy `bash` process carrying the plist argv, which `pgrep` matched with the new pattern and missed with the old one. That check came after the run, so it does not change the run's record. |
 | serving | Ollama 0.34.2, `gemma4:e4b` digest `c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb` (`/api/tags`) — the same build and weights as on 2026-11-17 per [`serving-changes.md`](../serving-changes.md) (no row after 2026-11-07) |
 | order | alternating A, B per index (A0, B0, A1, B1 …), so time, cache and thermal drift fall evenly on both arms |
-| tree | branch from `main` at `0a366713` + the plan commit `e5d6a923` |
+| tree | branch from `main` at `0a366713` + the plan commit `e5d6a923` (after the run, rebased onto `6293db2a` as `7f448a9a` / `50f4ef52`) |
 
 Generation settings — production's own `generate_for_api` called with
 `generate_cooperation_post`'s arguments, so the values below come from the code, and the
@@ -43,7 +42,7 @@ Source: the selector row of the same session just before the call
 and the generation share one `format_feed_seeds` result — same three seed blocks, same
 delimiter nonces — and the row keeps its whole prompt in b64 (its own `prompt_sha256`
 verified). Its `Situation` section is the generation's `{feed_seeds}`; the template is
-`config/prompts/cooperation_post.md` (unchanged since 2026-06-05, sha256 `d84c8583…`).
+`config/prompts/cooperation_post.md`. The file has been unchanged since 2026-06-05; its own sha256 is `49876b1b…`. The string production loads, `COOPERATION_POST_PROMPT`, is that file stripped (636 chars, the trailing newline dropped), and its sha256 is `d84c8583…`. The script's `template_sha256` is the sha256 of that loaded string.
 
 | check against `llm-calls-2026-11-17.jsonl` (03:23:58 UTC) | expected | rebuilt |
 |---|---|---|
