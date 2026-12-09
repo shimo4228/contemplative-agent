@@ -158,6 +158,7 @@ not carry means tier 2.
 | `docs/evidence/adr-0096/replay-worth-gate-20260817.py` | `audit.jsonl`, `knowledge.json` | Ollama |
 | `docs/evidence/adr-0096/surprise-calibration-20260817.py` | `audit.jsonl`, `knowledge.json`, embeddings | |
 | `docs/evidence/verify-solve-model-compare-20260701/replay_qwen_vs_gemma.py` | verification audit corpus | Ollama |
+| `docs/evidence/rfc-0081/seed_quote_replay.py` | `llm-calls` and skill-selection logs of 2026-11-17, the data repo's value layer at one commit (one-off, 2026-12-09) | Ollama |
 | `scripts/comment_outcome_separation.py` | two window JSONs of `read_comment_outcomes` |  |
 | `scripts/constitution_shadow_projection.py` | `constitution-shadow.jsonl` (reading columns; its output is public) |  |
 | `scripts/decisions_projection.py` | `audit.jsonl` (decision columns; its output is public) |  |
