@@ -117,3 +117,13 @@ verdict: ready
 verdict: in_progress
 
 12-02 に出した S63 の build は packet の commit（`f58f364b`）だけを残して止まっていた（判断役 session の終了で Agent build も止まる）。同じ packet で Agent build（worktree、opus）を再開した: 新しい worktree を `f58f364b` に合わせ、読みメモの名前を `threshold-reread-2026-12-09.md` に、store のコピーは 18:00 JST の定時セッションの前に、重い計算は 19:00〜22:45 JST。古い worktree と branch は消した（commit は新しい branch に残る）。判定（動かす / 据え置き）は読みの検収の後の digest。
+
+## 2026-12-09 検収 (by: judge)
+
+S63（P1-04.15: insight / dedup の較正定数を今の store で 1 回読み直す）を main に取り込んだ（`e0c117ad`..`1c15cc93`、ff-only）。packet は [`docs/plans/rfc-0071-s63-threshold-reread.md`](../docs/plans/rfc-0071-s63-threshold-reread.md)、読みメモは [`docs/evidence/rfc-0071/threshold-reread-2026-12-09.md`](../docs/evidence/rfc-0071/threshold-reread-2026-12-09.md)、スクリプトは `docs/evidence/rfc-0071/threshold_reread.py`。store のコピーは 2026-12-09 17:09:52 JST（定時セッションなし）に取り、重い計算は 19:00:42〜19:01:02 JST（19.7 s、最大 RSS 3.29 GB、Ollama なし）、コピーは読み終えて消した。
+
+主な読み（2026-04-17 → 2026-12-09、判定の文なし）: live 候補 97 → 17,369。`SIM_DUPLICATE` 0.90 — 全ペアの最大 cosine 0.8980 → 0.9262、≥0.90 のペア 0 → 3（1.5 億ペア中）。`SIM_UPDATE` 0.80 — ≥0.80 のペア 86 → 1,005。`DEDUP_IMPORTANCE_FLOOR` 0.05 — 床を通る候補 7,261 / 17,369（41.8%）、床の位置は P10〜P25 → P50〜P75（effective_importance は ADR-0056 で純粋な時間減衰に変わっている）。`CLUSTER_THRESHOLD_INSIGHT` 0.70 — 全 live 集合で 29 → 4,961 群、本番が実際に clustering する `.last_insight` 以降の窓（n=418）では 230 群 / ≥3 が 45 / 最大 12。`MIN_PATTERNS_REQUIRED` 3 — 0.70 でのサイズ 2 / 3 / 4 の群は窓で 57 / 24 / 12。
+
+検収: 判断役の verify は先頭で exit 0（6595 passed）。別 process の review は初回 correctness 1 件（「dedup scope」と名付けた読みが本番の dedup の比較集合でない — 採用、差し戻し 1 回で改名と下限の注記）、再 review 3 件（列挙の入れ子の崩れ、`is_live` の pool の引用行、生き残りの注記が ≥0.80 で言い過ぎ — 判断役の差し戻し文に由来するので判断役が `1c15cc93` で直した）。optional（`--asof` を importance の計算に通す、`--check` の行列の作り方、3,000 行の照合の再実行手段、JSON の鍵の改名の記録）は採らない。`merge_sweep` と本番 `_merge_clusters` の等価は 1,500 行の照合と review の読みで確認。
+
+残り: 5 定数の「動かす / 据え置き」の判定は次の digest で聞く。そのとき一緒に、`SIM_DUPLICATE` の記録の食い違い（較正メモは当時 0.92・推奨 0.88、commit `57837de5` で 0.90、docstring と `docs/CONFIGURATION.md` の行は「2026-04-17 (97 patterns)」）と、`src/contemplative_agent/core/thresholds.py:34` が存在しない `docs/evidence/adr-0019/` を引いている点を、docstring と Calibrated 列を書く後続 packet で直すかを聞く。この RFC の他の行（eval baseline・novelty replay・ECE・null pair・全件再埋め込み）は残る。
