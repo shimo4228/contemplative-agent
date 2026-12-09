@@ -83,25 +83,29 @@ matched the exact `np.percentile` / `>=` values to 4 decimals.
 - **Added readings, not in 2026-04:**
   - pairs whose both rows are at or above `DEDUP_IMPORTANCE_FLOOR` as of
     2026-12-09, gated excluded (called "both ≥ floor" below)
-- **"both ≥ floor" is not the production dedup comparison set.**
-  - Production (`core/distill.py:907-911`) filters only the existing side:
-    the existing rows at or above the floor at the moment a new pattern
-    arrives. The new pattern itself is fresh (importance ≈ 1).
-  - The production pool is `is_live` only (`core/pattern_dedup.py:89-93`), so
-    it keeps the 192 live gated rows.
-  - This reading takes both ends at or above the floor at today's time, with
-    gated rows excluded. It is therefore a lower bound on production's
-    comparison set. The production-scope value was not measured (the store
-    copy is deleted).
-- **Survivorship.** The pair counts at ≥ 0.80 / ≥ 0.90 are taken after dedup
-  has already dropped (SKIP) or soft-invalidated the pairs that crossed
-  those lines on arrival. The 2026-04-17 reading has the same property.
   - nearest-neighbour cosine per candidate
   - size buckets around `MIN_PATTERNS_REQUIRED`, batches, and the tail demoted
     past `MAX_BATCH`
   - the same sweep on two windows, run with production `_merge_clusters`
     directly: since the `.last_insight` marker, and the last 7 days up to the
     copy time
+- **"both ≥ floor" is not the production dedup comparison set.**
+  - Production (`core/distill.py:907-911`) filters only the existing side:
+    the existing rows at or above the floor at the moment a new pattern
+    arrives. The new pattern itself is fresh (importance ≈ 1).
+  - The production pool is `is_live` only (`_live_embedded`, `core/pattern_dedup.py:118-125`), so
+    it keeps the 192 live gated rows.
+  - This reading takes both ends at or above the floor at today's time, with
+    gated rows excluded. It is therefore a lower bound on production's
+    comparison set. The production-scope value was not measured (the store
+    copy is deleted).
+- **Survivorship.** The pair counts are taken after dedup acted on arrival,
+  and dedup acts only on each arriving row's best existing match
+  (`_dedup_action`, `core/pattern_dedup.py:173-180`): a match at ≥ 0.90 is
+  skipped, so ≥ 0.90 pairs compared on arrival are gone; in [0.80, 0.90) only
+  that best match is soft-invalidated, so the ≥ 0.80 counts still include
+  non-best neighbours and rows that were below the floor on arrival. The
+  2026-04-17 reading has the same property.
 
 ## effective_importance (live candidates)
 
