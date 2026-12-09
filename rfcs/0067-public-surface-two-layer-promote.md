@@ -119,3 +119,14 @@ verdict: ask-owner
 ## 2026-12-09 著者回答 (by: owner)
 
 triage digest 2026-12-09 を推奨どおり承認: P2-05.3 の残り（shadow 憲法 `logs/constitution-shadow.jsonl` と skill selection `logs/skill-selection-*.jsonl` の本文抜き投影）を S64 として Agent build に出す。形は、承認の後に判断役がロードマップ P2-05.3 との食い違い（判断役の既定は skill selection を行ごとに出す形、ロードマップは週次集計）を聞き、オーナーがロードマップの形を選んだ（同じ日の session で）: shadow 憲法 = ts / cosine（`cosine_vs_current`・`overlap_vs_paper_view`）/ sha（`current_sha256`）/ sections（`constitution_files`）/ verdict、skill selection = 週次集計（選択の行数、選ばれた回数の上位 10 件、選ばれなかった skill の数）。出力先は `pipeline/instrument-logs/`。`relevance-*` と `comment-outcomes` は別の packet。packet は [`docs/plans/rfc-0067-s64-instrument-log-projection.md`](../docs/plans/rfc-0067-s64-instrument-log-projection.md)（build の最初の commit で入る）。
+
+## 2026-12-09 検収 (by: judge)
+
+S64（P2-05.3 のうち shadow 憲法と skill selection の 2 本）を main に取り込んだ（`7d632c17`..`8d36d011`、ff-only。packet は [`docs/plans/rfc-0067-s64-instrument-log-projection.md`](../docs/plans/rfc-0067-s64-instrument-log-projection.md)）。翌朝の無人 sync から data repo の `pipeline/instrument-logs/` に 2 本が出る。
+
+- `constitution-shadow.jsonl`（`scripts/constitution_shadow_projection.py`）: `ts`、`verdict`、`cosine_vs_current`、`overlap_vs_paper_view`、`current_sha256`、`constitution_files`（ファイル名の形の文字列だけ）。prompt / output / thinking と pattern id は出さない
+- `skill-selection-weekly.jsonl`（`scripts/skill_selection_weekly_projection.py`）: 1 週 1 行で `week_end`、`selection_rows`、`top_selected`（上位 10 件の名前と回数）、`catalog_count`、`never_selected_count`。週は log ファイル名の UTC 日付で土〜金（週次チェーンの JST 日付と 9 時間ずれる）、後の日付が出た週だけを書く
+- packet の `unknown_selected` は落とした（packet との違い）。別プロセスの review が、書き手（`src/contemplative_agent/core/skill_selection.py:263-276`）が外れた名前を `rejected_names` に分けるので `selected` は常にカタログの部分集合、この欄は構造的に常に 0 で、公開の読み手に「選択器は名前を作らない」と誤読させる、と指摘した。ロードマップの集計にもこの欄は無い。`rejected_names` の件数を出すかは新しい公開欄なのでオーナーの判断（今回は出さない）
+- `rfcs/README.md` の索引の再生成（`4560b51a`）は build が名指した逸脱として受け入れた — 判断役の `600c2119` が索引を古いままにし、main で `tests/test_rfc_frontmatter.py::test_index_is_generated` を落としていた
+- 判断役の verify は差し戻し後の先頭で exit 0（6595 passed）。別プロセスの review: 初回 correctness 1 件（上の `unknown_selected`、採用 → 差し戻し 1 回）、再 review 1 件（DATACARD block 6 の表の行が「closed」のまま — 判断役が main で 1 語を直した、`5e0d1ae2`）。optional（`COLUMNS` の二重定義、「JST」より「ローカル時刻」、`.tmp` の残り）は採らない
+- 残り: ADR-0010 に P2-04.1 の除外表は無い（P2-04.1 の partial supersede は ADR-0114 で、ファイルごとの表は sync script に返した）。`docs/decision-history/0010-research-data-sync.md:107` の生成物の列挙は `pipeline/gate/` も `instrument-logs/` も名指していない。DATACARD block 6 の貼り付けと data repo README の選択分布の併記はオーナーの手。P2-05.3 の `relevance-*` と `comment-outcomes`、P2-05.8 / .9 はこの RFC に残る
