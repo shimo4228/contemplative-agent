@@ -8,7 +8,7 @@ while producing it. It states no verdict; whether to change
 `config/prompts/cooperation_post.md` is the judge's and the owner's call.
 
 Plan: [`docs/plans/rfc-0081-s65-seed-quote-replay.md`](../../plans/rfc-0081-s65-seed-quote-replay.md).
-Script: [`seed_quote_replay.py`](seed_quote_replay.py). The run used the version with sha256 `ce4bf1d1b0d3…`, first committed as `50f4ef52`. The only change since then is the session-guard pattern (`SESSION_PATTERN`; see Run).
+Script: [`seed_quote_replay.py`](seed_quote_replay.py). The run used the version with sha256 `ce4bf1d1b0d3…`, first committed in `a73003d5` (the run commit as merged; identify the script by this sha256, not by a hash from before the merge). The only change since then is the session-guard pattern (`SESSION_PATTERN`; see Run).
 
 ## Run
 
@@ -19,7 +19,7 @@ Script: [`seed_quote_replay.py`](seed_quote_replay.py). The run used the version
 | `pgrep` guard (not evidence) | The run checked `pgrep -f "contemplative-agent run"` before the run, before each of the 20 calls and after, and all were empty. That pattern cannot match a scheduled session: launchd's command line puts `--auto --domain-config <path>` between the binary and `run`. The script now uses `bin/contemplative-agent( [^ ]+)* run( |$)`. It was checked against fixed strings — the plist's ProgramArguments joined with spaces, the venv-python child line, `distill` / `insight` / `install-schedule` / `runtime-check` lines, `ollama run` and the replay itself — and against a decoy `bash` process carrying the plist argv, which `pgrep` matched with the new pattern and missed with the old one. That check came after the run, so it does not change the run's record. |
 | serving | Ollama 0.34.2, `gemma4:e4b` digest `c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb` (`/api/tags`) — the same build and weights as on 2026-11-17 per [`serving-changes.md`](../serving-changes.md) (no row after 2026-11-07) |
 | order | alternating A, B per index (A0, B0, A1, B1 …), so time, cache and thermal drift fall evenly on both arms |
-| tree | branch from `main` at `0a366713` + the plan commit `e5d6a923` (after the run, rebased onto `6293db2a` as `7f448a9a` / `50f4ef52`) |
+| tree | run on a branch from `main` at `0a366713`; merged as `edfcc502` (plan) and `a73003d5` (run) on `56c48679` — the pre-merge hashes `e5d6a923` / `ae87659f` were rebased away |
 
 Generation settings — production's own `generate_for_api` called with
 `generate_cooperation_post`'s arguments, so the values below come from the code, and the
