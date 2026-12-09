@@ -157,3 +157,37 @@ that follows a revision (only its `<from>` reaches `rec_original`), the record's
 other event of the log (the weekly chain's stages, roadmap start and end) and `logs/` itself are not published. The
 gate's minutes (weekly-gate Step 7) are `report_created_at - gate_start.ts` plus `gate_record.ts - approval_at`.
 ----- end block 5 -----
+
+## 6. Instrument-log projections `pipeline/instrument-logs/` (P2-05.3)
+
+In §2 Composition, "Pipeline instruments (`pipeline/`)": add the two rows below to the table after the
+`gate/gate.jsonl` row, and the paragraphs after the table. The column lists are the headers of
+`scripts/constitution_shadow_projection.py` and `scripts/skill_selection_weekly_projection.py`; when either header
+changes, this block changes with it.
+
+----- begin block 6 -----
+| `instrument-logs/constitution-shadow.jsonl` (from the next sync) | `scripts/constitution_shadow_projection.py`, at every sync: one row per row of `logs/constitution-shadow.jsonl`, allowlisted columns only, sorted by `ts` | ADR-0092; P2-05.3 | readers; `current_sha256` ties a row to a `constitution/` version | — (record) |
+| `instrument-logs/skill-selection-weekly.jsonl` (from the next sync) | `scripts/skill_selection_weekly_projection.py`, at every sync: one row per closed Saturday-to-Friday week of the selection rows of `logs/skill-selection-*.jsonl`, counts only | ADR-0076, ADR-0081; P2-05.3 | readers; read beside the store size in `skills-index.json` | — (record) |
+
+**What `pipeline/instrument-logs/constitution-shadow.jsonl` holds.** One row per shadow-constitution run: a
+constitution synthesized from the constitutional patterns alone and compared with the constitution in use. `ts`;
+`verdict` (`ok`, `validation_failed`, or the reason the run abstained); `cosine_vs_current` (cosine between the shadow
+text and the current constitution); `overlap_vs_paper_view` (overlap between the live-seeded and the paper-seeded
+constitutional view's hits; null on rows written before it existed); `current_sha256` (the sha256 of the
+constitution it was compared with: its files' texts, each stripped of leading and trailing whitespace,
+joined by a blank line); `constitution_files` (the constitution's file names). A column a row lacks is
+null.
+**What it does not hold.** The prompt, the shadow text and the model's reasoning, or their digests and sizes; the
+ids of the patterns the run used or the paper view found; the patterns' epistemic counts; and every other column of
+the log.
+
+**What `pipeline/instrument-logs/skill-selection-weekly.jsonl` holds.** One row per week, named by its Friday
+(`week_end`; the week runs Saturday to Friday in UTC days, the window of the Saturday weekly chain). A week appears
+once the log has a day after its Friday. `selection_rows`: how many times the agent chose which skills to load before
+writing (every outcome, the fail-open ones included). `top_selected`: the ten skills chosen most often, with their
+counts. `unknown_selected`: how many chosen names were not in the catalog shown to the model (counted, not named).
+`catalog_count`: how many distinct skills the week's catalogs held. `never_selected_count`: how many of those were
+never chosen that week. The store size alone overstates how many skills are in use; read it beside this file.
+**What it does not hold.** Any single selection: no row of the log is copied, and neither the names the model
+returned that were not in the catalog, the catalog lists, comment or session ids, nor the prompts and outputs leave.
+----- end block 6 -----
