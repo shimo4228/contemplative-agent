@@ -118,4 +118,4 @@ verdict: ask-owner
 
 ## 2026-12-09 著者回答 (by: owner)
 
-triage digest 2026-12-09 を推奨どおり承認: P2-05.3 の残り（shadow 憲法 `logs/constitution-shadow.jsonl` と skill selection `logs/skill-selection-*.jsonl` の本文抜き投影）を S64 として Agent build に出す。投影の許可列は判断役の既定（shadow 憲法 = 時刻・session id・判定の enum・スコアの数値、skill selection = 時刻・選ばれた skill 名・候補数・理由コード。本文と b64 の列は出さない）。
+triage digest 2026-12-09 を推奨どおり承認: P2-05.3 の残り（shadow 憲法 `logs/constitution-shadow.jsonl` と skill selection `logs/skill-selection-*.jsonl` の本文抜き投影）を S64 として Agent build に出す。形は、承認の後に判断役がロードマップ P2-05.3 との食い違い（判断役の既定は skill selection を行ごとに出す形、ロードマップは週次集計）を聞き、オーナーがロードマップの形を選んだ（同じ日の session で）: shadow 憲法 = ts / cosine（`cosine_vs_current`・`overlap_vs_paper_view`）/ sha（`current_sha256`）/ sections（`constitution_files`）/ verdict、skill selection = 週次集計（選択の行数、選ばれた回数の上位 10 件、選ばれなかった skill の数）。出力先は `pipeline/instrument-logs/`。`relevance-*` と `comment-outcomes` は別の packet。packet は [`docs/plans/rfc-0067-s64-instrument-log-projection.md`](../docs/plans/rfc-0067-s64-instrument-log-projection.md)（build の最初の commit で入る）。
