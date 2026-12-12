@@ -9,7 +9,7 @@ from the sync export stage (``sync-research-data.sh``), after the rsync, beside
 reaches the public data repo only through this projection, and only as weekly
 counts -- no row, comment id or reply body is copied.
 
-The outcome is counted the way the reading does
+The outcome of one comment is decided the way the reading decides it
 (``core/comment_outcomes.py::read_comment_outcomes``, whose per-skill rates
 ``scripts/comment_outcome_separation.py`` tests):
 
@@ -24,14 +24,22 @@ The outcome is counted the way the reading does
   ``reply_count > 0``, which already leaves out our own continuations) and
   ``no_reply`` otherwise.
 
-The reading joins comments to their publish day through the skill-selection
-log; this projection reads one file, so it has no publish day.
+Which comments are counted differs from the reading. The reading starts from
+the ``publish`` rows of the skill-selection log: it counts only comments that
+have a publish row joined to a selection, drops comments published fewer than
+``min_age_days`` (2) days before its window ends, and assigns each comment to
+the week it was published. This projection reads only
+``comment-outcomes.jsonl``, so it counts every comment with a state row --
+with or without a publish row, however young -- and assigns it by when the
+recorder first saw it (below). Its counts are therefore not the reading's
+``observed_publishes`` and the two do not add up to each other.
 
 Weeks: Saturday to Friday, named by the Friday, like the other instrument-log
 projections -- but by the UTC date of the row's ``ts``, not of a file name
-(the log is one file). A comment belongs to the week of its FIRST state row
-(when the recorder first saw it, the closest this log comes to the publish
-day), and is counted there with its LATEST state, so a comment that draws a
+(the log is one file). A comment belongs to the week of its earliest state row
+by ``ts`` (when the recorder first saw it, the closest this log comes to the
+publish day; compared as UTC instants, whatever the file order), and is
+counted there with its latest state in file order, so a comment that draws a
 reply later moves from ``no_reply`` to ``replied`` inside its first week's row:
 a closed week's row can still change while replies arrive. A week is written
 once the log has a row with a later UTC date than its Friday (any kind counts
@@ -89,8 +97,8 @@ def week_end(day: date) -> date:
     return day + timedelta(days=(_FRIDAY - day.weekday()) % 7)
 
 
-def utc_day(ts: object) -> date | None:
-    """The UTC date of an ISO 8601 ``ts``; naive is UTC. None when unparseable."""
+def utc_moment(ts: object) -> datetime | None:
+    """An ISO 8601 ``ts`` as an aware UTC instant; naive is UTC. None when unparseable."""
     if not isinstance(ts, str):
         return None
     try:
@@ -98,8 +106,14 @@ def utc_day(ts: object) -> date | None:
     except ValueError:
         return None
     if moment.tzinfo is None:
-        return moment.date()
-    return moment.astimezone(timezone.utc).date()
+        return moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(timezone.utc)
+
+
+def utc_day(ts: object) -> date | None:
+    """The UTC date of an ISO 8601 ``ts``; naive is UTC. None when unparseable."""
+    moment = utc_moment(ts)
+    return moment.date() if moment is not None else None
 
 
 def outcome_of(rec: dict[str, Any]) -> str:
@@ -110,7 +124,7 @@ def outcome_of(rec: dict[str, Any]) -> str:
 class _Scan:
     """Module-private accumulator over the log, folded into weeks by ``_weeks``."""
 
-    first_day: dict[str, date] = field(default_factory=dict)
+    first_seen: dict[str, datetime] = field(default_factory=dict)
     latest: dict[str, str] = field(default_factory=dict)
     last_day: date | None = None
     malformed: int = 0
@@ -135,24 +149,27 @@ def _records(lines: list[str], scan: _Scan) -> Iterator[dict[str, Any]]:
 def _scan(lines: list[str]) -> _Scan:
     scan = _Scan()
     for rec in _records(lines, scan):
-        day = utc_day(rec.get("ts"))
+        moment = utc_moment(rec.get("ts"))
+        day = moment.date() if moment is not None else None
         if day is not None and (scan.last_day is None or day > scan.last_day):
             scan.last_day = day
         if rec.get("kind") != _KIND_STATE:
             continue
         comment_id = rec.get("comment_id")
-        if not isinstance(comment_id, str) or not comment_id or day is None:
+        if not isinstance(comment_id, str) or not comment_id or moment is None:
             scan.malformed += 1
             continue
-        scan.first_day.setdefault(comment_id, day)
+        seen = scan.first_seen.get(comment_id)
+        if seen is None or moment < seen:
+            scan.first_seen[comment_id] = moment  # the earliest ts, not the first line
         scan.latest[comment_id] = outcome_of(rec)  # later row in file order wins, as the reading
     return scan
 
 
 def _weeks(scan: _Scan) -> dict[date, dict[str, int]]:
     weeks: dict[date, dict[str, int]] = {}
-    for comment_id, day in scan.first_day.items():
-        end = week_end(day)
+    for comment_id, moment in scan.first_seen.items():
+        end = week_end(moment.date())
         if scan.last_day is None or end >= scan.last_day:
             continue  # the week is still being written
         counts = weeks.setdefault(end, dict.fromkeys(OUTCOMES, 0))

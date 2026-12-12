@@ -91,7 +91,7 @@ from pathlib import Path
 from typing import Any
 
 COLUMNS = ("week_end", "rows", "by_source", "by_verdict", "p_top_bands")
-# Copy of relevance_label_set.P_TOP_STRATA (tests/test_instrument_log_projection.py pins it).
+# Copy of relevance_label_set.P_TOP_STRATA (tests/test_instrument_log_weekly_counts.py pins it).
 P_TOP_BANDS: tuple[tuple[str, float, float], ...] = (
     ("p0_lt0.05", -math.inf, 0.05),
     ("p1_0.05-0.2", 0.05, 0.2),

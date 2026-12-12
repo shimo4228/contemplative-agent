@@ -29,14 +29,21 @@ day, not on the day the script runs, so the same files give the same bytes.
 Counted as that projection counts: selection rows only (``kind: selection`` or
 no ``kind``; ``publish`` rows are not counted), and a chosen name counts only
 where the row's own ``catalog_names`` holds it, so a name outside the catalog
-is never counted. A skill row is matched by its ``name:`` (the stem when it
-has none -- the name the selection catalog shows, ``skill_theme``). A live
-skill no row chose is 0. Without ``--log-dir``, or with no such file, the
-column is null and ``selected_90d_window`` is null; otherwise
-``selected_90d_window`` in the JSON (and the Markdown's opening paragraph)
-names the window's first and last day. A line of those files that is not a
-JSON object is skipped and counted on stderr. Only the counts leave: no
-selection row, comment / session id or rejected name is copied.
+is never counted. A skill row is matched by the name the selection catalog
+holds for its file, derived the way the selector derives it (:func:`catalog_name`
+mirrors ``core.text_utils.skill_theme`` then
+``core._io.strip_to_printable(name, 80)``, ``core/skill_selection.py``; a test
+pins the mirror against both): quotes around ``name:`` are kept, non-ASCII and
+control characters are dropped, the name is cut at 80 characters, and the stem
+stands in when there is no ``name:``. This key can differ from the ``name``
+column, which is the unquoted frontmatter value. A live skill no row chose is
+0. Without ``--log-dir``, or with no such file, the column is null and
+``selected_90d_window`` is null; otherwise ``selected_90d_window`` in the JSON
+(and the Markdown's opening paragraph) names the window's first and last day.
+A line of those files that is not a JSON object is skipped and counted on
+stderr; a file that cannot be read is skipped and counted on stderr, and the
+index is still written. Only the counts leave: no selection row, comment /
+session id or rejected name is copied.
 
 ``--out-names`` writes ``pipeline/skill-names.json`` (P3-05.9): the stem <->
 ``name:`` map, one row per live and retired skill, plus ``by_name`` (``name:`` ->
@@ -78,6 +85,29 @@ _RETIRE_SOURCES_PREFIX = ("direct-archive", "direct-remove", "direct-purge", "st
 SELECTED_WINDOW_DAYS = 90
 _SELECTION_FILE = re.compile(r"^skill-selection-(\d{4}-\d{2}-\d{2})\.jsonl$")
 _SELECTION_KIND = "selection"
+# The selector's name derivation (core/text_utils.py, core/_io.py, core/selection_window.py).
+_FM_NAME_RE = re.compile(r"^name:\s*(.+?)\s*$", re.MULTILINE)
+_NOT_PRINTABLE_RE = re.compile(r"[^\x20-\x7E]")
+_CATALOG_NAME_MAX_CHARS = 80
+
+
+def catalog_name(text: str, stem: str) -> str:
+    """The name the selection catalog holds for a skill file (``load_skill_catalog``).
+
+    Mirrors ``skill_theme(text, fallback_name=stem)[0]`` and then
+    ``strip_to_printable(name, 80)``: the ``name:`` line of a leading ``---``
+    block, matched by the same regex (quotes kept), or the stem; sliced to 80
+    characters, then everything outside printable ASCII deleted.
+    """
+    name: str | None = None
+    lines = text.split("\n")
+    if lines and lines[0].strip() == "---":
+        for i, line in enumerate(lines[1:], start=1):
+            if line.strip() == "---":
+                match = _FM_NAME_RE.search("\n".join(lines[: i + 1]))
+                name = match.group(1).strip() if match else None
+                break
+    return _NOT_PRINTABLE_RE.sub("", (name or stem)[:_CATALOG_NAME_MAX_CHARS])
 
 
 @dataclass(frozen=True)
@@ -88,6 +118,7 @@ class SelectionCounts:
     first_day: date
     last_day: date
     malformed: int
+    unreadable: int = 0
 
 
 def _names(raw: object) -> set[str]:
@@ -135,10 +166,15 @@ def selection_counts(log_dir: Path | None) -> SelectionCounts | None:
     first_day = last_day - timedelta(days=SELECTED_WINDOW_DAYS - 1)
     chosen: Counter[str] = Counter()
     malformed = 0
+    unreadable = 0
     for day, path in days:
         if day < first_day:
             continue
-        rows, bad = _json_objects(path)
+        try:
+            rows, bad = _json_objects(path)
+        except OSError:
+            unreadable += 1  # one unreadable day must not stop the index
+            continue
         malformed += bad
         for rec in rows:
             if rec.get("kind", _SELECTION_KIND) != _SELECTION_KIND:
@@ -146,7 +182,7 @@ def selection_counts(log_dir: Path | None) -> SelectionCounts | None:
             catalog = _names(rec.get("catalog_names"))
             for name in _names(rec.get("selected")) & catalog:
                 chosen[name] += 1
-    return SelectionCounts(dict(chosen), first_day, last_day, malformed)
+    return SelectionCounts(dict(chosen), first_day, last_day, malformed, unreadable)
 
 
 def frontmatter(text: str) -> dict[str, str]:
@@ -211,7 +247,8 @@ def build(
     audit_rows = _audit_rows(audit)
     live: list[dict[str, Any]] = []
     for f in _skill_files(skills):
-        fm = frontmatter(f.read_text(encoding="utf-8", errors="replace"))
+        text = f.read_text(encoding="utf-8", errors="replace")
+        fm = frontmatter(text)
         mine = sorted(
             (r for r in audit_rows if r["base"] == f.name and _is_adoption(r["source"])),
             key=lambda r: r["ts"],
@@ -224,7 +261,7 @@ def build(
             "source": mine[0]["source"] if mine else None,
             "generated_by": fm.get("generated_by") or None,
             "selected_90d": (
-                selections.counts.get(fm.get("name") or f.stem, 0)
+                selections.counts.get(catalog_name(text, f.stem), 0)
                 if selections is not None
                 else None
             ),
@@ -341,6 +378,11 @@ def main(argv: list[str] | None = None) -> int:
     if selections is not None and selections.malformed:
         print(
             f"skills-index: skipped {selections.malformed} malformed skill-selection line(s)",
+            file=sys.stderr,
+        )
+    if selections is not None and selections.unreadable:
+        print(
+            f"skills-index: skipped {selections.unreadable} unreadable skill-selection file(s)",
             file=sys.stderr,
         )
     live, retired = build(args.skills, args.archive, args.audit, selections)

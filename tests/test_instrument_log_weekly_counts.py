@@ -45,6 +45,13 @@ def _run(script: str, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+def _log_counts(stdout: str) -> dict[str, int]:
+    """The integer ``key=value`` fields of the one-line log a projection prints on success."""
+    (line,) = [ln for ln in stdout.splitlines() if ln.strip()]
+    pairs = (token.split("=", 1) for token in line.split() if "=" in token)
+    return {key: int(value) for key, value in pairs}
+
+
 def _read(out: Path) -> list[dict]:
     return [json.loads(ln) for ln in out.read_text(encoding="utf-8").splitlines()]
 
@@ -223,8 +230,8 @@ def test_relevance_broken_lines_and_foreign_files_are_not_read_silently(tmp_path
     out = tmp_path / "o.jsonl"
     res = _relevance(log_dir, out)
     assert res.returncode == 0, res.stderr
-    assert "skipped 4 malformed line(s)" in res.stderr  # 2 per file of the closed week
-    assert "relevance-projection: weeks=1 malformed=4" in res.stdout
+    assert _log_counts(res.stdout) == {"weeks": 1, "malformed": 4}  # 2 per closed-week file
+    assert res.stderr.strip()  # the skip is said on stderr too
     assert _read(out)[0]["rows"] == 9
     assert MARK not in out.read_text(encoding="utf-8")
 
@@ -345,6 +352,23 @@ def test_outcomes_the_latest_state_in_file_order_decides(tmp_path: Path) -> None
     assert _read(out) == [{"week_end": "2026-11-27", "by_outcome": {"no_reply": 2, "replied": 1}}]
 
 
+def test_outcomes_a_comment_belongs_to_the_week_of_its_earliest_ts(tmp_path: Path) -> None:
+    rows = [
+        # file order is not time order: the later observation is written first
+        _state("late-first", "2026-11-28T00:00:00+00:00", True),
+        _state("late-first", "2026-11-27T12:00:00+00:00", True),
+        # +09:00 makes this line the earlier instant though its text sorts later
+        _state("offset", "2026-11-28T08:00:00+00:00", False),
+        _state("offset", "2026-11-28T08:59:00+09:00", False),
+        _reply("z", "2026-12-05T00:00:00+00:00"),  # closes both weeks
+    ]
+    out = tmp_path / "o.jsonl"
+    assert _outcomes(_write_outcomes(tmp_path, rows), out).returncode == 0
+    assert _read(out) == [
+        {"week_end": "2026-11-27", "by_outcome": {"no_reply": 1, "replied": 1}},
+    ]
+
+
 def test_outcomes_week_boundaries_follow_the_utc_ts() -> None:
     assert cop.utc_day("2026-11-28T01:00:00+09:00") == date(2026, 11, 27)
     assert cop.utc_day("2026-11-28T00:00:00") == date(2026, 11, 28)  # naive is UTC
@@ -364,8 +388,8 @@ def test_outcomes_broken_lines_are_counted(tmp_path: Path) -> None:
     out = tmp_path / "o.jsonl"
     res = _outcomes(_write_outcomes(tmp_path, rows, 'not json\n["a list"]\n'), out)
     assert res.returncode == 0, res.stderr
-    assert "skipped 5 malformed line(s)" in res.stderr
-    assert "comment-outcomes-projection: weeks=2 malformed=5" in res.stdout
+    assert _log_counts(res.stdout) == {"weeks": 2, "malformed": 5}
+    assert res.stderr.strip()  # the skip is said on stderr too
     assert MARK not in out.read_text(encoding="utf-8")
 
 

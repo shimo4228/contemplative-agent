@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -296,10 +299,11 @@ def test_selected_90d_outputs_carry_counts_only_and_repeat_byte_for_byte(tmp_pat
     (logs / "skill-selection-2026-12-12.jsonl").write_text(
         (logs / "skill-selection-2026-12-12.jsonl").read_text() + 'not json\n["a list"]\n'
     )
+    sel = si.selection_counts(logs)
+    assert sel is not None and (sel.malformed, sel.unreadable) == (2, 0)
     first, second = tmp_path / "a", tmp_path / "b"
     res = _index_run(skills, logs, first)
     assert res.returncode == 0, res.stderr
-    assert "skipped 2 malformed skill-selection line(s)" in res.stderr
     assert _index_run(skills, logs, second).returncode == 0
     for name in ("INDEX.md", "idx.json"):
         assert (first / name).read_bytes() == (second / name).read_bytes(), name
@@ -310,3 +314,65 @@ def test_selected_90d_outputs_carry_counts_only_and_repeat_byte_for_byte(tmp_pat
     md = (first / "INDEX.md").read_text()
     assert "| stem | name | origin | adopted_at | source | selected_90d | status |" in md
     assert "2026-09-14 to 2026-12-12" in md
+
+
+def test_selected_90d_key_mirrors_the_selector_name_derivation(tmp_path: Path) -> None:
+    from contemplative_agent.core._io import strip_to_printable
+    from contemplative_agent.core.selection_window import _NAME_MAX_CHARS
+    from contemplative_agent.core.text_utils import skill_theme
+
+    texts = {
+        "quoted": '---\nname: "quoted-name"\ndescription: d\n---\n\n# T\n',
+        "single": "---\nname: 'single-quoted'\n---\nbody\n",
+        "non-ascii": "---\nname: café-思考-skill\n---\nbody\n",
+        "long": "---\nname: " + "x" * 70 + "-é-" + "y" * 30 + "\n---\nbody\n",
+        "no-name": "---\ndescription: d\n---\nbody\n",
+        "no-frontmatter": "# Title\nbody\n",
+        "unclosed": "---\nname: never-closed\nbody\n",
+    }
+    for stem, text in texts.items():
+        expected = strip_to_printable(skill_theme(text, fallback_name=stem)[0], _NAME_MAX_CHARS)
+        assert si.catalog_name(text, stem) == expected, stem
+    assert si.catalog_name(texts["quoted"], "quoted") == '"quoted-name"'
+    assert len(si.catalog_name(texts["long"], "long")) == 79  # cut at 80, then é dropped
+
+
+def test_selected_90d_counts_a_quoted_and_a_non_ascii_name(tmp_path: Path) -> None:
+    skills = tmp_path / "skills"
+    skills.mkdir()
+    (skills / "q.md").write_text('---\nname: "quoted-name"\n---\nbody\n')
+    (skills / "u.md").write_text("---\nname: café\n---\nbody\n")
+    # what the selector put in the log for those two files
+    catalog = ['"quoted-name"', "caf"]
+    logs = _sel_days(
+        tmp_path / "logs",
+        {"2026-12-12": [_sel(catalog, catalog), _sel(['"quoted-name"'], catalog)]},
+    )
+    live, _ = si.build(skills, None, None, si.selection_counts(logs))
+    assert {r["stem"]: r["selected_90d"] for r in live} == {"q": 2, "u": 1}
+    assert {r["stem"]: r["name"] for r in live} == {"q": "quoted-name", "u": "café"}
+
+
+def test_selected_90d_an_unreadable_log_file_is_counted_and_the_index_still_written(
+    tmp_path: Path,
+) -> None:
+    skills, logs = _sel_fixture(tmp_path)
+    (logs / "skill-selection-2026-11-01.jsonl").unlink()
+    (logs / "skill-selection-2026-11-01.jsonl").mkdir()  # matches the glob, is_file() is False
+    unreadable = logs / "skill-selection-2026-11-02.jsonl"
+    unreadable.write_text(json.dumps(_sel(["alpha"], ["alpha"])) + "\n")
+    unreadable.chmod(0)
+    try:
+        if os.access(unreadable, os.R_OK):
+            pytest.skip("running with permissions that read a mode-000 file")
+        sel = si.selection_counts(logs)
+        assert sel is not None and sel.unreadable == 1
+        assert sel.counts == {"alpha": 2}  # 09-14 and 12-12; the unreadable day is skipped
+        out = tmp_path / "out"
+        res = _index_run(skills, logs, out)
+        assert res.returncode == 0, res.stderr
+        data = json.loads((out / "idx.json").read_text())
+        assert [r["selected_90d"] for r in data["live"]] == [2, 0, 0]
+        assert (out / "INDEX.md").is_file()
+    finally:
+        unreadable.chmod(0o644)

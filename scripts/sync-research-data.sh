@@ -657,10 +657,11 @@ fi
 #   reason string, probability or session id.
 # - pipeline/instrument-logs/comment-outcomes-weekly.jsonl: one row per week of
 #   logs/comment-outcomes.jsonl (weeks by the UTC date of the row's ts; a
-#   comment counts in the week of its first comment_state row, with its latest
-#   state, as read_comment_outcomes reads it) with week_end and by_outcome
-#   (replied / no_reply). Reply rows are not read; no comment / post / reply
-#   id, body or session id.
+#   comment counts in the week of its earliest comment_state row, with its
+#   latest state decided as read_comment_outcomes decides it, but every
+#   observed comment is counted: no publish-row join, no min_age_days cut)
+#   with week_end and by_outcome (replied / no_reply). Reply rows are not read;
+#   no comment / post / reply id, body or session id.
 if ! python3 -I "$SCRIPT_DIR/constitution_shadow_projection.py" \
         --log "$MOLTBOOK_HOME/logs/constitution-shadow.jsonl" \
         --out "$DATA_REPO/pipeline/instrument-logs/constitution-shadow.jsonl"; then
