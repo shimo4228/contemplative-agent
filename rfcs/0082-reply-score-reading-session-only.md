@@ -1,10 +1,14 @@
 ---
 id: T-REPLY-SCORE-READING-SESSION-ONLY
-state: draft
+state: accepted
 filed_by: weekly-2026-12-04-090005
 producer: reply_handler.py:334
-state_since: 2026-12-05
+state_since: 2026-12-12
 origin: gate
+title: 返信経路の score4 の読みが session の間だけ持たれ、次の session で判定が反転する — 先に反転の数を読む
+review-when: read-only の読み（S60 窓の返信候補で session をまたいで判定が反転した id の数と反転幅）が docs/evidence/ に凍結された
+alignment: repair
+admitted-by: shimo4228 2026-12-12
 ---
 
 ## タスク
@@ -39,3 +43,9 @@ premise to verify first: other comment ids show the same cross-session flip, bey
 - Prior decisions: `docs/plans/rfc-0075-s57-reply-selection.md:19` left the cache open on condition of key
   separation. It chose the memo to keep the single writer, and it did not rule on cross-session re-reads.
   `rfcs/0046-relevance-gate-score4-logprobs-shadow.md:189` is the owner's statement on re-scoring.
+
+## 2026-12-12 著者回答 (by: owner)
+
+triage digest 2026-12-12 を推奨どおり承認: 採用。最初の build は read-only の読みに限る — S60 窓の返信候補で、session をまたいで
+判定が反転した id の数と反転幅。保存先の設計（cache の鍵を分けるか、別の store か）はその読みの後に決める。
+state: draft → accepted。読みの packet は次の cycle で書く。

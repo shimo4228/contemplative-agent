@@ -130,3 +130,9 @@ S64（P2-05.3 のうち shadow 憲法と skill selection の 2 本）を main �
 - `rfcs/README.md` の索引の再生成（`4560b51a`）は build が名指した逸脱として受け入れた — 判断役の `600c2119` が索引を古いままにし、main で `tests/test_rfc_frontmatter.py::test_index_is_generated` を落としていた
 - 判断役の verify は差し戻し後の先頭で exit 0（6595 passed）。別プロセスの review: 初回 correctness 1 件（上の `unknown_selected`、採用 → 差し戻し 1 回）、再 review 1 件（DATACARD block 6 の表の行が「closed」のまま — 判断役が main で 1 語を直した、`5e0d1ae2`）。optional（`COLUMNS` の二重定義、「JST」より「ローカル時刻」、`.tmp` の残り）は採らない
 - 残り: ADR-0010 に P2-04.1 の除外表は無い（P2-04.1 の partial supersede は ADR-0114 で、ファイルごとの表は sync script に返した）。`docs/decision-history/0010-research-data-sync.md:107` の生成物の列挙は `pipeline/gate/` も `instrument-logs/` も名指していない。DATACARD block 6 の貼り付けと data repo README の選択分布の併記はオーナーの手。P2-05.3 の `relevance-*` と `comment-outcomes`、P2-05.8 / .9 はこの RFC に残る
+
+## 2026-12-12 著者回答 (by: owner)
+
+triage digest 2026-12-12 を既定のとおり承認（note なし）。公開する欄: relevance は 1 週 1 行（week_end、行数、source 別件数、
+verdict 別件数、P(top) の 5 帯の件数。post id と本文は出さない）。comment-outcomes は 1 週 1 行（week_end、outcome 別件数）。
+skills/INDEX.md の selected_90d は直近 90 日の選択回数を skill 名ごとに数える。packet S67 を Agent build に出す。

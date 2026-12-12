@@ -74,3 +74,9 @@ RFC-0071 と直列。今夜（12-02）の窓は RFC-0071 の S63（P1-04.15、Ol
 verdict: dead-band
 
 RFC-0071 と直列。今夜の窓は RFC-0071 の S63（Ollama を使わない見込み）に充てた。
+
+## 2026-12-12 triage 照合 (by: judge)
+
+verdict: dead-band
+
+RFC-0071 と直列。RFC-0071 は 12-12 に 5 定数据え置きと docs packet S68 を決めた段で、この RFC の窓はまだ取らない。

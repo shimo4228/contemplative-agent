@@ -109,3 +109,9 @@ verdict: ask-owner
 ## 2026-12-09 著者回答 (by: owner)
 
 triage digest 2026-12-09 を推奨どおり承認: (1) P1-10.9 — `docs/runbooks/credential-rotation.md` の変更を commit した（`7ec1d8f7`。Moltbook 鍵は owner dashboard で回転し、新規登録は dashboard に届かないときの fallback）。dashboard での実際の回転と旧鍵の確認はオーナーの操作として残る（期日なし）。(2) hold — 判断役は窓を提案しない。オーナーが「今やる」と言った session で残りの行（P2-04.5 / P2-04.19 / P2-04.22 / P1-07.11 / P0-05.10）を始める。以後の照合は dead-band（照合先: オーナーの開始の一言）。
+
+## 2026-12-12 triage 照合 (by: judge)
+
+verdict: dead-band
+
+照合先はオーナーの開始の一言（12-09 の著者回答）。この session では無かった。

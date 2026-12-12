@@ -79,3 +79,9 @@ verdict: hold
 verdict: hold
 
 11-07 にオーナーが据え置き（設計は別の対話で）。12-02 以降この RFC に触れた commit なし。
+
+## 2026-12-12 triage 照合 (by: judge)
+
+verdict: hold
+
+11-07 のオーナーの据え置きのまま（設計は別の対話で）。12-09 以降この RFC に触れた commit なし。

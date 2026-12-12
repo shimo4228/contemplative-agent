@@ -77,3 +77,10 @@ S65（11-17 の自投稿の prompt の replay）を main に取り込んだ（`e
 - 本文の扱い: seed と生成文の本文は build も review も読んでいない。生成文は公開しない作業領域（gitignored）に b64 で置いた
 - 検収: 判断役の verify は先頭で exit 0（6595 passed）。別 process の review は初回 correctness 1 件 — 定時 session を避けるための `pgrep -f "contemplative-agent run"` は launchd の command line（`…/bin/contemplative-agent --auto --domain-config … run --session 60`）に一致しえず、証拠にならない（判断役の packet の誤り。S63 の読みメモにも同じ誤りがあり、判断役が main で `56c48679` で直した）。差し戻し 1 回で script の pattern と memo を直した。重ならなかった根拠は時刻（18:00 の 60 分の上限の後）と `/api/ps` と production の llm-calls の最後の行。再 review 1 件（memo の commit hash が判断役の rebase で古くなった — 判断役が `dbb46bc1` で直した）。optional（締切の後に起動すると 0 本で exit 0、同じ `--out` への再実行の追記、設定値を log と照合しない、`selected: null` の扱い）は採らない
 - 残り: 次の一手（同じ prompt でもっと回す / 別の測り方 / replay なしでプロンプトを決める）は次の digest で聞く
+
+## 2026-12-12 著者回答 (by: owner)
+
+triage digest 2026-12-12 を推奨どおり承認: 方針 (A)。原因（引用の頼み方か、最初のブロックの形のエコーか）は問わず、自投稿の
+publish の前に生成文から枠の行（`^<\/?untrusted_content_[0-9a-f]{16}>$`）を決定論で落とし、落とした件数を監査行に
+理由コードで残す（テスト付き。「生成時でなく保存時に検証する」の設計則）。(B) プロンプトの句の変更、(C) replay の n の追加、
+(D) withdrawn は採らない。題（プロンプト側で名指す）から方針が変わる。packet S69 は次の cycle で書く。

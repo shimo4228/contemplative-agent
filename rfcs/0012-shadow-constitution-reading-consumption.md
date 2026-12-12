@@ -1,7 +1,7 @@
 ---
 title: shadow 憲法計器の読み値を次回改正ゲートで消費する
-state: accepted
-state_since: 2026-10-31
+state: done
+state_since: 2026-12-12
 admitted-by: unrecorded
 review-when: 次回の憲法改正ゲート（目安 2026-11）で shadow 憲法の読み値を消費した、または shadow-constitution 計器（ADR-0092）が退役した
 alignment: instrument
@@ -226,3 +226,9 @@ verdict: dead-band
 verdict: dead-band
 
 照合先は 2026-12-12 の土曜ゲート。12-05 の土曜ゲートは commit を残していない（main の最後の commit は 12-02 の `cbbae503`）。
+
+## 2026-12-12 done (by: judge)
+
+gate-2026-12-11 で D-P0-07-2 = A（手動のまま）と決め直し、ADR-0080 の停止リストから本 RFC の行を閉じた（`c2ecd777`）。
+shadow 憲法の読みは改正後の shadow 対（2026-11-25、S59）で消費された。決定は記録済みで、語彙だけの記帳
+（triage digest 2026-12-12 の記帳行）。state: accepted → done。

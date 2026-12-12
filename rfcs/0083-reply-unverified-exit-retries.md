@@ -1,10 +1,14 @@
 ---
 id: T-REPLY-UNVERIFIED-EXIT-RETRIES
-state: draft
+state: accepted
 filed_by: weekly-2026-12-11-090005
 producer: feed_manager.py:1064-1066
 state_since: 2026-12-12
 origin: gate
+title: 返信の unverified 出口は再試行のまま残し、食い違うコメント 2 か所とテストをそろえる
+review-when: (b) の build（コメント 2 か所とテスト 1 本）が main に取り込まれた
+alignment: repair
+admitted-by: shimo4228 2026-12-12
 ---
 
 ## タスク
@@ -35,3 +39,9 @@ producer: `src/contemplative_agent/adapters/moltbook/reply_handler.py:1010`
 - 共有状態: 返信キーは `reply:{post}:{comment}` の名前空間なので、(a) が feed のコメントを抑止することはない
   （`rfcs/0038-reply-parent-rejected-requeue.md:36-38`）
 - 関連: RFC-0038（done）、RFC-0075 S60（done）、ADR-0106 D3、ADR-0075
+
+## 2026-12-12 著者回答 (by: owner)
+
+triage digest 2026-12-12 を推奨どおり承認: (b)。再試行を残し、`reply_handler.py:89-98` と `:1011` のコメントを feed 側
+（`feed_manager.py:1064-1066`）と同じ「再試行する」に書き換え、見える返信が 1 本だけ届く今の挙動をテスト 1 本で固定する。
+(a)（出口で返信キーを台帳に書く）は採らない。state: draft → accepted。build packet は次の cycle で書く。

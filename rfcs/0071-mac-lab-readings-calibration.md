@@ -127,3 +127,11 @@ S63（P1-04.15: insight / dedup の較正定数を今の store で 1 回読み�
 検収: 判断役の verify は先頭で exit 0（6595 passed）。別 process の review は初回 correctness 1 件（「dedup scope」と名付けた読みが本番の dedup の比較集合でない — 採用、差し戻し 1 回で改名と下限の注記）、再 review 3 件（列挙の入れ子の崩れ、`is_live` の pool の引用行、生き残りの注記が ≥0.80 で言い過ぎ — 判断役の差し戻し文に由来するので判断役が `1c15cc93` で直した）。optional（`--asof` を importance の計算に通す、`--check` の行列の作り方、3,000 行の照合の再実行手段、JSON の鍵の改名の記録）は採らない。`merge_sweep` と本番 `_merge_clusters` の等価は 1,500 行の照合と review の読みで確認。
 
 残り: 5 定数の「動かす / 据え置き」の判定は次の digest で聞く。そのとき一緒に、`SIM_DUPLICATE` の記録の食い違い（較正メモは当時 0.92・推奨 0.88、commit `57837de5` で 0.90、docstring と `docs/CONFIGURATION.md` の行は「2026-04-17 (97 patterns)」）と、`src/contemplative_agent/core/thresholds.py:34` が存在しない `docs/evidence/adr-0019/` を引いている点を、docstring と Calibrated 列を書く後続 packet で直すかを聞く。この RFC の他の行（eval baseline・novelty replay・ECE・null pair・全件再埋め込み）は残る。
+
+## 2026-12-12 著者回答 (by: owner)
+
+triage digest 2026-12-12 を推奨どおり承認: 5 定数（`SIM_DUPLICATE` 0.90、`SIM_UPDATE` 0.80、`DEDUP_IMPORTANCE_FLOOR` 0.05、
+`CLUSTER_THRESHOLD_INSIGHT` 0.70、`MIN_PATTERNS_REQUIRED` 3）はすべて据え置く。12-09 の読みはどの定数にも固着の兆候を
+示していない。記録の食い違い（`src/contemplative_agent/core/thresholds.py:30-34` が存在しない `docs/evidence/adr-0019/` を
+引く、`docs/CONFIGURATION.md` の較正日が 2026-04-17 のまま）は、値を変えない docs だけの packet S68 で直す。
+この RFC の他の行（eval baseline・novelty replay・ECE・null pair・全件再埋め込み）は残る。

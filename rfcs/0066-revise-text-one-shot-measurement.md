@@ -102,3 +102,9 @@ verdict: dead-band
 verdict: dead-band
 
 `docs/evidence/rfc-0066/README.md:17` の判定行「5 件中 ___ 件」は空のまま（埋まるまで問わない — 11-14 の著者回答）。
+
+## 2026-12-12 triage 照合 (by: judge)
+
+verdict: dead-band
+
+`docs/evidence/rfc-0066/README.md:17` の判定行「5 件中 ___ 件」は空のまま（埋まるまで問わない — 11-14 の著者回答）。

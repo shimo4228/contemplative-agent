@@ -1,7 +1,7 @@
 ---
 title: 10-31 の憲法改正ゲートで改正の前後を何で比べるかを、読みの前に事前登録する
-state: accepted
-state_since: 2026-10-28
+state: done
+state_since: 2026-12-12
 review-when: 2026-10-31 の改正ゲートで読みを取った、または改正を見送り次の due に持ち越した（2027-Q1 までに改正が無ければ ADR-0092 の撤去と同じ日付で閉じる）
 admitted-by: shimo4228 2026-10-28
 alignment: instrument
@@ -184,3 +184,16 @@ S66（改正 4 の採択後 4 週の review — 記述的な読み (c)(d)(e)）�
 - 表の記述と実物の違い（メモが名指す）: (c) の読み元に挙げた gate_record は応答率を持たず、comment-outcomes だけが読み元（記録は 2026-09-09 から）。(d) の「value-layer の JSON」は identity の予定しか持たず、距離は `logs/identity-drift.jsonl`。(e) の定義段落の「固有名詞は 2026-06..10 で 0–2%」に対し (c1) は 06-27..07-25 で 5.9%
 - 検収: 判断役の verify は差し戻し後の先頭で exit 0（6597 passed）。build の初回 verify の失敗 1 件（`rfcs/0081:77` の `.notes/` 参照）は branch が `c2ecd777` より前から切られていたためで、判断役の rebase で消えた。別 process の review は初回 correctness 2 件（context 窓の鍵の無い行を top-level に数えていた / 「どの窓でも約 40% が未観測」が表と合わない — 採用、差し戻し 1 回）、再 review 1 件（未観測の範囲が latest 側の 15.2% を落とす — 判断役が `521a18b9` で直した、同時に成熟の切り方を at-or-after に）。optional（assert、ts 欠損時の例外、None 表示、表のラベル、週次表の unknown）は採らない。索引 3 行（evidence README、REPRODUCING、research LOG）はゲートが求める行で、build が名指した逸脱として受け入れた
 - 残り: (c)(d)(e) の一致 / 不一致の 1 行と `done` は digest でオーナーに確かめる
+
+## 照合 (2026-12-12)
+
+予測欄（`:52-54`）と 2026-12-12 の読み（[メモ](../docs/evidence/rfc-0055/post-amendment-cde-2026-12-12.md)）の照合。判断役の案を
+triage digest 2026-12-12 でオーナーが承認した。
+
+- (c) 環境応答率: **不一致**。予測は「標本が薄く判定不能が多い」だったが、標本は厚く（後の窓 998 件）、差は区間の外に出た
+  （全体 84.0% → 72.0%、返信 80.3% → 59.0%）。ただし後の窓に R35（11-21）と R36（11-28）が入り、下がり始めは 11-21 の週
+  なので、改正 4 の効果とは読まない
+- (d) identity 距離: **判定不能**。窓ごとに読みが 1 点で、比べるノイズの床が無い
+- (e) 自己言及語の率: **一致**。上昇は 7 月に始まった前傾向で、改正の前後で 11.9% → 11.6% と動いていない
+
+主要な読み (a) は 2026-11-14 に済んでいる。Consumption plan (c)（`:65`「改正後の review 1 回で done」）どおり、state: accepted → done。
