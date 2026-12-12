@@ -132,7 +132,7 @@ Operating model「Task-triage loop contract」）が各 RFC に追記する節�
 | [0070](0070-mac-ops-recovery-drill.md) | 本番 Mac の運用作業と復旧ドリル（オーナー同席、2026-11-14〜20） | accepted | 2026-10-31 | — | 有 | ドリルを実施して runbook に日付と結果を書き、下の運用作業が済んだ |
 | [0071](0071-mac-lab-readings-calibration.md) | Mac での 1 回ずつの計測（較正定数・eval baseline・novelty replay・ECE・null pair・全件再埋め込み） | accepted | 2026-10-31 | — | 有 | 各行の 1 回の読みが evidence に凍結され、行ごとに「動かす / 据え置き」が書かれた |
 | [0072](0072-ipd-constitution-series.md) | IPD 系列 — null pair で床を再推定し、改正 4 版とプラセボ 4 アームを測る | accepted | 2026-10-31 | — | 有 | 3 つの読みが evidence に凍結され、ADR-0090 の pair-count 行が更新された |
-| [0073](0073-november-observation-reads.md) | 挙動を変えた後の 11 月の読みと ADR-0080 追補（2026-11） | accepted | 2026-11-28 | 2026-12-12 | 有 | 次の identity 採用から 7 日と、2026-11-06 / 11-13 の本番週次 2 回が出た |
+| [0073](0073-november-observation-reads.md) | 挙動を変えた後の 11 月の読みと ADR-0080 追補（2026-11） | accepted | 2026-11-28 | 2026-12-19 | 有 | 次の identity 採用から 7 日と、2026-11-06 / 11-13 の本番週次 2 回が出た |
 | [0074](0074-long-horizon-waits.md) | 2027 年とイベント待ちの項目 — 最終スナップショット、月次 value-layer ledger、凍結判定、ホスト更新後の点検 | blocked | 2026-10-31 | 2027-06-30 | 有 | (a) 2027-02-27 の RFC-0048 の再読、(b) 2027-Q2 に最終スナップショットのサイズが分かる、(c) 次の… |
 | [0075](0075-comment-quality-under-fifty.md) | コメントに上限を設けず、やり取りの質を上げて 1 日 50 件を下回る | done | 2026-12-09 | — | 有 | — |
 | [0076](0076-observation-ledger-public-projection.md) | 観察台帳の公開用の写しを公開データ repo に置くか決める | withdrawn | 2026-11-07 | — | 有 | — |

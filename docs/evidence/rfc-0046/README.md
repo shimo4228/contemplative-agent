@@ -46,3 +46,11 @@ exit 2（比較不能）は pin のどれかが動いた印 — identity の ado
 enforce 後の母集団・post 単位での t=0.3 の再読は [preregistration-third-reading.md](preregistration-third-reading.md) に読みの前に固定した
 （規則・下限・検出力・実行手順）。結果は読みの後に同じディレクトリへ追記する。`relevance_label_set.py check --latest` は
 `.claude/verify.sh` full mode の advisory として回る（label set の pin が現在の tree とずれたら warn）。
+
+### 結果（2026-12-12）
+
+[label-set-2026-12-12.json](label-set-2026-12-12.json): 2026-10-07 以降の feed 5,271 post から 150 post（`strata_key: decision_p_top`、seed 20261212、
+審判 Jev `jev-1.13.0`、on_topic 37）。主要な読み（記録された `decision_p_top`、`recorded_cuts.cuts_weighted`）は t=0.3 で precision 0.553 /
+recall 0.917、t=0.5 で 0.634 / 0.812。下限 0.362 以上で recall 最大は t=0.3 — 事前登録の規則どおり t=0.3 を維持する。非加重の t=0.3 は
+precision 31/60（Wilson 95% [0.393, 0.638]）。再採点の AUC P(top) 0.891、ECE 0.161（加重 0.137）。この集合は identity 11-07 採用版の pin を持つ
+— 次の identity 採用で `check` が stale を返す。本体は main tree の `.notes/labels/relevance/2026-12-12/`（書き込み不可）。

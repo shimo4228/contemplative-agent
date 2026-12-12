@@ -2,8 +2,8 @@
 title: 挙動を変えた後の 11 月の読みと ADR-0080 追補（2026-11）
 state: accepted
 state_since: 2026-11-28
-decide_by: 2026-12-12
-next_check: 2026-12-12
+decide_by: 2026-12-19
+next_check: 2026-12-19
 review-when: 次の identity 採用から 7 日と、2026-11-06 / 11-13 の本番週次 2 回が出た
 admitted-by: shimo4228 2026-10-31
 origin: roadmap
@@ -140,3 +140,19 @@ decide_by / next_check 2026-12-05（土曜ゲート、P1-15.2 の label set）�
 ## 2026-12-09 著者回答 (by: owner)
 
 triage digest 2026-12-09 を推奨どおり承認（記帳）: decide_by / next_check を 2026-12-12 の土曜ゲート（P1-15.2 の label set）に進めた。
+
+## 2026-12-12 P1-15.2 第 3 の読み (by: judge)
+
+triage digest 2026-12-12 の承認で、事前登録（[`docs/evidence/rfc-0046/preregistration-third-reading.md`](../docs/evidence/rfc-0046/preregistration-third-reading.md)）の 3 段をこの日に回した。
+凍結は [`docs/evidence/rfc-0046/label-set-2026-12-12.json`](../docs/evidence/rfc-0046/label-set-2026-12-12.json)（本体は `.notes/labels/relevance/2026-12-12/`、書き込み不可）。
+
+- 標本: 2026-10-07 以降の feed 行 5,271 post（`post_id` で dedupe）から `decision_p_top` の 5 帯 × 30 = 150 post、seed 20261212。pin は identity `012114a5…`（11-07 採用版）、axioms `8c016f4f…`、`relevance_score4.md` `e5b00b15…`、gemma の digest `c6eb396dbd59`
+- 真値: Jev `jev-1.13.0`（150 / 150、失敗 0）。on_topic 37 / 150
+- 主要な読み（本番が記録した `decision_p_top`、母集団の帯の重みで戻した `recorded_cuts.cuts_weighted`）: t=0.3 precision 0.553 / recall 0.917、t=0.5 precision 0.634 / recall 0.812。非加重の件数は t=0.3 で precision 31/60 = 0.517（Wilson 95% [0.393, 0.638]）、recall 31/37 = 0.838 [0.689, 0.924]
+- 事前登録の規則の適用: 下限 0.362（凍結した S35 の値）以上の t のうち recall 最大は t=0.3。**t=0.3 を維持する**（規則が決める。非加重の Wilson 下限 0.393 も下限を上回る）
+- 併記（主要な読みではない）: gemma の再採点で AUC P(top) 0.891 / 期待段 0.883、再採点の t=0.3 加重 precision 0.528 / recall 0.972。記録値との |ΔP(top)| 平均 0.089 / p95 0.400、t=0.3 で gate が反転する行 21。較正は ECE 0.161（加重 0.137）で、0.8〜1.0 帯の観測 on-topic 率は 0.68（加重 0.74） — P(top) は順位の得点で確率ではない。p50 / p95 2.1 s / 3.0 s
+- 11-14 の `reopen`（adopt 窓の gate 率 0.524 → 0.321）の再読を兼ねる集合（11-14 の著者回答）。採用後の母集団で t=0.3 の precision は下限の上にある
+- P1-07.10 PR2 の条件の片方（P1-15.2 の第 3 の読み）はこれで揃った
+- Jev の費用: 見積もり $0.010〜$0.019（150 行、閉じた API — ADR-0015 の研究用途扱い）
+
+decide_by / next_check を 2026-12-19 に進めた。
