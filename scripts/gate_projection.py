@@ -21,7 +21,9 @@ that is not a JSON scalar is null):
   gate skill's digest the session ran on (P2-02.7), so a week whose
   instructions changed can be split.
 * ``gate_record``: the per-week counts ``insight_adopted`` /
-  ``insight_rejected`` / ``insight_held``, ``identity_adopted``,
+  ``insight_rejected`` / ``insight_held``, ``revision_offered`` /
+  ``revision_adopted`` / ``revision_rejected`` (the rewrites among them),
+  ``identity_adopted``,
   ``deadcode_deleted`` / ``deadcode_whitelisted`` / ``deadcode_held``,
   ``skills_archived`` / ``skills_archive_candidates`` / ``skills_total``,
   ``docs_fixed``, ``census_changed``, ``baseline_declared`` /
@@ -35,7 +37,8 @@ that is not a JSON scalar is null):
   same ``run_id``'s counts (kept as its own row, never merged in here).
 * ``gate_item``: ``item`` -- the gate's short label for the item (a file name,
   an ID or a short label; never the reason); ``category``, ``recommendation``,
-  ``decision``, ``recommender``, ``decided_at``, ``approver`` -- the
+  ``decision``, ``choice`` (``preset``: the recommendation the page opened with,
+  left untouched; ``chosen``: picked by hand), ``recommender``, ``decided_at``, ``approver`` -- the
   recommendation-vs-ruling record (RFC-0010 Q7); ``rec_original`` -- the
   recommendation before a revision: only the ``<from>`` of a leading
   ``<from>-><to>`` in the log's ``rec_revised`` (null without that prefix), so
@@ -83,6 +86,9 @@ _COUNTS = (
     "insight_adopted",
     "insight_rejected",
     "insight_held",
+    "revision_offered",
+    "revision_adopted",
+    "revision_rejected",
     "identity_adopted",
     "deadcode_deleted",
     "deadcode_whitelisted",
@@ -108,6 +114,7 @@ _KEPT: dict[str, tuple[str, ...]] = {
         "category",
         "recommendation",
         "decision",
+        "choice",
         "recommender",
         "decided_at",
         "approver",

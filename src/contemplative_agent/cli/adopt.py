@@ -1354,6 +1354,52 @@ def _validate_supersede_pairings(
         )
 
 
+def _validate_revision_pairings(
+    archive_specs: dict[str, str | None],
+    will_adopt: set[str] | None,
+    metas: dict[Path, dict[str, Any] | None],
+    data_root: Path,
+) -> None:
+    """Abort unless every revision this run can adopt retires its original.
+
+    A staged item with a ``revises`` key is a rewrite of a store skill
+    (RFC-0084). Adopted alone it would leave two versions of one skill live.
+    The sidecar is only checked here, never acted on: the archive still comes
+    from ``--archive-names`` and nothing else (ADR-0097 D5). A changed
+    original is refused because the rewrite was made from, and reviewed
+    against, the earlier text.
+    """
+    unpaired: list[str] = []
+    changed: list[str] = []
+    for meta_file, meta in metas.items():
+        name = _staged_name(meta_file)
+        if not meta or "revises" not in meta:
+            continue
+        if will_adopt is not None and name not in will_adopt:
+            continue
+        revises = meta["revises"]
+        original = revises.get("file") if isinstance(revises, dict) else None
+        if not isinstance(original, str) or archive_specs.get(original) != name:
+            unpaired.append(f"{strip_to_printable(str(original), 120)} superseded-by {name}")
+            continue
+        # ``original`` is a key of the resolved specs, so it is a plain file
+        # name in the live store (`_resolve_archive_specs`).
+        digest = hashlib.sha256((_skills_dir(data_root) / original).read_bytes()).hexdigest()
+        if digest != revises.get("sha256"):
+            changed.append(original)
+    if unpaired:
+        _abort_request(
+            "a revision is adopted together with the archive of its original - add to "
+            "--archive-names, or reject the revision",
+            sorted(unpaired),
+        )
+    if changed:
+        _abort_request(
+            "the original changed after its revision was written - reject the revision of",
+            sorted(changed),
+        )
+
+
 def _resolve_adopt_plan(args: argparse.Namespace) -> _AdoptPlan | None:
     """Reconcile the flags into a plan, or report why there is nothing to do.
 
@@ -1431,6 +1477,7 @@ def _resolve_adopt_plan(args: argparse.Namespace) -> _AdoptPlan | None:
     if will_adopt is None and reject_names is not None:
         will_adopt = set()
     _validate_supersede_pairings(archive_specs, will_adopt, staged_names, metas, data_root)
+    _validate_revision_pairings(archive_specs, will_adopt, metas, data_root)
 
     return _AdoptPlan(
         meta_files=meta_files,
@@ -1651,6 +1698,17 @@ def _print_stages(meta: dict[str, Any]) -> None:
     print("  stages: " + " ".join(parts))
 
 
+def _print_revises(revises: object) -> None:
+    """Name the original and the reason above a revision. Display only."""
+    if not isinstance(revises, dict):
+        return
+    print(
+        f"  revises: {strip_to_printable(str(revises.get('file')), 120)} "
+        f"(evidence {strip_to_printable(str(revises.get('evidence_count')), 6)}) - "
+        f"{strip_to_printable(str(revises.get('change_reason')), 600)}"
+    )
+
+
 def _dispatch_staged_item(meta_file: Path, plan: _AdoptPlan) -> _ItemResult:
     """Decide and apply one staged item's fate.
 
@@ -1713,6 +1771,7 @@ def _dispatch_staged_item(meta_file: Path, plan: _AdoptPlan) -> _ItemResult:
     print(f"[{item.command}] {item.content_file.name} -> {item.target}")
     _print_surprise(item.meta.get("surprise"))
     _print_stages(item.meta)
+    _print_revises(item.meta.get("revises"))
     print(item.text)
 
     supersedes = plan.supersedes.get(name, ())

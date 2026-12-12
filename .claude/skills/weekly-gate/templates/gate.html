@@ -62,7 +62,7 @@ textarea { min-height: 2.2em; resize: vertical; }
     <div class="counts" id="counts"></div>
     <button class="approve" id="approve" type="button" disabled>この裁定で承認</button>
   </div>
-  <div class="state" id="state">各項目で選んでください。推奨は既定で入っていません。分からない項目は「保留」を選べます（理由が要る項目はその欄が赤くなります）。</div>
+  <div class="state" id="state">推奨を最初から選んであります。違うと思う項目だけ変えてください。分からない項目は「保留」を選べます（理由が要る項目はその欄が赤くなります）。</div>
   <main id="list" style="display:grid;gap:24px">
     <div class="empty">ここに今週の項目が並びます。Claude がゲートを書き込むまでお待ちください。</div>
   </main>
@@ -73,6 +73,7 @@ const ORDER = [
   ["alert", "先に読むこと"],
   ["roadmap", "ロードマップの決定"],
   ["insight", "insight の採否"],
+  ["revision", "スキルの改訂"],
   ["identity", "identity"],
   ["deadcode", "dead code"],
   ["docs", "docs の整合"],
@@ -102,21 +103,30 @@ function el(tag, attrs = {}, ...kids) {
 }
 
 const labelOf = (i, v) => ((i.options || []).find(o => o.value === v) || {}).label || v;
-// note が要るのは note_required_for の選択のうち、推奨と違う選択のとき（推奨どおりなら rec_reason が理由になる）。
-// roadmap 群（熟慮の決定）は推奨どおりでも人間の理由を取る
-const needsNote = (i, v) => (i.note_required_for || []).includes(v) && (v !== i.recommendation || i.group === "roadmap");
+// note が要るのは note_required_for の選択のうち、推奨と違う選択のとき（推奨どおりなら rec_reason が理由になる）
+const needsNote = (i, v) => (i.note_required_for || []).includes(v) && v !== i.recommendation;
+// 推奨の初期選択。人間が触っていない項目は推奨を裁定として見せ、承認を押したときに source: "preset" で保存する。
+// 触った項目は source: "chosen"。推奨が options に無い項目は空のまま残る
+const preset = i => decides(i) && i.options.some(o => o.value === i.recommendation)
+  ? { decision: i.recommendation, reason_code: i.recommendation === "reject" ? i.rec_reason_code || "" : "", note: "", source: "preset" } : null;
+// 保存済みの preset は承認の途中で止まったときの残りなので、承認前は項目の今の推奨から作り直す
+function decisionOf(i) {
+  const d = decisions[i.id];
+  if (locked() || (d && d.source !== "preset")) return d || {};
+  return preset(i) || {};
+}
 // 項目の裁定が揃っているか: 選択がある / 却下に理由コードが要る区分ではコードがある / note が要る選択では note がある
 function complete(i) {
   if (!decides(i)) return true;
-  const d = decisions[i.id];
-  if (!d || !d.decision) return false;
+  const d = decisionOf(i);
+  if (!d.decision) return false;
   if (i.reason_codes && d.decision === "reject" && !d.reason_code) return false;
   if (needsNote(i, d.decision) && !(d.note || "").trim()) return false;
   return true;
 }
 // 未完了の項目を、何が足りないかと一緒に短く並べる（承認ボタンが押せない理由をバーに出す）
 function missing(i) {
-  const d = decisions[i.id] || {};
+  const d = decisionOf(i);
   if (!d.decision) return "未選択";
   if (i.reason_codes && d.decision === "reject" && !d.reason_code) return "理由コード";
   return "理由";
@@ -124,7 +134,7 @@ function missing(i) {
 const locked = () => !!approval || (run.phase && run.phase !== "proposed");
 const editing = () => $("list").contains(document.activeElement);
 
-let stale = false, loadError = "";
+let stale = false, loadError = "", decisionsLoaded = false; // 読み込み前の承認は、前に選んだ裁定を推奨で上書きしうる
 function refresh() {
   if (!editing()) { stale = false; return render(); }
   stale = true;
@@ -141,8 +151,10 @@ function renderBar() {
   const left = dec.filter(i => !complete(i)).length;
   if (items.length) {
     counts.append(el("span", { class: "chip", text: `裁定 ${dec.length - left} / ${dec.length}` }));
-    const held = dec.filter(i => (decisions[i.id] || {}).decision === "hold").length;
+    const held = dec.filter(i => decisionOf(i).decision === "hold").length;
     if (held) counts.append(el("span", { class: "chip", text: `保留 ${held}` }));
+    const own = dec.filter(i => decisionOf(i).source === "chosen").length;
+    counts.append(el("span", { class: "chip", text: `自分で選んだ ${own}` }));
     const alerts = items.filter(i => i.group === "alert").length;
     if (alerts) counts.append(el("span", { class: "chip", style: "color:var(--alert)", text: `先に読むこと ${alerts}` }));
   }
@@ -151,7 +163,7 @@ function renderBar() {
   const approver = (approval && approval.approver) || run.approver || "";
   if (items.length && approver) counts.append(el("span", { class: "chip", text: `承認者 ${approver}` }));
   const ap = $("approve");
-  ap.disabled = locked() || !db || !items.length || left > 0 || !approver;
+  ap.disabled = locked() || !db || !decisionsLoaded || !items.length || left > 0 || !approver;
   ap.textContent = approval ? "承認済み" : "この裁定で承認";
   $("state").textContent = loadError ? loadError : approval
     ? (run.phase === "applied" ? "実行が終わりました。各項目の結果を確かめてください。" : "承認を受け取りました。Claude があなたの次の発話で実行します。")
@@ -159,7 +171,7 @@ function renderBar() {
       ? `あと ${left} 件: ` + dec.filter(i => !complete(i)).map(i => `${i.order ?? i.id} ${i.target || ""}（${missing(i)}）`).join("、") + "。推奨と違う選択には理由が要ります。"
       : !approver
         ? "承認者が未設定です（meta/run.approver）。Claude に知らせてください。"
-        : "全件の裁定が揃いました。「この裁定で承認」を押してください。";
+        : "推奨を最初から選んであります。違うと思う項目だけ変えて、「この裁定で承認」を押してください。";
 }
 
 function renderList() {
@@ -175,7 +187,7 @@ function renderList() {
 function field(k, v) { return v ? [el("p", { class: "k", text: k }), el("p", { class: "p", text: v })] : []; }
 
 function card(i) {
-  const d = decisions[i.id] || {};
+  const d = decisionOf(i);
   const cls = "item" + (i.group === "alert" ? " alert" : decides(i) ? (complete(i) ? " decided" : " undecided") : "");
   const c = el("article", { class: cls, id: "item-" + i.id });
   c.append(el("div", { class: "head" }, el("span", { class: "target", text: i.target || "" })));
@@ -199,7 +211,7 @@ function card(i) {
   const note = el("textarea", { placeholder: needNote ? "理由（推奨と違う選択なので必須）" : "理由・コメント（任意）", "aria-label": (i.target || i.id) + " の理由" });
   note.value = d.note || "";
   sel.disabled = code.disabled = note.disabled = locked();
-  const body = () => ({ decision: sel.value, reason_code: code.value, note: note.value });
+  const body = () => ({ decision: sel.value, reason_code: code.value, note: note.value, source: "chosen" });
   sel.onchange = () => save(i.id, body(), true);
   code.onchange = () => save(i.id, body(), false);
   note.oninput = () => {
@@ -222,6 +234,10 @@ $("approve").onclick = async () => {
   const ap = $("approve"); ap.disabled = true;
   for (const p of [...pendingNotes.values()]) { clearTimeout(p.t); await p.flush(); }
   if (items.some(i => !complete(i))) { renderBar(); return; }
+  for (const i of items.filter(decides)) {
+    const d = decisions[i.id];
+    if (!d || d.source === "preset") await save(i.id, preset(i), false);
+  }
   for (const id of [...unsaved]) await save(id, decisions[id], false);
   if (unsaved.size) { ap.disabled = false; $("state").textContent = "保存できていない裁定が " + unsaved.size + " 件あります。承認は送っていません。"; return; }
   try { await db.doc("meta/approval").set({ approved: true, at: new Date().toISOString(), approver: run.approver, decided: items.filter(decides).length }); }
@@ -235,7 +251,7 @@ $("approve").onclick = async () => {
   const fail = e => { clearTimeout(timer); loadError = "ゲートのデータを読めませんでした（" + ((e && e.code) || "error") + "）。開き直してください。"; renderBar(); };
   $("list").addEventListener("focusout", () => setTimeout(() => { if (stale && !editing()) refresh(); }, 0));
   db.collection("items").orderBy("order").onSnapshot(s => { clearTimeout(timer); items = s.docs.map(d => ({ id: d.id, ...d.data() })); refresh(); }, fail);
-  db.collection("decisions").onSnapshot(s => { decisions = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); refresh(); }, fail);
+  db.collection("decisions").onSnapshot(s => { decisions = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); decisionsLoaded = true; refresh(); }, fail);
   db.doc("meta/run").onSnapshot(s => { run = s.exists ? s.data() : {}; refresh(); }, fail);
   db.doc("meta/approval").onSnapshot(s => { approval = s.exists ? s.data() : null; refresh(); }, fail);
 })();

@@ -73,6 +73,14 @@ cluster
    `new` + `revise` is the whole of option B, and it can be added without
    undoing anything here.
 
+   > **Note (2026-12-12, RFC-0084): option B was taken.** The naming-stage condition below had
+   > been met (runs of 2026-10-30 / 11-06 / 11-13 / 11-20: `new` 0, `revise` 14), and the owner
+   > judged 5 of 5 sampled rewrites usable ([RFC-0066](../../rfcs/0066-revise-text-one-shot-measurement.md),
+   > read as short summaries). A staged run now writes one rewrite per target skill, which skips the
+   > post-extraction judge and reaches the Saturday gate as its own item. `adopt-staged` takes it only
+   > together with the archive of its original. The volume this adds and its removal condition are in
+   > [RFC-0084](../../rfcs/0084-insight-revise-to-gate.md).
+
 3. **The extraction call splits into three.** The body is free prose — the
    fixed template and the naming instructions leave the prompt (RFC-0024).
    `description` (one sentence: what + when) and `name` are their own

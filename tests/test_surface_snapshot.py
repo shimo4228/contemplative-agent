@@ -135,6 +135,7 @@ EXPECTED_PROMPT_STEMS: frozenset[str] = frozenset(
         "insight_naming_system",
         "insight_novelty",
         "insight_novelty_system",
+        "insight_revision",
         "internal_note",
         "learned_rules_framing",
         "learned_skills_framing",

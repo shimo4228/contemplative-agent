@@ -120,7 +120,8 @@ Step 7 の `gate_record` に書く（`freeze_verdict=` / `self_regulation_verdic
 (a) で読めた成果物から、今週の判断対象を件数とスコープで明示列挙する
 （docs/GOVERNANCE.md の規則 1: 1 作業 1 ゲート）:
 
-- insight staging: `ls "$MOLTBOOK_HOME/.staged/"*.md` の件数（identity.md が居るか含む）
+- insight staging: `ls "$MOLTBOOK_HOME/.staged/"*.md` の件数（identity.md が居るか含む）。うち
+  `.meta.json` に `revises` があるものは**スキルの改訂**として別に数える
 - value layer cadence: value-layer JSON の identity / constitution due と rules 読み値
 - dead code: JSON の candidates 件数
 - docs consistency: JSON の findings 件数
@@ -159,10 +160,13 @@ report の項目の欄）:
 - **キュー全件を report に載せる。** 「明らかに却下だから見せない」をしない — 間引きは
   それ自体が承認判断の代行になる（ADR-0097 の headless reviewer が実効フィルタ化した形の
   再建を防ぐ）。group reject（Step 4）でも構成要素を `target` と `evidence` に列挙する
-- **選択欄は空で始める。** 全項目に人間の選択が入るまで承認できない（テンプレートが強制する）。
-  推奨が既定で入ると、触らなかった項目が推奨どおりに通り、下の一致率が意味を失う
-- **説明・推奨・裁定を記録する**（Step 7 の per-item 記録）。推奨と裁定の一致率が
-  ~100% で推移し続けたら、それは実効フィルタ = Claude 化の兆候 — 保存済み推奨ログを
+- **選択欄は推奨を選んだ状態で始める**（オーナー指示 2026-12-12、全区分）。オーナーは違うと思う項目だけ
+  変えて承認する。ページは触った項目を `source: "chosen"`、触らなかった項目を `source: "preset"` で
+  保存する。推奨が却下の項目は `rec_reason_code` も埋める（空だとその項目だけ未完了で残る）。推奨を
+  書けない項目は `recommendation` を空にする — 選択欄も空で始まり、人間が選ぶまで承認できない
+- **説明・推奨・裁定を記録する**（Step 7 の per-item 記録）。推奨と裁定の一致率は
+  `choice=chosen` の行だけで読む（`preset` の行は定義上一致するので、触られなかった件数として別に
+  数える）。`preset` が全件の週が続いたら、それは実効フィルタ = Claude 化の兆候 — 保存済み推奨ログを
   遡って偏りを 1 回監査する（RFC-0010 Review-when）
 
 **選択肢は 3 つ — 承認 / 却下 / 保留（`options` の値 `adopt` / `reject` / `hold`）。insight 区分だけは
@@ -304,14 +308,15 @@ owner だけが書ける（公開の `capabilities` の `write: "owner"`）の�
 | 欄 | 中身 |
 |---|---|
 | `order` | 整数。下の群の順、群の中は Step の順 |
-| `group` | `alert` / `roadmap` / `insight` / `identity` / `deadcode` / `docs` / `retire` / `census` / `baseline` / `rfc` / `report` / `verdict` |
+| `group` | `alert` / `roadmap` / `insight` / `revision` / `identity` / `deadcode` / `docs` / `retire` / `census` / `baseline` / `rfc` / `report` / `verdict` |
 | `target` | staged のファイル名・candidate id・`P-NNN`・`D-…`・inbox の slug |
 | `reason` / `evidence` / `recommendation` / `rec_reason` / `effect` / `reversibility` / `concerns` | Step 1b の 6 点 |
 | `question` | 自由記述でしか答えられないとき（`freeze_verdict=` などの verdict、熟慮の決定の理由） |
 | `options` | `[{value, label}]`。`alert` 以外の全項目が持つ（無い項目はページが裁定済みとして数えてしまう）。値は群ごとに決まっている — 下の表 |
-| `reason_codes` | `true` なら却下に理由コード（ADR-0116 D2 の enum）を選ばせる。insight / identity 群 |
-| `note_required_for` | note を取る選択の値（熟慮の roadmap 決定、baseline の却下・保留、`verdict` 群の `record`、Step 6d の `edit`）。ページが note を必須にするのは、推奨と違う選択のときと `roadmap` 群のときだけ。推奨どおりで note が空なら、実行では `rec_reason` を理由に写す |
-| `change` | 承認されたら回すコマンドや書く行（任意） |
+| `reason_codes` | `true` なら却下に理由コード（ADR-0116 D2 の enum）を選ばせる。insight / revision / identity 群 |
+| `rec_reason_code` | 推奨が `reject` の項目の理由コード。初期選択に入る |
+| `note_required_for` | note を取る選択の値（熟慮の roadmap 決定、baseline の却下・保留、`verdict` 群の `record`、Step 6d の `edit`）。ページが note を必須にするのは、推奨と違う選択のときだけ。推奨どおりで note が空なら、実行では `rec_reason` を理由に写す |
+| `change` | 承認されたら回すコマンドや書く行（任意）。`revision` 群では元と改訂の差分で、実行しない |
 
 **群ごとの選択肢と、裁定から実行への写し**:
 
@@ -319,6 +324,7 @@ owner だけが書ける（公開の `capabilities` の `write: "owner"`）の�
 |---|---|---|
 | `roadmap` | `decisions.md` の記号（`A` / `B` / `C` …、束の閉じは `closed`） | Step 1c 手順 5 |
 | `insight` | `adopt` / `reject` | Step 4 の FILE に 1 行（`名前<TAB>reason_code<TAB>note`）。group reject の項目は構成要素 1 つにつき 1 行、全行に同じ理由コード |
+| `revision` | `adopt` / `reject` | Step 4「スキルの改訂」。`adopt` は `--adopt-names` の FILE に 1 行と、`--archive-names` の FILE に 1 行 |
 | `identity` | `adopt` / `reject` | `insight` と同じ |
 | `deadcode` | `adopt`（削除）/ `reject`（偽陽性）/ `hold` | Step 5。`hold` は `outcome: pending` |
 | `docs` | `adopt` / `reject` / `hold` | Step 5b。`adopt` は項目の `change` を実行 |
@@ -345,8 +351,8 @@ owner だけが書ける（公開の `capabilities` の `write: "owner"`）の�
 話したときに実行する。ボタンだけではセッションは起きない。承認はページの `meta/approval` だけで受ける
 （チャットでの承認は Artifact の無い環境の表のときだけ）。各項目は `decisions/<id>` の `decision`・
 `reason_code`・`note` を、上の表の形に写す。`decisions/<id>` が無い項目、`decision` がその項目の
-`options` に無い項目、要る理由コードや note が欠けた項目は `outcome: pending` にして実行しない — 推奨で
-埋めない:
+`options` に無い項目、要る理由コードや note が欠けた項目は `outcome: pending` にして実行しない —
+推奨の初期選択を裁定として保存するのはページの承認ボタンで、セッションは埋めない:
 
 - 承認者は `meta/approval.approver`。owner がボタンを押したときにページが `meta/run.approver` を写した
   文字列で、Step 4 の FILE の先頭行 `# approver: <名前>` と Step 7 の `approver` にそのまま写す（`roadmap`
@@ -421,6 +427,24 @@ insight run を止める。`--reject-names` とは排他（exit 2）— `--rejec
 abort（`--reject-rest` との組合せで staging 全体を消し去るのを防ぐ、2026-08-01 security
 review C2）/ `--reject-rest` 単独指定は拒否。`--reject-names` も同じ契約。
 staging ファイルの直接削除は ADR-0012 の auditable-CLI 原則に反するので行わない。
+
+**スキルの改訂（`revision` 群、RFC-0084）**: `.meta.json` に `revises` がある item は、既存 skill の
+書き直し。1 skill 1 件で必ず届くので、1 件 1 項目にする（group reject にまとめない）。元は
+`$MOLTBOOK_HOME/skills/<revises.file>`。元と改訂の全文を読んでから、Step 1b の 6 点をこう埋める:
+
+- `reason` — 元の skill が何をするもので、`revises.change_reason` が何を変えたいのか
+- `evidence` — 別々の行で: **元** / **改訂** / **消えた点**（元にあって改訂に無い問い・手順・使う場面。
+  無ければ「なし」）/ 使う場面と description の変化 / 根拠の観察の件数（`revises.evidence_count`）
+- `recommendation` — 消えた点が変更理由で説明でき、使う場面が残っていれば `adopt`。説明のつかない
+  消失、または根拠が変更理由を支えていなければ `reject`（`rec_reason_code` は `low-quality`）
+- `effect` — 元が `skills/.archive/` へ移り、改訂が同じ name で入る
+- `reversibility` — 戻すときは改訂を archive してから、元を `restore-skill` で戻す（同じ name を 2 本残さない）
+- `change` — 元と改訂の本文の `diff -u`
+
+採用は `--adopt-names` の FILE に改訂のファイル名、`--archive-names` の FILE に
+`<revises.file> superseded-by <改訂のファイル名>` を書き、**新規の採用と同じ 1 回の実行**に含める。組が欠ける、または
+元が改訂の後に変わっていれば、`adopt-staged` は exit 2 で何も動かさない。却下は `--reject-names`（または
+`--reject-rest`）で、元はそのまま残る。
 
 **identity.md が staged にある場合**（ADR-0091 の月次 staging）: 同じ adopt-staged 経路で
 承認/棄却する。identity は「1 候補 = 全置換」なので、本文と reasoning を読んでから判断する。
@@ -667,6 +691,7 @@ python3 scripts/pipeline_audit.py \
   --log "$MOLTBOOK_HOME/logs/pipeline-metrics.jsonl" \
   --run-id "gate-{end-date}" --event gate_record \
   --field insight_adopted=N --field insight_rejected=N --field insight_held=N \
+  --field revision_offered=N --field revision_adopted=N --field revision_rejected=N \
   --field deadcode_deleted=N --field deadcode_whitelisted=N --field deadcode_held=N \
   --field skills_archived=N --field skills_archive_candidates=N --field skills_total=N \
   --field report_created_at=<meta/run.created_at> --field approval_at=<meta/approval.at>
@@ -680,6 +705,10 @@ python3 scripts/pipeline_audit.py \
 行数、0 なら 0）、`skills_total` はゲート終了時の `skills/*.md` の本数。`insight_adopted` と
 `skills_archived` を並べると店の入口と出口の差が週ごとに出る — 出口が入口に追いつかない間は
 店は自律的に代謝しない（RFC-0021 の 2 窓読みの材料。2026-09-08 著者指示）。
+
+スキルの改訂の裁定は `insight_*` に含めて数え（audit では同じ `insight` の行になる）、`revision_*` に
+そのうちの改訂の件数を書く。改訂の採用で archive に移った元は `skills_archived` に入れる（採用 1・退役 1 で
+store の本数は変わらない）。`revision_*` が 4 回ぶん溜まったら RFC-0084 の「消費計画と撤去条件」を読む。
 
 `roadmap` / `docs` / `retire` / `census` / `baseline` 群の保留は `gate_item` の `decision=hold` にだけ残る
 （`gate_record` に列は無い）。`*_held` は**保留が 0 件でも必ず渡す**（省略すると「保留 0 件の週」と「保留を数えなかった
@@ -695,15 +724,16 @@ python3 scripts/pipeline_audit.py \
   --log "$MOLTBOOK_HOME/logs/pipeline-metrics.jsonl" \
   --run-id "gate-{end-date}" --event gate_item \
   --field item="{staged-name | O-NNN | candidate-id | P-NNN | D-… | inbox の slug | 週次文書のファイル名}" \
-  --field category="insight|identity|deadcode|retire|docs|roadmap|census|baseline|rfc|report|verdict" \
+  --field category="insight|revision|identity|deadcode|retire|docs|roadmap|census|baseline|rfc|report|verdict" \
   --field recommendation="{項目の options の値}" --field decision="{decisions/<id> の値}" \
+  --field choice="{decisions/<id> の source: preset | chosen}" \
   --field content_hash="{audit 行の content_hash}" --field approver="{署名した人間の名前}"
 ```
 
 `category=report` の行は `--field sha256=<項目に記録した文書の sha256>` を足す（承認したバイト列の記録。
 `content_hash` は audit 行の hash なのでこの行には使わない）。
 
-`content_hash` は `category=insight|identity` の行で必須（P1-12.1 PR-B）: 直前の `adopt-staged` が
+`content_hash` は `category=insight|revision|identity` の行で必須（P1-12.1 PR-B）: 直前の `adopt-staged` が
 audit に書いた行の `content_hash`（stdout の行ではなく
 `tail -n 20 "$MOLTBOOK_HOME/logs/audit.jsonl"` で `source=stage-*` の行を見て転記する）。1 週分の
 `gate_item` がすべて audit 行に解決するかは

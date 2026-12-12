@@ -12,7 +12,7 @@ rows against the log and says which do not.
 
 Per `gate_item` of the run (`--run-id gate-YYYY-MM-DD`):
 
-- category `insight` / `identity` must carry a `content_hash` that equals an
+- category `insight` / `revision` / `identity` must carry a `content_hash` that equals an
   approved / rejected audit row's `content_hash`. Missing hash, no such row,
   or a verdict that disagrees (`decision=adopt` vs a `rejected` row) is
   UNRESOLVED. `decision=hold` has no audit row by design and passes.
@@ -48,7 +48,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-_NEEDS_AUDIT = frozenset({"insight", "identity"})
+_NEEDS_AUDIT = frozenset({"insight", "revision", "identity"})
 _DECISION_TO_AUDIT = {"adopt": "approved", "reject": "rejected"}
 
 

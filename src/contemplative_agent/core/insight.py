@@ -5,12 +5,17 @@ surviving cluster (RFC-0042):
 
     novelty gate (batch, ADR-0074)
       → naming            one call: reconfirm / insufficient / revise / new
+           revise → revised body + description, one per target skill
+                    per run → staging (RFC-0084; staged runs only)
       → body              free prose, think-ON (ADR-0069)
       → description, name two short constrained calls
       → duplicate judge   one call against the nearest five store skills
       → staging
 
-Only ``new`` reaches the body, only ``distinct`` reaches staging, and both
+Only ``new`` reaches the new-skill body, and of those only ``distinct``
+reaches staging. A revision skips the duplicate judge: its nearest neighbour is
+the skill it revises. It replaces nothing by itself — the Saturday gate adopts
+it and archives the original in one command, or rejects it. Both
 judging stages fail open with a reason code. The in-band
 ``NOTHING-PROMOTABLE`` abstain (ADR-0096 Decision 1) still lives in the body
 call. ADR-0097 retired a DIFFERENT post-extraction judge — promotion worth,
@@ -32,10 +37,12 @@ gate and ADR-0097 retired stocktake's grouping and merge stages.)
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
+from datetime import date
 from pathlib import Path
 from typing import Literal, get_args
 
@@ -54,7 +61,7 @@ from .knowledge_store import (
 )
 from .memory import KnowledgeStore
 from .skill_projection import NEAREST_K, StoreIndex, project_skill
-from .text_utils import extract_title, slugify
+from .text_utils import extract_title, iter_markdown_documents, skill_theme, slugify
 from .thresholds import CLUSTER_THRESHOLD_INSIGHT as CLUSTER_THRESHOLD, MAX_BATCH as BATCH_SIZE
 from .view_metrics import ViewLookup, nearest_view
 
@@ -194,6 +201,35 @@ class SkillResult:
     # candidate, for the staging sidecar. Display material beside ``surprise``;
     # nothing branches on it.
     stages: StageReading | None = None
+    # RFC-0084: set when this document is a rewrite of a store skill. The gate
+    # shows it against the original; adoption requires the operator to name
+    # the pair in ``--archive-names``.
+    revises: Revises | None = None
+
+
+@dataclass(frozen=True)
+class Revises:
+    """Which store file a staged revision rewrites, and why.
+
+    ``sha256`` is of the file text the rewrite was made from, so adoption can
+    refuse a revision whose original has changed since.
+    """
+
+    filename: str
+    sha256: str
+    change_reason: str
+    evidence_count: int
+
+
+@dataclass(frozen=True)
+class _RevisionRequest:
+    """One cluster the naming stage answered ``revise`` with a real target."""
+
+    topic: str
+    target_skill: str
+    change_reason: str
+    evidence_ids: tuple[str, ...]
+    batch_pids: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -213,6 +249,10 @@ class InsightResult:
     # rather than stored, so a new reason code cannot be counted in one place
     # and missed in another.
     abstained: Counter[InsightAbstainReason] = field(default_factory=Counter)
+    # RFC-0084: why a requested revision produced no document. Apart from
+    # ``abstained`` because that one counts clusters, and several clusters can
+    # share one revision.
+    revision_abstained: Counter[InsightAbstainReason] = field(default_factory=Counter)
 
     @property
     def fault_count(self) -> int:
@@ -223,7 +263,12 @@ class InsightResult:
         non-fault reason, and it is the presentation layer that would report a
         future second verdict as a fault.
         """
-        return sum(c for reason, c in self.abstained.items() if reason in FAULT_ABSTAIN_REASONS)
+        return sum(
+            c
+            for tally in (self.abstained, self.revision_abstained)
+            for reason, c in tally.items()
+            if reason in FAULT_ABSTAIN_REASONS
+        )
 
 
 def _is_abstain_verdict(text: str) -> bool:
@@ -276,7 +321,13 @@ def _write_body(patterns: list[str], topic: str) -> tuple[str, str | None] | Ins
         subcategory=topic,
         patterns="\n".join(f"- {p}" for p in patterns),
     )
+    return _generate_body(prompt, topic, caller="insight.skill_extract")
 
+
+def _generate_body(
+    prompt: str, topic: str, *, caller: str
+) -> tuple[str, str | None] | InsightAbstainReason:
+    """The think-ON body call and its save-time checks, for new and revised skills."""
     # Distill system prompt (base credential guard only, no value layers and
     # no axioms — ADR-0058): skill generation must not be
     # conditioned on the existing skill corpus, or each new skill inherits
@@ -285,7 +336,7 @@ def _write_body(patterns: list[str], topic: str) -> tuple[str, str | None] | Ins
         prompt,
         system=llm.get_distill_system_prompt(),
         num_predict=3000,
-        caller="insight.skill_extract",
+        caller=caller,
         think=True,
         drop_truncated=True,
     )
@@ -768,9 +819,175 @@ def _log_extraction_summary(result: InsightResult, batch_count: int) -> None:
     verdicts = " ".join(f"{reason}={abstained[reason]}" for reason in VERDICT_ABSTAIN_REASONS)
     logger.info(
         "Insight extraction yield: %d/%d cluster(s) yielded skills (%s)",
-        len(result.skills),
+        sum(1 for s in result.skills if s.revises is None),
         batch_count,
         verdicts,
+    )
+    revisions = sum(1 for s in result.skills if s.revises is not None)
+    if revisions or result.revision_abstained:
+        logger.info(
+            "Insight revisions: %d written, %d not written (%s)",
+            revisions,
+            sum(result.revision_abstained.values()),
+            " ".join(f"{r}={c}" for r, c in sorted(result.revision_abstained.items())) or "-",
+        )
+
+
+def _extract_batches(
+    batches: Sequence[_Batch],
+    skills_dir: Path | None,
+    patterns_by_id: dict[str, dict],
+    surprise_readings: dict[str, SurpriseReading],
+    *,
+    store_index: StoreIndex | None,
+    stage_audit_path: Path | None,
+    fail_open_topics: frozenset[str],
+) -> tuple[list[SkillResult], list[_RevisionRequest], Counter[InsightAbstainReason]]:
+    """Run every cluster; returns ``(new skills, revision requests, stop reasons)``."""
+    skill_results: list[SkillResult] = []
+    requests: list[_RevisionRequest] = []
+    abstained: Counter[InsightAbstainReason] = Counter()
+    for batch_idx, (topic, batch, batch_pids) in enumerate(batches):
+        result = _extract_one_batch(
+            topic,
+            batch,
+            batch_pids,
+            batch_idx,
+            len(batches),
+            skills_dir,
+            patterns_by_id,
+            store_index=store_index,
+            stage_audit_path=stage_audit_path,
+            fail_open_topics=fail_open_topics,
+        )
+        if isinstance(result, str):
+            abstained[result] += 1
+        elif isinstance(result, _RevisionRequest):
+            abstained[ABSTAIN_REVISE] += 1
+            requests.append(result)
+        else:
+            # The reading is attached here rather than threaded through
+            # extraction: it is a read-only instrument, and the function that
+            # generates and validates a skill has no business holding it.
+            skill_results.append(replace(result, surprise=surprise_readings.get(topic)))
+    return skill_results, requests, abstained
+
+
+def _write_revisions(
+    requests: Sequence[_RevisionRequest],
+    skills_dir: Path | None,
+    patterns_by_id: dict[str, dict],
+    audit_path: Path | None,
+) -> tuple[list[SkillResult], Counter[InsightAbstainReason]]:
+    """One rewrite per target skill, however many clusters asked for it.
+
+    Grouping is what keeps the Saturday gate to one decision per skill: two
+    rewrites of one original could not both be adopted.
+    """
+    by_target: dict[str, list[_RevisionRequest]] = {}
+    for request in requests:
+        by_target.setdefault(request.target_skill, []).append(request)
+    written: list[SkillResult] = []
+    abstained: Counter[InsightAbstainReason] = Counter()
+    for target, group in by_target.items():
+        result, prompt, body = _write_one_revision(target, group, skills_dir, patterns_by_id)
+        reason = result if isinstance(result, str) else None
+        insight_stages.audit_revision(
+            audit_path,
+            target_skill=target,
+            topics=[r.topic for r in group],
+            original=result.revises.filename
+            if isinstance(result, SkillResult) and result.revises
+            else None,
+            reason=reason,
+            prompt=prompt,
+            raw_output=body,
+        )
+        if isinstance(result, str):
+            abstained[result] += 1
+            logger.warning("insight revision: %r not written (reason=%s)", target, result)
+        else:
+            written.append(result)
+    return written, abstained
+
+
+def _write_one_revision(
+    target: str,
+    group: Sequence[_RevisionRequest],
+    skills_dir: Path | None,
+    patterns_by_id: dict[str, dict],
+) -> tuple[SkillResult | InsightAbstainReason, str | None, str | None]:
+    """Rewrite one store skill; returns ``(outcome, prompt, body)`` for the audit row.
+
+    The name and the title stay the original's, so the selector key is
+    unchanged. The description is written again from the new body: it is what
+    selection reads, and the old one would describe the old body.
+    """
+    from .prompts import INSIGHT_REVISION_PROMPT
+
+    # Exactly one live file must own the name: with two, the gate would be
+    # shown a rewrite of whichever sorted first.
+    originals = [
+        (path, text)
+        for path, text in iter_markdown_documents(skills_dir, label="insight revision")
+        if skill_theme(text, fallback_name=path.stem)[0] == target
+    ]
+    slug = slugify(target)
+    if skills_dir is None or len(originals) != 1 or not slug:
+        return ABSTAIN_PATH_UNRESOLVED, None, None
+    path, original = originals[0]
+    filename = f"{slug}-{date.today().strftime('%Y%m%d')}.md"
+    if filename == path.name:
+        # Adopt and archive of one name cannot both be asked for in one run.
+        return ABSTAIN_PATH_UNRESOLVED, None, None
+
+    evidence = [
+        patterns_by_id[pid]["pattern"]
+        for pid in dict.fromkeys(pid for r in group for pid in r.evidence_ids)
+        if pid in patterns_by_id
+    ]
+    reasons = [r.change_reason for r in group]
+    change_reason = reasons[0] if len(reasons) == 1 else "\n".join(f"- {r}" for r in reasons)
+    topic = ", ".join(r.topic for r in group)
+    prompt = INSIGHT_REVISION_PROMPT.format(
+        subcategory=topic,
+        existing_skill=original.strip(),
+        change_reason=change_reason,
+        patterns="\n".join(f"- {p}" for p in evidence),
+    )
+    drafted = _generate_body(prompt, topic, caller="insight.revise")
+    if isinstance(drafted, str):
+        return drafted, prompt, None
+    body, thinking = drafted
+    description = _write_description(body, topic)
+    if description is None:
+        return ABSTAIN_DESCRIPTION_INVALID, prompt, body
+    title = extract_title(original) or target
+    text = canonicalize_frontmatter_name(_assemble_document(title, description, body), target)
+    if not llm.validate_identity_content(text):
+        return ABSTAIN_FORBIDDEN_CONTENT, prompt, body
+
+    pids = tuple(dict.fromkeys(pid for r in group for pid in r.batch_pids))
+    return (
+        SkillResult(
+            text=text,
+            filename=filename,
+            target_path=skills_dir / filename,
+            pattern_ids=pids,
+            epistemic_counts=epistemic_counts_for(
+                [patterns_by_id[pid] for pid in pids if pid in patterns_by_id]
+            ),
+            thinking=thinking,
+            stages=StageReading(topic=topic, naming_kind="revise"),
+            revises=Revises(
+                filename=path.name,
+                sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                change_reason=change_reason,
+                evidence_count=len(evidence),
+            ),
+        ),
+        prompt,
+        body,
     )
 
 
@@ -782,6 +999,7 @@ def extract_insight(
     staged_ledger_path: Path | None = None,
     novelty_audit_path: Path | None = None,
     stage_audit_path: Path | None = None,
+    write_revisions: bool = False,
 ) -> str | InsightResult:
     """Extract behavioral skills from accumulated knowledge.
 
@@ -809,6 +1027,9 @@ def extract_insight(
             naming and duplicate stages (ADR-0075 / RFC-0042). Unlike the
             novelty log this one records calls that DO gate — which is why
             every verdict and every fail-open reason lands in it.
+        write_revisions: Write a revised document for each store skill the
+            naming stage asked to revise (RFC-0084). Staged runs only: the
+            interactive loop has no way to archive the original.
 
     Returns:
         InsightResult on success (possibly with zero skills when every
@@ -893,34 +1114,28 @@ def extract_insight(
     # empty or unembeddable — both stages then fail open with a reason code.
     store_index = StoreIndex.build(skills_dir)
 
-    skill_results: list[SkillResult] = []
-    abstained: Counter[InsightAbstainReason] = Counter()
+    skill_results, requests, abstained = _extract_batches(
+        batches,
+        skills_dir,
+        patterns_by_id,
+        surprise_readings,
+        store_index=store_index,
+        stage_audit_path=stage_audit_path,
+        fail_open_topics=fail_open_topics,
+    )
 
-    for batch_idx, (topic, batch, batch_pids) in enumerate(batches):
-        result = _extract_one_batch(
-            topic,
-            batch,
-            batch_pids,
-            batch_idx,
-            len(batches),
-            skills_dir,
-            patterns_by_id,
-            store_index=store_index,
-            stage_audit_path=stage_audit_path,
-            fail_open_topics=fail_open_topics,
+    revision_abstained: Counter[InsightAbstainReason] = Counter()
+    if write_revisions:
+        revised, revision_abstained = _write_revisions(
+            requests, skills_dir, patterns_by_id, stage_audit_path
         )
-        if isinstance(result, str):
-            abstained[result] += 1
-        else:
-            # The reading is attached here rather than threaded through
-            # extraction: it is a read-only instrument, and the function that
-            # generates and validates a skill has no business holding it.
-            skill_results.append(replace(result, surprise=surprise_readings.get(topic)))
+        skill_results.extend(revised)
 
     result = InsightResult(
         skills=tuple(skill_results),
         skipped_known=skipped_known,
         abstained=abstained,
+        revision_abstained=revision_abstained,
     )
     _log_extraction_summary(result, len(batches))
 
@@ -1043,10 +1258,9 @@ def _run_naming_stage(
 ]:
     """The naming call (RFC-0042 item 2): ``(stop reason, verdict, fail reason)``.
 
-    The stop reason is ``None`` to continue. Only ``new`` continues. ``revise``
-    stops here too (option A): its ``target_skill`` and ``change_reason`` are in
-    the audit log, and whether to turn them into a replacement path is a later
-    reading, not this stage's.
+    The stop reason is ``None`` to continue. Only ``new`` continues to the
+    new-skill body. ``revise`` stops here as a cluster; the caller turns it into
+    a revision request when the run writes revisions (RFC-0084).
 
     Fails OPEN — a cluster the stage could not judge goes to the body call, the
     same direction the novelty gate fails. The human gate is still downstream,
@@ -1135,8 +1349,12 @@ def _extract_one_batch(
     store_index: StoreIndex | None = None,
     stage_audit_path: Path | None = None,
     fail_open_topics: frozenset[str] = frozenset(),
-) -> SkillResult | InsightAbstainReason:
+) -> SkillResult | _RevisionRequest | InsightAbstainReason:
     """Run one cluster through the stages; an ``ABSTAIN_*`` reason when it stops.
+
+    A ``revise`` verdict that names a store skill comes back as a
+    :class:`_RevisionRequest`; without a target there is nothing to revise and
+    it stays the plain ``ABSTAIN_REVISE``.
 
     The order (RFC-0042): naming → body / description / name → duplicate judge.
     Each stage is one function and this is the only place they are chained, so
@@ -1157,6 +1375,14 @@ def _extract_one_batch(
     stop, naming_verdict, naming_fail = _run_naming_stage(
         topic, batch, batch_pids, store_index, stage_audit_path
     )
+    if stop == ABSTAIN_REVISE and naming_verdict and naming_verdict.target_skill:
+        return _RevisionRequest(
+            topic=topic,
+            target_skill=naming_verdict.target_skill,
+            change_reason=naming_verdict.change_reason,
+            evidence_ids=naming_verdict.evidence_ids,
+            batch_pids=batch_pids,
+        )
     if stop is not None:
         return stop
 

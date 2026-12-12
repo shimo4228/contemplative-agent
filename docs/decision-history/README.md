@@ -122,7 +122,7 @@ The table is generated from the record bodies by `python3 scripts/adr_index.py` 
 | [0108](0108-knowledge-embedding-sidecar.md) | The Pattern Embeddings Leave knowledge.json — a SQLite Sidecar Keyed by Pattern Id | 2026-09-12 | 2026-10-31 |  |
 | [0109](0109-dependency-floor-scoped-to-the-wheel.md) | The Dependency Floor Is the Wheel's, Not the Repo's — Runtime Stays requests + numpy, Everything Outside Follows search-first | 2026-09-12 | 2026-10-24 |  |
 | [0110](0110-instrument-series-projection.md) | The Weekly Log Reading Becomes a Series — Session Ledger, Within-Week Outliers, Collapsed Windows | 2026-09-12 | 2026-09-12 |  |
-| [0111](0111-insight-entrance-stages.md) | The Insight Entrance Becomes a Sequence of Stages — Naming, Split Calls, Post-Extraction Duplicate Judge `[AKC: Extract/Curate]` | 2026-09-19 | 2026-10-31 |  |
+| [0111](0111-insight-entrance-stages.md) | The Insight Entrance Becomes a Sequence of Stages — Naming, Split Calls, Post-Extraction Duplicate Judge `[AKC: Extract/Curate]` | 2026-09-19 | 2026-12-12 |  |
 | [0112](0112-decision-backend-seam-and-shadow-skill-decision.md) | A Decision Backend Seam — Typed Probabilistic Judgments Behind a Protocol, Observed in Shadow on Skill Selection `[AKC: Research]` | 2026-09-22 | 2026-10-31 |  |
 | [0113](0113-decision-faces-and-relevance-score4-shadow.md) | Decision Faces, and a 4-Level Score Shadow Beside the Relevance Gate `[AKC: Research]` | 2026-09-25 | 2026-11-28 |  |
 | [0114](0114-sync-data-as-a-managed-launchd-job.md) | The Public Research-Data Sync Is a Managed Launchd Job | 2026-10-24 | 2026-10-24 |  |

@@ -535,7 +535,8 @@ def _agreement_pair(r: dict) -> tuple[str, str] | None:
 
     Same population as the census Gate record (``_census_series.gate_agreement``):
     a row missing either side, or a bundle closure (``closed`` on either side),
-    is neither agreement nor disagreement.
+    is neither agreement nor disagreement. The caller also leaves out
+    ``choice=preset`` rows (the page's preselected recommendation, untouched).
     """
     rec, dec = r.get("recommendation"), r.get("decision")
     if rec is None or dec is None or "closed" in (str(rec), str(dec)):
@@ -551,7 +552,7 @@ def _tally_item(w: Week, r: dict, recommender: dict[str, list[int]]) -> None:
     if (pair := _agreement_pair(r)) is None:
         return
     roadmap = r.get("category") == "roadmap"
-    if not roadmap:
+    if not roadmap and r.get("choice") != "preset":
         w.agree, w.agree_n = w.agree + (pair[0] == pair[1]), w.agree_n + 1
     tally = recommender["roadmap" if roadmap else "gate"]
     tally[0] += bool(r.get("recommender"))
@@ -970,7 +971,8 @@ def render(table: list[Week], footer: dict, n: int) -> str:
         "",
         "Columns are read side by side, never summed. The roadmap's own execution stays "
         "outside rulings / gate_min / outside / agree (P2-01.13). `agree` = gate_item rows "
-        "whose decision equals the briefing's recommendation (k/n, with the Wilson interval "
+        "whose decision equals the briefing's recommendation, among the rows the owner chose by "
+        "hand (`choice=preset` rows stay out; k/n, with the Wilson interval "
         "from ten rows; P2-01.9). `-` = source unavailable.",
         "",
         "| " + " | ".join(head) + " |",

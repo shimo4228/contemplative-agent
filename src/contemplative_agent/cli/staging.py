@@ -88,6 +88,11 @@ class StageItem:
     # (``valid_until`` set). None for every other producer; sparse in the
     # sidecar and the audit row. Record only — nothing branches on it.
     closed_input_count: int | None = None
+    # RFC-0084: the store file a staged revision rewrites (``file``, ``sha256``,
+    # ``change_reason``, ``evidence_count``). It names the original and archives
+    # nothing: adoption is refused until the operator names the same pair in
+    # ``--archive-names``.
+    revises: dict[str, str | int] = field(default_factory=dict)
 
 
 def _sparse_record_fields(item: StageItem) -> dict[str, object]:
@@ -250,7 +255,7 @@ def _snapshot_key(snapshot_path: Path | None) -> dict[str, str]:
 
 
 def _stage_reading_meta(item: StageItem) -> dict[str, object]:
-    """P2-06.2: the entrance stages' display fields, only those that are set.
+    """P2-06.2 / RFC-0084: the entrance stages' fields, only those that are set.
 
     Kept out of ``_stage_results_locked`` so the writer's branches stay about
     staging; an empty field is not written, so a producer without them (identity,
@@ -263,6 +268,8 @@ def _stage_reading_meta(item: StageItem) -> dict[str, object]:
         out["nearest"] = list(item.nearest)
     if item.stages:
         out["stages"] = dict(item.stages)
+    if item.revises:
+        out["revises"] = dict(item.revises)
     return out
 
 

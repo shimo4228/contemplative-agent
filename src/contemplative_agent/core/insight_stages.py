@@ -58,6 +58,7 @@ NAMING_OBSERVATION_CHARS = 400
 
 NAMING_RECORD_KIND = "insight_naming"
 DUPLICATE_RECORD_KIND = "insight_duplicate"
+REVISION_RECORD_KIND = "insight_revision"
 
 # Per-field cap on the base64-stored prompt / output, same shape and size as
 # the novelty log's. One record per cluster and per candidate, so a weekly run
@@ -209,6 +210,38 @@ def _audit(
         logger.warning("insight %s audit record failed: %s", what, exc)
         return
     append_stage_record(audit_path, record, what=what)
+
+
+def audit_revision(
+    audit_path: Path | None,
+    *,
+    target_skill: str,
+    topics: list[str],
+    original: str | None,
+    reason: str | None,
+    prompt: str | None,
+    raw_output: str | None,
+) -> None:
+    """One row per attempted rewrite (RFC-0084): written, or the reason it was not.
+
+    ``temperature`` is null: the body call runs at the backend's default, not
+    at the judging stages' zero.
+    """
+    _audit(
+        audit_path,
+        kind=REVISION_RECORD_KIND,
+        what="revision",
+        prompt=prompt,
+        raw_output=raw_output,
+        fields={
+            "temperature": None,
+            "topics": topics,
+            "target_skill": target_skill,
+            "original": original,
+            "verdict": "revised" if reason is None else None,
+            "reason": reason,
+        },
+    )
 
 
 def _parse_object(raw: str) -> dict | None:

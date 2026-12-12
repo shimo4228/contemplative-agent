@@ -396,7 +396,9 @@ def gate_agreement(pm: pd.DataFrame) -> list[dict]:
     ``category=roadmap`` rows carry the option letter in both fields (``A|B|C``),
     the others adopt / reject / hold; either way the two are compared as text.
     A row missing either side is not counted — it is neither agreement nor
-    disagreement. The rate is printed with its interval (P2-01.9); under ten
+    disagreement. Nor is a ``choice=preset`` row: the gate page opens with the
+    recommendation selected (2026-12-12), so an untouched item agrees by
+    construction. Rows from before that carry no ``choice`` and all count. The rate is printed with its interval (P2-01.9); under ten
     rows only the counts are.
     """
     need = {"event", "category", "recommendation", "decision"}
@@ -405,6 +407,8 @@ def gate_agreement(pm: pd.DataFrame) -> list[dict]:
     items = pm[(pm["event"] == "gate_item")].dropna(subset=["recommendation", "decision"])
     items = items[items["recommendation"].astype(str) != "closed"]
     items = items[items["decision"].astype(str) != "closed"]
+    if "choice" in items:
+        items = items[items["choice"] != "preset"]
     if items.empty:
         return []
     items = items.assign(

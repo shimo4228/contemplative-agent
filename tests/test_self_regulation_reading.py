@@ -455,6 +455,9 @@ def test_agreement_matches_the_census_definition_on_the_same_rows(home):
         _item("2026-10-17", "retire", "archive", "archive"),
         _item("2026-10-17", "roadmap", "A", "A"),
         _item("2026-10-17", "roadmap", "closed", "closed"),
+        # Left on the page's preselected recommendation: not evidence of agreement.
+        _item("2026-10-17", "revision", "adopt", "adopt", choice="preset"),
+        _item("2026-10-17", "docs", "adopt", "adopt", choice="chosen"),
     ]
     _w(home / "logs" / "pipeline-metrics.jsonl", rows)
     table, _ = srr.build(home, None, END, 8)
@@ -462,7 +465,7 @@ def test_agreement_matches_the_census_definition_on_the_same_rows(home):
     frame = pd.DataFrame(rows)
     gate_rows = frame[frame["category"] != "roadmap"]
     census = {r["category"]: r for r in census_series.gate_agreement(gate_rows)}
-    assert (census["(all)"]["agree"], census["(all)"]["n"]) == (w.agree, w.agree_n) == (2, 3)
+    assert (census["(all)"]["agree"], census["(all)"]["n"]) == (w.agree, w.agree_n) == (3, 4)
 
 
 def _changes(path: Path, rows: list[dict], last: str = "2026-10-23T18:30:00Z") -> Path:

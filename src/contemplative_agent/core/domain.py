@@ -83,6 +83,8 @@ class PromptTemplates:
     # RFC-0042 items 2-4: the stages around extraction. ``insight_extraction``
     # above is now the body call only — description and name are their own
     # calls, and the two judging stages bracket them.
+    # RFC-0084: rewrite an existing skill the naming stage answered ``revise`` for.
+    insight_revision: str = ""
     insight_naming: str = ""
     insight_naming_system: str = ""
     insight_description: str = ""

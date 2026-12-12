@@ -220,12 +220,15 @@ REGISTRY: tuple[Entry, ...] = (
     # RFC-0042: the naming and duplicate stages. A judged row carries a null
     # ``reason``; a fail-open names why it could not judge, and those are the
     # errors (the stage still passed the item through, so they are load, not
-    # loss).
+    # loss). A ``kind=insight_revision`` row (RFC-0084) with one of the last
+    # four codes is a rewrite that was asked for and could not be produced.
     Entry("insight-stages.jsonl", "ADR-0111", category="verdict",
           enum_fields=("kind", "verdict", "reason"),
           error=(("reason", "not-in",
                   ("llm_none", "unparseable", "off_enum", "no_store",
-                   "retrieval_unavailable")),)),
+                   "retrieval_unavailable", "body_invalid",
+                   "description_invalid", "forbidden_content",
+                   "path_unresolved")),)),
     Entry("insight-staged.jsonl", "ADR-0097"),
     # P0-04.1: ids of episodes distill processed (successes only). A row is a
     # fact, not a verdict, so no category/error fields; the count per session is

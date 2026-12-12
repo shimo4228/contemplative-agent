@@ -1,7 +1,7 @@
 ---
 title: insight の revise 提案に改訂本文を一度だけ数件作らせ、使えるかを測る
-state: accepted
-state_since: 2026-10-31
+state: done
+state_since: 2026-12-12
 review-when: 測定が evidence に凍結され、結論（案 B を起票する / ADR-0111 に「入れない」を残す）が記録された
 admitted-by: shimo4228 2026-10-31
 origin: roadmap
@@ -116,3 +116,5 @@ verdict: dead-band
 - 読み方の違い: 基準は「既存 skill 本文と改訂本文を並べて読む」だったが、オーナーは Claude が書いた短い要約（元 / 改訂 / 失われる点）を 1 件ずつ見て答えた。全文はリンクで示した。5/5 は要約に対する答えとして読む。
 - 要約に書いた損失: 1 件目は元の 2 つの問い、2 件目は専門性の誇示の見分け、3 件目は「実践」の軸と「記憶の保持」の場面が改訂で消えている。3 件目の根拠の観察は 1 件。
 - 別の根拠: ADR-0111 の命名段の反証条件（4 回連続の週次 run で `new` = 0、`revise` 合計 10 件以上）も、2026-10-30 / 11-06 / 11-13 / 11-20 の 4 回で成立している（`new` 0、`revise` 2 + 6 + 3 + 3 = 14。`insight-stages.jsonl` の集計、2026-12-12）。
+
+結論: 案 B を [RFC-0084](0084-insight-revise-to-gate.md) として起票した。本 RFC は done。

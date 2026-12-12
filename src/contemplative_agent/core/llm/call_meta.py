@@ -47,6 +47,7 @@ CALLER_TEMPLATE: dict[str, str] = {
     "insight.duplicate": "insight_duplicate",
     "insight.description": "insight_description",
     "insight.skill_extract": "insight_extraction",
+    "insight.revise": "insight_revision",
     "stocktake.description_audit": "stocktake_description",
     "dialogue.peer": "dialogue",
 }

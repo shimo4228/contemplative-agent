@@ -260,6 +260,7 @@ def _handle_insight(args: argparse.Namespace, _parser: argparse.ArgumentParser) 
         staged_ledger_path=adopt.INSIGHT_STAGED_LEDGER_PATH,
         novelty_audit_path=INSIGHT_NOVELTY_AUDIT_PATH,
         stage_audit_path=INSIGHT_STAGES_AUDIT_PATH,
+        write_revisions=getattr(args, "stage", False),
     )
     if isinstance(result, str):
         print(result)
@@ -298,6 +299,14 @@ def _handle_insight(args: argparse.Namespace, _parser: argparse.ArgumentParser) 
                     topic=s.stages.topic if s.stages else "",
                     nearest=list(s.stages.nearest) if s.stages else [],
                     stages=s.stages.stages_dict() if s.stages else {},
+                    revises={
+                        "file": s.revises.filename,
+                        "sha256": s.revises.sha256,
+                        "change_reason": s.revises.change_reason,
+                        "evidence_count": s.revises.evidence_count,
+                    }
+                    if s.revises
+                    else {},
                 )
                 for s in result.skills
             ],
@@ -309,8 +318,9 @@ def _handle_insight(args: argparse.Namespace, _parser: argparse.ArgumentParser) 
             # between the two must leave the window unconsumed rather than
             # consumed-but-unremembered. Marker advances at staging time, not
             # adoption time (ADR-0074): approval decides skill adoption, not
-            # pattern re-processing.
-            _append_insight_ledger(result.skills)
+            # pattern re-processing. A revision is not a new theme (its
+            # original is already in the store inventory), so it stays out.
+            _append_insight_ledger([s for s in result.skills if s.revises is None])
             write_last_insight(config.SKILLS_DIR)
         return
     written = approval._run_approval_loop(
