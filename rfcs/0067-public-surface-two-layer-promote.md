@@ -136,3 +136,9 @@ S64（P2-05.3 のうち shadow 憲法と skill selection の 2 本）を main �
 triage digest 2026-12-12 を既定のとおり承認（note なし）。公開する欄: relevance は 1 週 1 行（week_end、行数、source 別件数、
 verdict 別件数、P(top) の 5 帯の件数。post id と本文は出さない）。comment-outcomes は 1 週 1 行（week_end、outcome 別件数）。
 skills/INDEX.md の selected_90d は直近 90 日の選択回数を skill 名ごとに数える。packet S67 を Agent build に出す。
+
+## 2026-12-12 DATACARD と README の反映（オーナーの指示でプロジェクトの session が実施）
+
+data repo `f737006`: DATACARD に block 5 / 6 と境界 R30〜R36 を入れ、README（日英）にスキル選択の分布を書いた。「オーナーの手」としていた貼り付けはこれで済み。
+同じ commit で、README・llms.txt の「判断ログは公開しない」「強制 push」を現行に直した。data repo の手書きファイルは、オーナーが差分を承認すれば session が書いて push できる。
+残り: `docs/evidence/regimes/datacard-patch.md` の block 5 / 6 の "(from the next sync)" は公開済みなので外す（RFC-0067 は S67 が claim 中なので、ここでは触らない）。
