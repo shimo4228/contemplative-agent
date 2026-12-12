@@ -24,7 +24,7 @@ alignment: repair
 
 完了: 上の各行が済み、runbook に日付がある。
 
-- P1-10.9（RFC-0068 から移した、2026-11-07）: `docs/runbooks/credential-rotation.md` の Moltbook 行を差し替える。オーナーの操作。
+- P1-10.9（RFC-0068 から移した、2026-11-07）: 済（2026-12-09 `7ec1d8f7`、`docs/runbooks/credential-rotation.md` の Moltbook 行の差し替え）。鍵の回転は、紛失したときか漏れた疑いがあるときだけ、その手順書で行う。
 
 ## 2026-11-04 triage 照合 (by: judge)
 
@@ -115,3 +115,7 @@ triage digest 2026-12-09 を推奨どおり承認: (1) P1-10.9 — `docs/runbook
 verdict: dead-band
 
 照合先はオーナーの開始の一言（12-09 の著者回答）。この session では無かった。
+
+## 2026-12-12 著者回答 (by: owner)
+
+Moltbook 鍵の実際の回転は残りの作業から外す。12-09 の著者回答の欄が「オーナーの操作として残る（期日なし）」と書いた分。漏洩の記録は無く、2026-10-31 の所在の点検（`docs/runbooks/credential-rotation.md`）でも私的 backup の履歴に鍵のファイルは無かった。回転は、紛失したときか漏れた疑いがあるときだけ行う。残りの行は P2-04.5 / P2-04.19 / P2-04.22 / P1-07.11 / P0-05.10 で、hold のまま。
