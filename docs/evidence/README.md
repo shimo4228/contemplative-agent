@@ -76,6 +76,7 @@ ADR の決定を裏付ける測定・監査・実験の成果物。
 | `rfc-0047/` | RFC-0047 evidence — face 改善ループの型と face 台帳（2026-09-26 snapshot の凍結） | RFC-0047 |
 | `rfc-0051-path-rewrites.md` | RFC-0051 path rewrites in frozen evidence | RFC-0051 |
 | `rfc-0054/` | Injection-ablation summary (2026-10-22): the injection changes the output, the content is not carried | RFC-0054 |
+| `rfc-0055/` | Amendment 4, four weeks on — descriptive readings (c)(d)(e) before / after (RFC-0055 S66) | RFC-0055 |
 | `rfc-0066/` | RFC-0066 — revise 提案の改訂本文（2026-11-04、一回限り） | RFC-0066 |
 | `rfc-0071/` | Source-pattern age of selected skills — reading 2026-11-11 (RFC-0071 P3-01.3) | RFC-0071 |
 | `rfc-0079/` | Uncovered-probe summary (2026-11-20): selected skills mostly show in neither arm, and mostly do not fit the post | RFC-0079 |
