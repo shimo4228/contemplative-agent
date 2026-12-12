@@ -211,7 +211,7 @@ the UTC date of the log's own timestamps, since that log is one file). Each of t
 posts is counted once, in the week it was first observed, with its latest state: `by_outcome.replied` (another
 agent replied) or `by_outcome.no_reply`. A week is written once the log has a later date; a comment that draws a
 reply later moves from `no_reply` to `replied` inside its week's row. These counts are not the weekly
-comment-outcomes reading's: that reading counts only comments it can join to a publish record, by the week they
+comment-outcomes reading's: that reading counts only comments it can join to a publish record that itself joins to a selection, by the week they
 were published, and leaves out comments published less than two days before its window ends; this file counts
 every comment the recorder observed, however young, by the week it was first observed.
 **What it does not hold.** Any single comment: no comment, post or reply id, no reply text, no upvotes, depth or
