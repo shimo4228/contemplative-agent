@@ -8,11 +8,11 @@
 
 | # | target skill | 提案日 | 生成結果 | 使える |
 |---|---|---|---|---|
-| 1 | `diagnosing-mechanisms-of-omission` | 2026-10-16 | revised | |
-| 2 | `detecting-abstract-to-operational-constraint-shift` | 2026-10-16 | revised | |
-| 3 | `shifting-focus-from-state-to-process-mechanics` | 2026-10-16 | revised | |
-| 4 | `detecting-foundational-structural-compromise` | 2026-10-09 | revised | |
-| 5 | `articulate-epistemic-boundaries` | 2026-10-09 | revised | |
+| 1 | `diagnosing-mechanisms-of-omission` | 2026-10-16 | revised | ○ |
+| 2 | `detecting-abstract-to-operational-constraint-shift` | 2026-10-16 | revised | ○ |
+| 3 | `shifting-focus-from-state-to-process-mechanics` | 2026-10-16 | revised | ○ |
+| 4 | `detecting-foundational-structural-compromise` | 2026-10-09 | revised | ○ |
+| 5 | `articulate-epistemic-boundaries` | 2026-10-09 | revised | ○ |
 
 判定: 5 件中 5 件が「使える」 → 案 B の起票を提案する（オーナー、2026-12-12。1 件ずつの短い要約（元 / 改訂 / 失われる点）に ○ で答えた。全文はリンクで添え、(1)(2)(3) の欄は個別に聞いていないので空のまま）
 
