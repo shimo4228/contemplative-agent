@@ -165,11 +165,11 @@ report の項目の欄）:
   保存する。推奨が却下の項目は `rec_reason_code` も埋める（空だとその項目だけ未完了で残る）。推奨を
   書けない項目は `recommendation` を空にする — 選択欄も空で始まり、人間が選ぶまで承認できない
 - **説明・推奨・裁定を記録する**（Step 7 の per-item 記録）。推奨と裁定の一致率は
-  `choice=chosen` の行だけで読む（`preset` の行は定義上一致するので、触られなかった件数として別に
-  数える）。`preset` が全件の週が続いたら、それは実効フィルタ = Claude 化の兆候 — 保存済み推奨ログを
+  「オーナーが推奨を変えなかった割合」として読み、触られなかった件数（census の `untouched`）を横に置く。
+  ~100% で推移し続けたら、それは実効フィルタ = Claude 化の兆候 — 保存済み推奨ログを
   遡って偏りを 1 回監査する（RFC-0010 Review-when）
 
-**選択肢は 3 つ — 承認 / 却下 / 保留（`options` の値 `adopt` / `reject` / `hold`）。insight 区分だけは
+**選択肢は 3 つ — 承認 / 却下 / 保留（`options` の値 `adopt` / `reject` / `hold`）。insight と revision の区分だけは
 2 つ — 承認 / 却下。**
 「判断材料が足りない」は保留の正当な理由で、**保留を選ぶのに説明を求めない**。分からないまま
 承認させるのがこのゲートの最大の失敗様式。insight は承認も却下も可逆（採用は後で archive
@@ -298,7 +298,7 @@ python3 scripts/pipeline_audit.py --log "$MOLTBOOK_HOME/logs/pipeline-metrics.js
 ### Step 1d. ゲート report — 1 枚に載せ、1 回の承認で受ける
 
 Step 1c〜6g の裁定はすべて、1 週 1 枚の Artifact report（`${CLAUDE_SKILL_DIR}/templates/gate.html`）に
-項目として載せる。人間は report を 1 回読み、全項目を選び、「この裁定で承認」を押す。report の db は
+項目として載せる。人間は report を 1 回読み、推奨と違う項目を変え、「この裁定で承認」を押す。report の db は
 owner だけが書ける（公開の `capabilities` の `write: "owner"`）ので、`meta/approval` の行は owner が
 押した記録そのもの。セッションは承認の後に、各 Step の手順どおりに実行する。Step 0 で承認より先に出すもの（欠報、
 途中死、❌、watchdog silent）は `alert` 群として report の先頭に置く。
@@ -443,7 +443,9 @@ staging ファイルの直接削除は ADR-0012 の auditable-CLI 原則に反�
 
 採用は `--adopt-names` の FILE に改訂のファイル名、`--archive-names` の FILE に
 `<revises.file> superseded-by <改訂のファイル名>` を書き、**新規の採用と同じ 1 回の実行**に含める。組が欠ける、または
-元が改訂の後に変わっていれば、`adopt-staged` は exit 2 で何も動かさない。却下は `--reject-names`（または
+元が改訂の後に変わっていれば、`adopt-staged` は exit 2 で何も動かさない（フラグなしの対話の `adopt-staged` も、
+改訂が staged にある週は exit 2）。`--archive-names` に渡せる FILE は 1 つなので、Step 6c の退役候補と同じ週は
+1 つの FILE にまとめ、改訂を採用する元の skill は退役の行を消して組の行だけを残す。却下は `--reject-names`（または
 `--reject-rest`）で、元はそのまま残る。
 
 **identity.md が staged にある場合**（ADR-0091 の月次 staging）: 同じ adopt-staged 経路で
@@ -491,7 +493,7 @@ script header に未反映かは、当週の src/ + scripts/ commit を gate が
 2. **identity deferred（IDENTITY_STAGING_BUSY / IDENTITY_INSIGHT_PENDING /
    IDENTITY_STAGING_RACE）** — 既定は翌週の自動再試行に任せる（due は持続する）。無人の起動ではこの既定だけを取る。承認の後に
    `distill-identity --stage` を回すと、staged の identity は今週の report に載らず次の週の report を待ち、
-   その間 ADR-0074 のガードが次の insight run を止める。人間がいる対話のゲートで今週拾うなら、staging が空の週に限り report を
+   その間 ADR-0074 のガードが次の insight run を止める。人間がいる対話のゲートで今週拾うなら、staging が空か insight の候補だけの週に限り report を
    作る前に `distill-identity --stage` を回し、`identity` 群の項目にする
    identity の候補を却下するときも Step 4 と同じ経路（却下した本文は
    `$MOLTBOOK_HOME/.rejected/` に自動で残る — P1-12.2）

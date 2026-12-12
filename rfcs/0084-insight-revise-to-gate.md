@@ -1,7 +1,7 @@
 ---
 state: accepted
 state_since: 2026-12-12
-origin: gate
+origin: roadmap
 title: insight の revise 提案に改訂本文を書かせ、土曜ゲートで元の skill と置き換えられるようにする
 review-when: 改訂経路が main に入って 4 回の土曜ゲートが過ぎた、本番生成モデルが gemma4:e4b から替わる、または insight を止める
 alignment: repair
@@ -32,7 +32,9 @@ admitted-by: shimo4228 2026-12-12
 5. staging の sidecar は `revises`（元のファイル名・sha256・変更理由・観察の件数）を持つ。`adopt-staged` は、元を `--archive-names` で組にしていない改訂と、元が変わった改訂を exit 2 で拒む。archive を決めるのはその FILE だけで、sidecar からは導かない（ADR-0097 D5）。
 6. 監査は `insight-stages.jsonl` の `kind=insight_revision`（1 対象 1 行、書けなければ理由コード）。
 7. 改訂は採用前の主題の台帳（`insight-staged.jsonl`）に書かない。却下した改訂が、同じ skill への次の改訂を novelty gate で止めないようにするため。
-8. 土曜ゲートは `revision` 群（weekly-gate Step 4）。
+8. 月 1 回の identity は、staging に insight の候補だけがあるときはその横に並べて置く（`cli/staging.py::_JOINS`）。改訂がほぼ毎週 staged になるので、空を待つと回らなくなる。
+9. 書けなかった改訂のうち、次週に同じ窓を読み直すのは LLM が答えなかったときだけ。
+10. 土曜ゲートは `revision` 群（weekly-gate Step 4）。
 
 ### 消費計画と撤去条件
 

@@ -17,7 +17,7 @@
      "dup",
      "staged"
     ],
-    "note": "novelty gate（batch 前絞り）→名乗り→本文/desc/name→抽出後の重複判定。new・distinct のみ通過、両段 fail-open（ADR-0111）。既知集合=採用済み skill+直近 12 週の staged 台帳（ADR-0074 追補）。"
+    "note": "novelty gate→名乗り→本文/desc/name→重複判定。new・distinct だけ新規へ、revise は改訂本文へ（RFC-0084）。両段 fail-open（ADR-0111）。既知=採用済み+直近 12 週の台帳。"
    },
    {
     "id": "gate-path",
@@ -244,6 +244,12 @@
    "to": "extract",
    "label": "new のみ",
    "variant": "emphasis"
+  },
+  {
+   "id": "naming-staged",
+   "from": "naming",
+   "to": "staged",
+   "label": "revise → 改訂本文"
   },
   {
    "id": "extract-dup",

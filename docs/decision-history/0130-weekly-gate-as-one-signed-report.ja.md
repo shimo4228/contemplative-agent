@@ -30,6 +30,13 @@ governance
 
 1. 1 週のゲートの判断は全部、`.claude/skills/weekly-gate/templates/gate.html` から作る **1 枚の Artifact report**（artifact の `db` store）に載せ、harness の `harness-stocktake` の report の契約で公開する。1 判断 1 項目、Step 1b の順を項目の欄にし、Step 0 の警告を選択肢の無い群として先頭に置き、キューの全件を載せる。オーナーは 1 回読み、全項目を選び、署名欄に名前を打ち、承認を 1 回押す。セッションはその後に実行し、結果を書き戻し、Step 7 で閉じる
 2. **既定の選択を置かない。** 全項目は空で始まり、全項目に選択があり、要る却下に理由コードがあり、要る選択に note があり、署名が空でないときだけ承認ボタンが押せる。推奨は証拠と別の枠に出す
+
+   > **注記（2026-12-12）: オーナーの指示で反転した**（「weekly-gateは推奨を最初から選んだ状態にしといて」、続けて
+   > 「スキル改訂以外の推奨も含めてだよ」）。全項目が推奨を選んだ状態で開き、オーナーは違うものだけ変える。
+   > Alternatives に書いた代償は残る: 触らなかった項目は推奨どおりに通る。そのためページは項目ごとに
+   > `source: preset` か `chosen` を保存し、`gate_item` が `choice` として持ち、census は触られなかった件数を一致率の
+   > 横に出す。一致率は「オーナーが推奨をどれだけ変えないか」の読みになる。推奨の無い項目は空で始まる。
+
 3. **署名**は `meta/approval.approver`、人間がページで打つ。セッションはそれを変えずに names FILE の `# approver:` 行と各 `gate_item` 行の `approver` に写す。実行の前に `docs/GOVERNANCE.md` の `Accountable operator:` 行と `Registered approver:` 行に照らし、空か登録名でなければ何も実行しない
 4. `gate_item` の `recommendation` は項目から、`decision` は store の人間の選択から取る。一致率は両側を保つ
 5. 無人の起動は report を公開し、件数・URL・1 行タイトルの Slack を 1 通送る。承認は人間が次にセッションで話したときに実行する。ボタンはセッションを起こさない

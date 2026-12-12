@@ -221,6 +221,16 @@ def test_v2_identity_due_but_staging_busy_defers(tmp_path: Path):
     assert "IDENTITY_STAGING_BUSY" in _chain_reasons(env)
 
 
+def test_v2b_identity_joins_a_batch_that_is_only_insight(tmp_path: Path):
+    """RFC-0084: a skill revision is staged most weeks; waiting for empty never ends."""
+    env = _make_env(tmp_path, approval_audit_lines=[_identity_line(40)], staged_metas=1)
+    sidecar = Path(env["MOLTBOOK_HOME"]) / ".staged" / "insight-0.md.meta.json"
+    sidecar.write_text('{"command": "insight"}\n', encoding="utf-8")
+    proc = _run(env, LIVE_END_DATE)
+    assert proc.returncode == 0, proc.stderr
+    assert [e["result"] for e in _stage_events(env, "identity")] == ["ok"]
+
+
 def test_v3_missing_approval_audit_abstains_and_the_chain_survives(tmp_path: Path):
     env = _make_env(tmp_path, approval_audit_lines=None)
     proc = _run(env, LIVE_END_DATE)

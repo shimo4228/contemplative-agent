@@ -263,12 +263,17 @@ class InsightResult:
         non-fault reason, and it is the presentation layer that would report a
         future second verdict as a fault.
         """
-        return sum(
-            c
-            for tally in (self.abstained, self.revision_abstained)
-            for reason, c in tally.items()
-            if reason in FAULT_ABSTAIN_REASONS
-        )
+        return sum(c for reason, c in self.abstained.items() if reason in FAULT_ABSTAIN_REASONS)
+
+    @property
+    def window_unread(self) -> bool:
+        """True when the caller must keep this window for the next run.
+
+        Any cluster fault does. Of the revision reasons only ``llm_none`` does:
+        the others can repeat on the same store file every week (two files
+        under one name), and would hold the window open for good.
+        """
+        return bool(self.fault_count or self.revision_abstained[ABSTAIN_LLM_NONE])
 
 
 def _is_abstain_verdict(text: str) -> bool:
@@ -936,6 +941,7 @@ def _write_one_revision(
     if skills_dir is None or len(originals) != 1 or not slug:
         return ABSTAIN_PATH_UNRESOLVED, None, None
     path, original = originals[0]
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()  # before the minutes-long calls
     filename = f"{slug}-{date.today().strftime('%Y%m%d')}.md"
     if filename == path.name:
         # Adopt and archive of one name cannot both be asked for in one run.
@@ -981,7 +987,7 @@ def _write_one_revision(
             stages=StageReading(topic=topic, naming_kind="revise"),
             revises=Revises(
                 filename=path.name,
-                sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                sha256=digest,
                 change_reason=change_reason,
                 evidence_count=len(evidence),
             ),
@@ -1139,7 +1145,7 @@ def extract_insight(
     )
     _log_extraction_summary(result, len(batches))
 
-    if not skill_results and result.fault_count:
+    if not skill_results and result.window_unread:
         # Something broke. Keep the historical error string so the caller does
         # NOT advance the run marker — a backend outage must not consume the
         # incremental window.

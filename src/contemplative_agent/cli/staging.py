@@ -102,15 +102,36 @@ def _sparse_record_fields(item: StageItem) -> dict[str, object]:
     return {"closed_input_count": item.closed_input_count}
 
 
-def _pending_staged_count() -> int:
-    """Number of unreviewed items sitting in the staging dir.
+# RFC-0084: whose unreviewed items a command may stage beside. The monthly
+# identity runs an hour after the weekly insight, for the same Saturday gate;
+# with a skill revision staged most weeks it would otherwise never run.
+# ``scripts/value_layer_due_check.py`` mirrors this for the weekly chain.
+_JOINS: dict[str, str] = {"distill-identity": "insight"}
+
+
+def _staged_by(sidecar: Path) -> str | None:
+    """The command that staged *sidecar*; None when it cannot be read."""
+    try:
+        meta = json_mod.loads(sidecar.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return meta.get("command") if isinstance(meta, dict) else None
+
+
+def _pending_staged_count(command: str) -> int:
+    """Unreviewed items in the staging dir that *command* may not stage beside.
 
     Keyed on ``*.meta.json`` sidecars — an ``.md`` without its sidecar is an
     orphan, not a pending batch (adopt-staged pairs on the sidecar too).
     """
     if not config.STAGED_DIR.exists():
         return 0
-    return len(list(config.STAGED_DIR.glob("*.meta.json")))
+    joins = _JOINS.get(command)
+    return sum(
+        1
+        for sidecar in config.STAGED_DIR.glob("*.meta.json")
+        if joins is None or _staged_by(sidecar) != joins
+    )
 
 
 def ensure_trailing_newline(text: str) -> str:
@@ -189,7 +210,7 @@ def _refuse_if_pending(command: str) -> bool:
     Only meaningful under ``--stage``; callers gate on the flag so the
     interactive path — which never writes to the staging dir — is unaffected.
     """
-    pending = _pending_staged_count()
+    pending = _pending_staged_count(command)
     if not pending:
         return False
     print(
@@ -211,7 +232,8 @@ def _stage_results(items: list[StageItem], command: str, snapshot_path: Path | N
     staging, refuse (return ``False``) instead of wiping it — the wipe-per-
     batch semantics silently destroyed candidates that were waiting for
     human review once producers moved to scheduled runs. The invariant is
-    "staging holds at most one unreviewed batch".
+    "staging holds at most one unreviewed batch"; a command in ``_JOINS`` adds
+    its items to the named producer's batch instead of starting one.
 
     The guard + wipe + write run under a non-blocking ``flock``
     (``STAGED_LOCK_PATH``): without it the guard is a check-then-act race —
@@ -273,6 +295,16 @@ def _stage_reading_meta(item: StageItem) -> dict[str, object]:
     return out
 
 
+def _items_joined() -> int:
+    """How many items this batch is added beside; with none, clear leftovers."""
+    joined = len(list(config.STAGED_DIR.glob("*.meta.json")))
+    if not joined:
+        for old_file in config.STAGED_DIR.iterdir():
+            if old_file.is_file():
+                old_file.unlink()
+    return joined
+
+
 def _stage_results_locked(
     items: list[StageItem], command: str, snapshot_path: Path | None = None
 ) -> bool:
@@ -280,7 +312,7 @@ def _stage_results_locked(
     # Authoritative half of the invariant; producers also fast-fail before
     # their LLM work. Neither is redundant with the other — see
     # _refuse_if_pending's docstring before deleting either (T-GUARD).
-    pending = _pending_staged_count()
+    pending = _pending_staged_count(command)
     if pending:
         print(
             f"Staging holds {pending} unreviewed item(s) from a previous run"
@@ -290,12 +322,10 @@ def _stage_results_locked(
         return False
 
     config.STAGED_DIR.mkdir(parents=True, exist_ok=True)
-    for old_file in config.STAGED_DIR.iterdir():
-        if old_file.is_file():
-            old_file.unlink()
+    joined = _items_joined()
     staged_paths = []
     data_root = config.MOLTBOOK_DATA_DIR.resolve()
-    for seq, item in enumerate(items, 1):
+    for seq, item in enumerate(items, joined + 1):
         # The shared predicate, not a referent-only test: it checks the literal
         # path too, which is what makes the containment argument hold for a
         # symlinked leaf (store_paths' docstring: a second reader of "is this

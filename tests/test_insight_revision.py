@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -150,7 +151,7 @@ class TestWriteRevisions:
         with (
             patch.object(insight.StoreIndex, "build", return_value=MagicMock()),
             patch.object(insight.insight_stages, "judge_naming", return_value=verdict),
-            patch.object(insight, "_write_revisions", return_value=([], {})) as write,
+            patch.object(insight, "_write_revisions", return_value=([], Counter())) as write,
         ):
             result = insight.extract_insight(
                 ks, tmp_path / "skills", full=True, write_revisions=stage
@@ -158,6 +159,15 @@ class TestWriteRevisions:
         assert write.called is stage
         assert not isinstance(result, str)
         assert result.abstained["revise"] == 1
+
+
+@pytest.mark.parametrize(
+    ("reason", "kept"), [("llm_none", True), ("path_unresolved", False), ("body_invalid", False)]
+)
+def test_only_a_silent_model_keeps_the_window_for_next_week(reason, kept):
+    """``path_unresolved`` repeats on the same files; it must not hold the window open."""
+    result = insight.InsightResult(skills=(), revision_abstained=Counter({reason: 1}))
+    assert result.window_unread is kept
 
 
 class TestAdoptRevision:

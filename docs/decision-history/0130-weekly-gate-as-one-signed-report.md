@@ -30,6 +30,14 @@ governance
 
 1. All of a week's gate decisions go into **one Artifact report** built from `.claude/skills/weekly-gate/templates/gate.html`, backed by the artifact's `db` store, published with the harness `harness-stocktake` report contract. One item per decision, in the Step 1b order as item fields; Step 0 alerts first as a group without choices; all queue items listed. The owner reads once, chooses for every item, types their name into the signature field, and presses approve once. The session executes after that, writes each outcome back, and closes with Step 7.
 2. **No default choice.** Every item starts empty; the approve button is enabled only when every item has a choice, every rejection that needs one has a reason code, every choice that needs a note has one, and the signature is not empty. The recommendation is shown in its own box, apart from the evidence.
+
+   > **Note (2026-12-12): reversed on the owner's instruction** ("weekly-gate は推奨を最初から選んだ状態にしといて", then
+   > "スキル改訂以外の推奨も含めてだよ"). Every item now opens with its recommendation selected and the owner changes
+   > only what they disagree with. The cost named under Alternatives stands: an untouched item passes as recommended.
+   > The page therefore stores `source: preset` or `chosen` per item, `gate_item` carries it as `choice`, and the census
+   > prints the untouched count beside the agreement rate, which now reads as how often the owner overrides.
+   > An item without a recommendation still starts empty.
+
 3. The **signature** is `meta/approval.approver`, typed by the human in the page. The session copies it unchanged to the names FILE's `# approver:` line and to every `gate_item` row's `approver`. Before executing, the session checks the signature against the `Accountable operator:` and `Registered approver:` lines of `docs/GOVERNANCE.md`; an empty or unregistered signature means nothing runs.
 4. `gate_item` takes `recommendation` from the item and `decision` from the human's choice in the store, so the agreement rate keeps both sides.
 5. The unattended run publishes the report and sends one Slack message with the count, the URL and one-line titles. Approval is acted on when the human next speaks in the session; the button does not wake it.

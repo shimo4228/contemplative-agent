@@ -208,7 +208,8 @@ REGISTRY: tuple[Entry, ...] = (
     Entry("pipeline-metrics.jsonl", "ADR-0085", category="event",
           enum_fields=("event", "category", "recommendation", "decision"),
           numeric_fields=("insight_adopted", "insight_rejected", "deadcode_deleted",
-                          "deadcode_whitelisted", "skills_archived")),
+                          "deadcode_whitelisted", "skills_archived",
+                          "revision_adopted")),
     # ``temperature`` is registered on the two judgment logs whose sampling
     # regime changed mid-history (novelty judge 2026-09-19, RFC-0042; skill
     # selector 2026-09-20, RFC-0044): the distribution line then shows how many

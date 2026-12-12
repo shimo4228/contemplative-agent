@@ -154,6 +154,38 @@ class TestDistillIdentityPendingGuard:
         assert "adopt-staged" in capsys.readouterr().out
 
 
+class TestIdentityJoinsTheInsightBatch:
+    """RFC-0084: revisions are staged most weeks, and the monthly identity shares that gate."""
+
+    def _stage(self, tmp_path, command, name):
+        from contemplative_agent.cli.staging import StageItem, _stage_results
+
+        with (
+            patch("contemplative_agent.adapters.moltbook.config.STAGED_DIR", tmp_path / ".staged"),
+            patch("contemplative_agent.adapters.moltbook.config.MOLTBOOK_DATA_DIR", tmp_path),
+            patch("contemplative_agent.cli.approval.AUDIT_LOG_PATH", tmp_path / "audit.jsonl"),
+        ):
+            return _stage_results([StageItem(name, "body", tmp_path / name)], command=command)
+
+    def test_identity_is_added_after_the_insight_items(self, tmp_path):
+        assert self._stage(tmp_path, "insight", "a.md")
+        assert self._stage(tmp_path, "distill-identity", "identity.md")
+        metas = {
+            p.name.removesuffix(".md.meta.json"): json.loads(p.read_text())["seq"]
+            for p in (tmp_path / ".staged").glob("*.meta.json")
+        }
+        assert metas == {"a": 1, "identity": 2}
+
+    @pytest.mark.parametrize(
+        ("first", "second"),
+        [("distill-identity", "distill-identity"), ("distill-identity", "insight")],
+    )
+    def test_nothing_else_joins(self, tmp_path, first, second):
+        assert self._stage(tmp_path, first, "first.md")
+        assert not self._stage(tmp_path, second, "second.md")
+        assert (tmp_path / ".staged" / "first.md").exists()
+
+
 class TestAmendConstitutionPendingGuard:
     def _run(self, tmp_path, *, prefill):
         staged_dir = tmp_path / ".staged"

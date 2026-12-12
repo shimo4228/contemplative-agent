@@ -199,7 +199,7 @@ class TestStagingHardeningCodexR20260709:
             patch("contemplative_agent.cli.approval.AUDIT_LOG_PATH", tmp_path / "audit.jsonl"),
         ):
             _handle_adopt_staged(args, MagicMock())
-            assert _pending_staged_count() == 0
+            assert _pending_staged_count("insight") == 0
         assert (staged_dir / "bad.md.meta.json.invalid").exists()
         assert not (staged_dir / "bad.md.meta.json").exists()
         assert "Quarantined" in capsys.readouterr().out

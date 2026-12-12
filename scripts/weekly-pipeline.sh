@@ -1012,10 +1012,11 @@ import json, sys
 data = json.load(open(sys.argv[1]))
 print(str(data['identity']['due']).lower(),
       str(data['constitution']['due']).lower(),
-      data['staging_pending'])
+      data['staging_pending'],
+      data['staging_blocks_identity'])
 " "$VALUE_LAYER_JSON" 2>/dev/null || echo "")
             if [[ -n "$vl_reading" ]]; then
-                read -r vl_identity_due vl_constitution_due vl_staging_pending <<< "$vl_reading"
+                read -r vl_identity_due vl_constitution_due vl_staging_pending vl_staging_blocks <<< "$vl_reading"
                 audit stage_result stage=valuelayer result=ok \
                     identity_due="$vl_identity_due" \
                     constitution_due="$vl_constitution_due" \
@@ -1042,7 +1043,9 @@ except Exception:
                     elif ! identity_window_ok; then
                         defer_identity IDENTITY_WINDOW_TOO_SHORT \
                             agent_gap_minutes="$AGENT_GAP_MINUTES"
-                    elif [[ "$vl_staging_pending" != "0" ]]; then
+                    elif [[ "$vl_staging_blocks" != "0" ]]; then
+                        # Insight's items do not block: identity joins that
+                        # batch (RFC-0084, cli/staging.py::_JOINS).
                         defer_identity IDENTITY_STAGING_BUSY
                     else
                         echo "[$RUN_ID] stage 5b: identity distill (interval elapsed)"

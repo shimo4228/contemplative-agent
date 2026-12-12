@@ -402,7 +402,10 @@ def _render_gates(readings: list[Reading]) -> list[str]:
         "",
     ]
     if g["agreement"]:
-        rows = [{k: r[k] for k in ("category", "agree", "n", "agreement")} for r in g["agreement"]]
+        rows = [
+            {k: r[k] for k in ("category", "agree", "n", "untouched", "agreement")}
+            for r in g["agreement"]
+        ]
         lines += [
             "recommendation == decision (rate with Wilson 95% interval; fewer than ten items "
             "print counts only):",

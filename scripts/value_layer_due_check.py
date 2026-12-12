@@ -12,7 +12,7 @@ pipeline:
   ran (``stage``/``direct``) and ignores every ``stage-adopted*`` row — a
   gate deciding on 08-08 an item generated on 07-01 must not restart the
   clock, whatever it decided (T-HELD-IDENTITY-CADENCE).  The pipeline stages
-  a fresh candidate only when this is due AND staging is empty; adoption
+  a fresh candidate only when this is due AND staging holds nothing but insight items; adoption
   stays at the Saturday gate.
 - ``constitution``: days since the last *adopted* amendment
   (``decision="approved"``) plus the pattern-count delta since then.
@@ -20,6 +20,9 @@ pipeline:
   (ADR-0090 / docs/runbooks/constitution-amendment.md), never automated.
 - ``staging_pending``: unreviewed ``*.meta.json`` sidecars in staging, so
   the caller can respect the one-unreviewed-batch invariant (ADR-0074).
+- ``staging_blocks_identity``: how many of those the identity distill may not
+  stage beside, i.e. all but ``insight``'s (RFC-0084; the rule is
+  ``cli/staging.py::_JOINS``).
 - ``rules`` (only with ``--rules-dir``): file count, newest mtime, counts of
   what could not be checked (unreadable / empty), and the deterministic
   structural check over ``rules/*.md``.  ADR-0097 D2 retired ``rules-distill``
@@ -468,6 +471,7 @@ def build_reading(
     audit_records: list[dict],
     patterns: list[dict] | None = None,
     staging_pending: int,
+    staging_blocks_identity: int = 0,
     as_of: str,
     identity_interval_days: int,
     amendment_interval_days: int,
@@ -538,6 +542,7 @@ def build_reading(
         "identity": identity,
         "constitution": constitution,
         "staging_pending": staging_pending,
+        "staging_blocks_identity": staging_blocks_identity,
         "malformed_audit_lines": malformed,
         "reasons": reasons,
     }
@@ -590,6 +595,18 @@ def _count_staged(path: Path) -> int:
     return len(list(path.glob("*.meta.json")))
 
 
+def _count_blocking_identity(path: Path) -> int:
+    """Sidecars not staged by ``insight``; an unreadable one blocks."""
+    blocking = 0
+    for sidecar in path.glob("*.meta.json") if path.is_dir() else ():
+        try:
+            meta = json.loads(sidecar.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            meta = None
+        blocking += not (isinstance(meta, dict) and meta.get("command") == "insight")
+    return blocking
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--audit", type=Path, required=True, help="ADR-0012 logs/audit.jsonl")
@@ -640,6 +657,7 @@ def main(argv: list[str] | None = None) -> int:
         reading = build_reading(
             audit_records=audit_records,
             staging_pending=_count_staged(args.staged_dir),
+            staging_blocks_identity=_count_blocking_identity(args.staged_dir),
             as_of=args.as_of,
             identity_interval_days=args.identity_interval_days,
             amendment_interval_days=args.amendment_interval_days,

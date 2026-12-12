@@ -379,7 +379,11 @@ def gate_decisions(pm: pd.DataFrame) -> list[dict]:
     item_days = _day(items) if not items.empty else pd.Series(dtype=object)
     out = []
     for day, g in rec.groupby(_day(rec), sort=True):
+        # An adopted revision is one ruling but sits in two of the counts: its
+        # own adoption and the archive of its original (RFC-0084).
         total = int(sum(_num(g, f).sum() for f in GATE_DECISION_FIELDS))
+        if "revision_adopted" in g:
+            total -= int(_num(g, "revision_adopted").sum())
         out.append(
             {
                 "date": str(day),
@@ -396,9 +400,9 @@ def gate_agreement(pm: pd.DataFrame) -> list[dict]:
     ``category=roadmap`` rows carry the option letter in both fields (``A|B|C``),
     the others adopt / reject / hold; either way the two are compared as text.
     A row missing either side is not counted — it is neither agreement nor
-    disagreement. Nor is a ``choice=preset`` row: the gate page opens with the
-    recommendation selected (2026-12-12), so an untouched item agrees by
-    construction. Rows from before that carry no ``choice`` and all count. The rate is printed with its interval (P2-01.9); under ten
+    disagreement. The gate page opens with the recommendation selected
+    (2026-12-12), so ``untouched`` counts the agreeing rows nobody changed
+    (``choice=preset``): the rate then says how often the owner overrides. The rate is printed with its interval (P2-01.9); under ten
     rows only the counts are.
     """
     need = {"event", "category", "recommendation", "decision"}
@@ -407,26 +411,27 @@ def gate_agreement(pm: pd.DataFrame) -> list[dict]:
     items = pm[(pm["event"] == "gate_item")].dropna(subset=["recommendation", "decision"])
     items = items[items["recommendation"].astype(str) != "closed"]
     items = items[items["decision"].astype(str) != "closed"]
-    if "choice" in items:
-        items = items[items["choice"] != "preset"]
     if items.empty:
         return []
     items = items.assign(
         cat=items["category"].map(short),
         agree=items["recommendation"].astype(str) == items["decision"].astype(str),
+        untouched=items["choice"] == "preset" if "choice" in items else False,
     )
     rows = []
     for cat, g in sorted(items.groupby("cat"), key=lambda kv: kv[0]):
-        rows.append(_agreement_row(str(cat), int(g["agree"].sum()), len(g)))
-    rows.append(_agreement_row("(all)", int(items["agree"].sum()), len(items)))
+        rows.append(_agreement_row(str(cat), g))
+    rows.append(_agreement_row("(all)", items))
     return rows
 
 
-def _agreement_row(category: str, agree: int, n: int) -> dict:
+def _agreement_row(category: str, rows: pd.DataFrame) -> dict:
+    agree, n = int(rows["agree"].sum()), len(rows)
     return {
         "category": category,
         "agree": agree,
         "n": n,
+        "untouched": int(rows["untouched"].sum()),
         "agreement": format_rate(agree, n),
         "review_when": n >= MIN_DENOMINATOR and agree / n >= AGREEMENT_REVIEW_WHEN,
     }
@@ -465,7 +470,7 @@ def gate_bundles(pm: pd.DataFrame, audit: pd.DataFrame, staged: pd.DataFrame) ->
 
     A gate is a day with a ``gate_record``. Its bundle is everything the two
     item-level logs hold in ``(previous gate day, this gate day]`` — ``staged``
-    from ``insight-staged.jsonl`` rows, ``adopted`` / ``rejected`` from the
+    from ``insight-staged.jsonl`` rows (new themes; a revision writes none), ``adopted`` / ``rejected`` from the
     ``insight`` audit rows, ``archived`` from the skill-retirement sources. No
     writer is added: the bundle is a join. Where ``gate_record`` states the same
     count (``insight_adopted`` / ``insight_rejected`` / ``skills_archived``) and

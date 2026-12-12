@@ -89,6 +89,7 @@ const OUTCOME = { applied: "実行済み", pending: "未決", skipped: "見送�
 const decides = i => Array.isArray(i.options) && i.options.length > 0;
 
 let db = null, items = [], decisions = {}, run = {}, approval = null;
+const local = {}; // この画面で選んだ裁定。届いた snapshot がそれより古ければ、こちらを残す
 const pendingNotes = new Map();
 const unsaved = new Set(); // 保存に失敗した裁定。残っている間は承認しない
 const $ = id => document.getElementById(id);
@@ -224,9 +225,10 @@ function card(i) {
 }
 
 async function save(id, body, rerender) {
-  decisions[id] = body;
+  body = { ...body, updated_at: new Date().toISOString() };
+  decisions[id] = local[id] = body;
   if (rerender) render(); else refresh();
-  try { await db.doc("decisions/" + id).set({ ...body, updated_at: new Date().toISOString() }); unsaved.delete(id); return true; }
+  try { await db.doc("decisions/" + id).set(body); if (local[id] === body) unsaved.delete(id); return true; }
   catch (e) { unsaved.add(id); $("state").textContent = "保存できませんでした（" + (e && e.code) + "）。このページの編集権限を確かめてください。"; return false; }
 }
 
@@ -251,7 +253,9 @@ $("approve").onclick = async () => {
   const fail = e => { clearTimeout(timer); loadError = "ゲートのデータを読めませんでした（" + ((e && e.code) || "error") + "）。開き直してください。"; renderBar(); };
   $("list").addEventListener("focusout", () => setTimeout(() => { if (stale && !editing()) refresh(); }, 0));
   db.collection("items").orderBy("order").onSnapshot(s => { clearTimeout(timer); items = s.docs.map(d => ({ id: d.id, ...d.data() })); refresh(); }, fail);
-  db.collection("decisions").onSnapshot(s => { decisions = Object.fromEntries(s.docs.map(d => [d.id, d.data()])); decisionsLoaded = true; refresh(); }, fail);
+  db.collection("decisions").onSnapshot(s => { decisions = Object.fromEntries(s.docs.map(d => [d.id, d.data()]));
+    for (const [id, b] of Object.entries(local)) if (!(decisions[id] && decisions[id].updated_at >= b.updated_at)) decisions[id] = b;
+    decisionsLoaded = true; refresh(); }, fail);
   db.doc("meta/run").onSnapshot(s => { run = s.exists ? s.data() : {}; refresh(); }, fail);
   db.doc("meta/approval").onSnapshot(s => { approval = s.exists ? s.data() : null; refresh(); }, fail);
 })();
