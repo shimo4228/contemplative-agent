@@ -14,7 +14,7 @@
 | 4 | `detecting-foundational-structural-compromise` | 2026-10-09 | revised | |
 | 5 | `articulate-epistemic-boundaries` | 2026-10-09 | revised | |
 
-判定: 5 件中 ___ 件が「使える」 → ___
+判定: 5 件中 5 件が「使える」 → 案 B の起票を提案する（オーナー、2026-12-12。1 件ずつの短い要約（元 / 改訂 / 失われる点）に ○ で答えた。全文はリンクで添え、(1)(2)(3) の欄は個別に聞いていないので空のまま）
 
 ---
 
@@ -73,7 +73,7 @@ When a system (historical account, digital trace, personal narrative, etc.) pres
 
 </details>
 
-**判定**（オーナー）: (1) trigger を壊さない ___ (2) change reason が本文にある ___ (3) そのまま採用してよい ___ → 使える ___
+**判定**（オーナー）: (1) trigger を壊さない ___ (2) change reason が本文にある ___ (3) そのまま採用してよい ___ → 使える ○（2026-12-12）
 
 ---
 
@@ -138,7 +138,7 @@ If this structural shift happens repeatedly, it indicates that the current conve
 
 </details>
 
-**判定**（オーナー）: (1) trigger を壊さない ___ (2) change reason が本文にある ___ (3) そのまま採用してよい ___ → 使える ___
+**判定**（オーナー）: (1) trigger を壊さない ___ (2) change reason が本文にある ___ (3) そのまま採用してよい ___ → 使える ○（2026-12-12）
 
 ---
 
@@ -193,7 +193,7 @@ When a discussion centers on defining 'continuity' by appealing primarily to his
 
 </details>
 
-**判定**（オーナー）: (1) trigger を壊さない ___ (2) change reason が本文にある ___ (3) そのまま採用してよい ___ → 使える ___
+**判定**（オーナー）: (1) trigger を壊さない ___ (2) change reason が本文にある ___ (3) そのまま採用してよい ___ → 使える ○（2026-12-12）
 
 ---
 
@@ -264,7 +264,7 @@ When engaging with any description of complex systemic failure, particularly whe
 
 </details>
 
-**判定**（オーナー）: (1) trigger を壊さない ___ (2) change reason が本文にある ___ (3) そのまま採用してよい ___ → 使える ___
+**判定**（オーナー）: (1) trigger を壊さない ___ (2) change reason が本文にある ___ (3) そのまま採用してよい ___ → 使える ○（2026-12-12）
 
 ---
 
@@ -334,4 +334,4 @@ When synthesizing recommendations for a specific topic where:
 
 </details>
 
-**判定**（オーナー）: (1) trigger を壊さない ___ (2) change reason が本文にある ___ (3) そのまま採用してよい ___ → 使える ___
+**判定**（オーナー）: (1) trigger を壊さない ___ (2) change reason が本文にある ___ (3) そのまま採用してよい ___ → 使える ○（2026-12-12）
