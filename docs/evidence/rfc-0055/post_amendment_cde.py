@@ -12,18 +12,23 @@ Readings (descriptive only; nothing here decides anything):
 (c) Environmental response rate, counted per published comment (not per injected skill, so
     one reply counts once). Population: ``kind == "publish"`` rows of
     ``logs/skill-selection-<day>.jsonl`` with a ``comment_id`` (a comment that was actually
-    published), placed in a window by the row's ``ts``. Joined by ``comment_id`` to the
-    ``comment_state`` rows of ``logs/comment-outcomes.jsonl`` (the same join as
-    ``core/comment_outcomes.read_comment_outcomes``; ``reply`` rows, which hold the b64
-    bodies, are never opened). Denominator = observed comments (a ``comment_state`` row
-    exists); a comment the recorder never saw is excluded and counted, as in that reader.
+    published), placed in a window by the row's ``ts``. Joined by ``comment_id`` only to the
+    ``comment_state`` rows of ``logs/comment-outcomes.jsonl`` (``reply`` rows, which hold the
+    b64 bodies, are never opened). This is the comment_id -> comment_state step of
+    ``core/comment_outcomes.read_comment_outcomes`` alone; unlike that reader it does not
+    require a joined ``selection`` row, windows by the publish row's ``ts`` rather than the
+    file date, and cuts immaturity at (last outcome row - 48 h) rather than (until - 2 days).
+    Denominator = observed comments (a ``comment_state`` row exists); a comment the recorder
+    never saw is excluded and counted, and its share is printed.
     Two variants:
       - equal exposure (H48): the comment is observed, and replied, only by state rows written
         within 48 h of its publish ``ts``; publishes newer than (last outcome row - 48 h) are
         dropped as immature. Both windows get the same 48 h to draw a reply.
       - latest state: the newest ``comment_state`` row decides (``read_comment_outcomes``'
         rule); the same immaturity cut. Pre-window comments had ~4 more weeks to be observed.
-    Each is shown for all comments and split by top-level (no ``parent_comment_id``) vs reply.
+    Each is shown for all comments and split by the publish row's ``parent_comment_id``:
+    top-level (key present, empty), reply (key present, set), unknown (key absent — publish
+    rows carry the key only from 2026-10-03T09:01:53Z, so only the context window has these).
 
 (d) Identity distance: the live writer's rows in ``logs/identity-drift.jsonl`` (cosine of each
     staged candidate to the identity live at staging, nomic-embed-text) joined to the
@@ -119,20 +124,24 @@ def reading_c(logs: Path) -> list[str]:
     for seq in states.values():
         seq.sort()
 
-    publishes: list[tuple[dt.datetime, str, bool]] = []
+    publishes: list[tuple[dt.datetime, str, str]] = []
     for path in sorted(logs.glob("skill-selection-*.jsonl")):
         for row in _jsonl(path):
             cid = row.get("comment_id")
             if row.get("kind") == "publish" and isinstance(cid, str) and cid:
-                publishes.append((_ts(row["ts"]), cid, bool(row.get("parent_comment_id"))))
+                if "parent_comment_id" not in row:
+                    kind = "unknown"
+                else:
+                    kind = "reply" if row["parent_comment_id"] else "top-level"
+                publishes.append((_ts(row["ts"]), cid, kind))
 
     def tally(window: tuple[dt.datetime, dt.datetime], subset: str) -> dict[str, int]:
         t = {"published": 0, "immature": 0, "unobserved_h48": 0, "observed_h48": 0,
              "replied_h48": 0, "unobserved_latest": 0, "observed_latest": 0, "replied_latest": 0}
-        for ts, cid, is_reply in publishes:
+        for ts, cid, kind in publishes:
             if not _in(ts, window):
                 continue
-            if subset == "top-level" and is_reply or subset == "reply" and not is_reply:
+            if subset != "all" and kind != subset:
                 continue
             t["published"] += 1
             if ts >= mature_before:
@@ -158,18 +167,21 @@ def reading_c(logs: Path) -> list[str]:
         f"Last `comment_state` row: {last_outcome.isoformat()}; publishes at or after "
         f"{mature_before.isoformat()} are immature (48 h cut) and excluded from both variants.",
         "",
-        "| subset | window | published | immature | H48: replied / observed | H48 unobserved "
-        "| latest: replied / observed | latest unobserved |",
+        "| subset | window | published | immature | H48: replied / observed | H48 unobserved / mature "
+        "| latest: replied / observed | latest unobserved / mature |",
         "|---|---|---|---|---|---|---|---|",
     ]
     context = (PRE[0] - dt.timedelta(days=28), PRE[0])
-    for subset in ("all", "top-level", "reply"):
+    for subset in ("all", "top-level", "reply", "unknown"):
         for name, window in (("context", context), ("pre", PRE), ("post", POST)):
             t = tally(window, subset)
+            mature = t["published"] - t["immature"]
             lines.append(
                 f"| {subset} | {name} {_label(window)} | {t['published']} | {t['immature']} | "
-                f"{fmt_rate(t['replied_h48'], t['observed_h48'])} | {t['unobserved_h48']} | "
-                f"{fmt_rate(t['replied_latest'], t['observed_latest'])} | {t['unobserved_latest']} |"
+                f"{fmt_rate(t['replied_h48'], t['observed_h48'])} | "
+                f"{fmt_rate(t['unobserved_h48'], mature)} | "
+                f"{fmt_rate(t['replied_latest'], t['observed_latest'])} | "
+                f"{fmt_rate(t['unobserved_latest'], mature)} |"
             )
     # Weekly H48 series over pre + post, so the timing of any move is visible next to the
     # dates of other runtime changes (the memo names them).

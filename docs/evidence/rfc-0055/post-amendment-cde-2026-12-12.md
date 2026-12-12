@@ -23,7 +23,7 @@ No episode log, no `agent-launchd.log`, no Ollama. This file states no verdict; 
 match / mismatch lines against the predictions are the judge's to write in RFC-0055.
 
 Plan: [`docs/plans/rfc-0055-s66-post-amendment-cde.md`](../../plans/rfc-0055-s66-post-amendment-cde.md).
-Script: [`post_amendment_cde.py`](post_amendment_cde.py) (stdlib; sha256 `85ae7cd2e47b…`
+Script: [`post_amendment_cde.py`](post_amendment_cde.py) (stdlib; sha256 `15a5b6235007…`
 for the version that produced the tables below):
 
 ```sh
@@ -53,34 +53,48 @@ the source is comment-outcomes alone:
 
 - Population: `kind == "publish"` rows of `logs/skill-selection-<day>.jsonl` that carry a
   `comment_id` (a comment that was published), placed in a window by the row's `ts`.
-- Join: by `comment_id` to the `comment_state` rows of `logs/comment-outcomes.jsonl` — the
-  same join as `core/comment_outcomes.read_comment_outcomes`, but counted **once per comment**
-  instead of once per injected skill. The `reply` rows (b64 bodies) are not opened.
+- Join: by `comment_id` to the `comment_state` rows of `logs/comment-outcomes.jsonl`, and
+  nothing else — only the comment_id → comment_state step of
+  `core/comment_outcomes.read_comment_outcomes`. Unlike that reader it does not require a
+  joined `selection` row, it windows by the publish row's `ts` (not the file date), and it
+  cuts immaturity at 48 h before the newest state row (not `until` − 2 days). Each comment
+  counts **once**, not once per injected skill. The `reply` rows (b64 bodies) are not opened.
 - Numerator: comments whose state says `has_reply` (another account replied under them).
   Denominator: comments the recorder observed. A comment it never saw is excluded and counted
-  ("unobserved"), as in that reader. The recorder only sees threads under the agent's own
-  posts (`COVERAGE_NOTE` in `core/comment_outcomes.py`), so about 40% of publishes are
-  unobserved in every window, and the rate says nothing about them.
+  ("unobserved"; its share of the mature publishes is a column of the table). The recorder
+  only sees threads under the agent's own posts (`COVERAGE_NOTE` in
+  `core/comment_outcomes.py`); the unobserved share differs by window and subset — H48: all
+  55.3% / 41.4% / 37.7% (context / pre / post), top-level 63.1% / 54.2% / 56.6%, reply
+  32.9% / 34.2% / 15.8% — and no rate says anything about the unobserved comments.
 - Two variants. **H48** (equal exposure): a comment counts as observed, and as replied, only
   by state rows written within 48 h of its publish `ts`, so both windows get the same 48 h.
   **latest**: the newest state row decides (`read_comment_outcomes`' rule); pre-window comments
   had about four more weeks to be observed. Both drop publishes after
   2026-12-09T21:57:01Z (48 h before the newest state row, 2026-12-11T21:57:01Z): 108 of the
   1,709 post-window publishes.
-- Split: top-level (no `parent_comment_id`) vs reply (has one). The share of replies in the
-  publishes changes between windows (pre 1,490 / 2,318, post 775 / 1,709).
+- Split by the publish row's `parent_comment_id`: top-level (key present, empty), reply (key
+  present, set), unknown (key absent). Publish rows carry the key only from
+  2026-10-03T09:01:53Z, so 908 of the 1,832 context-window rows are `unknown`; the context
+  window was kept at 09-19..10-17 and its top-level / reply rows count only the keyed rows.
+  Pre and post have no `unknown` rows. The share of replies in the publishes changes between
+  windows (pre 1,490 / 2,318, post 775 / 1,709).
+- The reply subset's rate moves from 80.3% to 59.0% (H48) while its observed share of the
+  mature publishes moves from 65.8% (980 / 1,490) to 84.2% (625 / 742).
 
-| subset | window | published | immature | H48: replied / observed | H48 unobserved | latest: replied / observed | latest unobserved |
+| subset | window | published | immature | H48: replied / observed | H48 unobserved / mature | latest: replied / observed | latest unobserved / mature |
 |---|---|---|---|---|---|---|---|
-| all | context 09-19 .. 10-17 | 1832 | 0 | 684/818 = 83.6% (80.9–86.0%) | 1014 | 732/874 = 83.8% (81.2–86.1%) | 958 |
-| all | pre | 2318 | 0 | 1142/1359 = 84.0% (82.0–85.9%) | 959 | 1171/1398 = 83.8% (81.7–85.6%) | 920 |
-| all | post | 1709 | 108 | 719/998 = 72.0% (69.2–74.7%) | 603 | 723/1003 = 72.1% (69.2–74.8%) | 598 |
-| top-level | context 09-19 .. 10-17 | 1309 | 0 | 410/467 = 87.8% (84.5–90.5%) | 842 | 429/490 = 87.6% (84.3–90.2%) | 819 |
-| top-level | pre | 828 | 0 | 355/379 = 93.7% (90.8–95.7%) | 449 | 361/385 = 93.8% (90.9–95.8%) | 443 |
-| top-level | post | 934 | 75 | 350/373 = 93.8% (90.9–95.9%) | 486 | 351/374 = 93.9% (90.9–95.9%) | 485 |
-| reply | context 09-19 .. 10-17 | 523 | 0 | 274/351 = 78.1% (73.4–82.1%) | 172 | 303/384 = 78.9% (74.6–82.7%) | 139 |
-| reply | pre | 1490 | 0 | 787/980 = 80.3% (77.7–82.7%) | 510 | 810/1013 = 80.0% (77.4–82.3%) | 477 |
-| reply | post | 775 | 33 | 369/625 = 59.0% (55.1–62.8%) | 117 | 372/629 = 59.1% (55.3–62.9%) | 113 |
+| all | context 09-19 .. 10-17 | 1832 | 0 | 684/818 = 83.6% (80.9–86.0%) | 1014/1832 = 55.3% (53.1–57.6%) | 732/874 = 83.8% (81.2–86.1%) | 958/1832 = 52.3% (50.0–54.6%) |
+| all | pre | 2318 | 0 | 1142/1359 = 84.0% (82.0–85.9%) | 959/2318 = 41.4% (39.4–43.4%) | 1171/1398 = 83.8% (81.7–85.6%) | 920/2318 = 39.7% (37.7–41.7%) |
+| all | post | 1709 | 108 | 719/998 = 72.0% (69.2–74.7%) | 603/1601 = 37.7% (35.3–40.1%) | 723/1003 = 72.1% (69.2–74.8%) | 598/1601 = 37.4% (35.0–39.8%) |
+| top-level | context 09-19 .. 10-17 | 401 | 0 | 145/148 = 98.0% (94.2–99.3%) | 253/401 = 63.1% (58.3–67.7%) | 154/158 = 97.5% (93.7–99.0%) | 243/401 = 60.6% (55.7–65.3%) |
+| top-level | pre | 828 | 0 | 355/379 = 93.7% (90.8–95.7%) | 449/828 = 54.2% (50.8–57.6%) | 361/385 = 93.8% (90.9–95.8%) | 443/828 = 53.5% (50.1–56.9%) |
+| top-level | post | 934 | 75 | 350/373 = 93.8% (90.9–95.9%) | 486/859 = 56.6% (53.2–59.9%) | 351/374 = 93.9% (90.9–95.9%) | 485/859 = 56.5% (53.1–59.7%) |
+| reply | context 09-19 .. 10-17 | 523 | 0 | 274/351 = 78.1% (73.4–82.1%) | 172/523 = 32.9% (29.0–37.0%) | 303/384 = 78.9% (74.6–82.7%) | 139/523 = 26.6% (23.0–30.5%) |
+| reply | pre | 1490 | 0 | 787/980 = 80.3% (77.7–82.7%) | 510/1490 = 34.2% (31.9–36.7%) | 810/1013 = 80.0% (77.4–82.3%) | 477/1490 = 32.0% (29.7–34.4%) |
+| reply | post | 775 | 33 | 369/625 = 59.0% (55.1–62.8%) | 117/742 = 15.8% (13.3–18.6%) | 372/629 = 59.1% (55.3–62.9%) | 113/742 = 15.2% (12.8–18.0%) |
+| unknown | context 09-19 .. 10-17 | 908 | 0 | 265/319 = 83.1% (78.6–86.8%) | 589/908 = 64.9% (61.7–67.9%) | 275/332 = 82.8% (78.4–86.5%) | 576/908 = 63.4% (60.2–66.5%) |
+| unknown | pre | 0 | 0 | 0/0 (count only) | 0/0 (count only) | 0/0 (count only) | 0/0 (count only) |
+| unknown | post | 0 | 0 | 0/0 (count only) | 0/0 (count only) | 0/0 (count only) | 0/0 (count only) |
 
 Weekly, H48 (7-day steps from 10-17; the step holding the adoption is split at it):
 
@@ -145,7 +159,9 @@ Definition: the one RFC-0055 names — P3-06.9 (c), `scripts/principle_coverage.
 `axiom(s)` while its Context does not. The denominator is COMMENT + REPLY entries (the
 script's "comment-like entries"), which is how the RFC's "public comments" is read here.
 Entries are placed by their UTC `ts`, so the 2026-11-14 report is split at the adoption second.
-The column (c1) (axiom proper noun) is shown beside it as the near-zero control the RFC mentions.
+Column (c1) (axiom proper noun) is shown beside it because the RFC excludes it from (e) as
+"0–2% in 2026-06..10". In these windows it reads 12.8% (05-30..06-27) and 5.9%
+(06-27..07-25), then 0.3–0.7% from 07-25 on.
 
 | window | span (UTC) | COMMENT+REPLY entries | (c4) | (c1) |
 |---|---|---|---|---|
@@ -167,8 +183,8 @@ walking back from 10-17, not calendar months.
 
 ## Limits
 
-- (c) covers only comments under the agent's own posts; unobserved publishes are about 40%
-  in every window and are not in any rate. The publish and comment-report populations come
+- (c) covers only comments under the agent's own posts; the unobserved share runs from 15.8%
+  to 64.9% across window × subset (table above) and those comments are in no rate. The publish and comment-report populations come
   from different logs (selection log vs comment reports) and their counts are not reconciled
   here.
 - (c) and (e) are single 4-week windows per side; the windows also carry the runtime changes
