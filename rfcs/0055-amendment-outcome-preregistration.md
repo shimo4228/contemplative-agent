@@ -174,3 +174,13 @@ verdict: dead-band
 verdict: dead-band
 
 照合先は 2026-12-12 の土曜ゲート（(c)(d)(e) を読んで `done`）。
+
+## 2026-12-12 検収 (by: judge)
+
+S66（改正 4 の採択後 4 週の review — 記述的な読み (c)(d)(e)）を main に取り込んだ（`620d9e49`..`3a96f920`、ff-only、判断役の追記 `521a18b9`）。packet は [`docs/plans/rfc-0055-s66-post-amendment-cde.md`](../docs/plans/rfc-0055-s66-post-amendment-cde.md)、読みメモは [`docs/evidence/rfc-0055/post-amendment-cde-2026-12-12.md`](../docs/evidence/rfc-0055/post-amendment-cde-2026-12-12.md)、スクリプトは `docs/evidence/rfc-0055/post_amendment_cde.py`（stdlib、read-only）。
+
+- 基準期間（Unresolved questions の (c)。読みと同じ日に書く）: 前 = 2026-10-17T00:00Z〜2026-11-14T06:03:57Z、後 = 2026-11-14T06:03:57Z〜2026-12-12T00:00Z（改正 4 の採択秒で分ける。audit の content_hash `937fad4b7732752a`）
+- 読み（判定の文なし、Wilson 95%）: (c) 応答率 全体 84.0%（1142/1359）→ 72.0%（719/998）、返信 80.3% → 59.0%、top-level 93.7% → 93.8%。後の窓に R35（11-21）と R36（11-28）が入る。返信の観測割合は 65.8% → 84.2% に動く。(d) identity の蒸留版の cosine は窓ごとに 1 点（前: 11-07 採用 0.8751、後: 採用なし、却下された候補と現行 0.8872）、ノイズの床は無い（P3-04.9 未着手）。(e) c4 は 11.9%（259/2185）→ 11.6%（185/1598）、前傾向の 28 日窓は 0.8% → 7.1% → 7.4% → 12.1% → 11.5%
+- 表の記述と実物の違い（メモが名指す）: (c) の読み元に挙げた gate_record は応答率を持たず、comment-outcomes だけが読み元（記録は 2026-09-09 から）。(d) の「value-layer の JSON」は identity の予定しか持たず、距離は `logs/identity-drift.jsonl`。(e) の定義段落の「固有名詞は 2026-06..10 で 0–2%」に対し (c1) は 06-27..07-25 で 5.9%
+- 検収: 判断役の verify は差し戻し後の先頭で exit 0（6597 passed）。build の初回 verify の失敗 1 件（`rfcs/0081:77` の `.notes/` 参照）は branch が `c2ecd777` より前から切られていたためで、判断役の rebase で消えた。別 process の review は初回 correctness 2 件（context 窓の鍵の無い行を top-level に数えていた / 「どの窓でも約 40% が未観測」が表と合わない — 採用、差し戻し 1 回）、再 review 1 件（未観測の範囲が latest 側の 15.2% を落とす — 判断役が `521a18b9` で直した、同時に成熟の切り方を at-or-after に）。optional（assert、ts 欠損時の例外、None 表示、表のラベル、週次表の unknown）は採らない。索引 3 行（evidence README、REPRODUCING、research LOG）はゲートが求める行で、build が名指した逸脱として受け入れた
+- 残り: (c)(d)(e) の一致 / 不一致の 1 行と `done` は digest でオーナーに確かめる
