@@ -142,3 +142,13 @@ skills/INDEX.md の selected_90d は直近 90 日の選択回数を skill 名ご
 data repo `f737006`: DATACARD に block 5 / 6 と境界 R30〜R36 を入れ、README（日英）にスキル選択の分布を書いた。「オーナーの手」としていた貼り付けはこれで済み。
 同じ commit で、README・llms.txt の「判断ログは公開しない」「強制 push」を現行に直した。data repo の手書きファイルは、オーナーが差分を承認すれば session が書いて push できる。
 残り: `docs/evidence/regimes/datacard-patch.md` の block 5 / 6 の "(from the next sync)" は公開済みなので外す（RFC-0067 は S67 が claim 中なので、ここでは触らない）。
+
+## 2026-12-12 検収 (by: judge)
+
+S67（P2-05.3 の残り relevance / comment-outcomes と P2-05.8 の `selected_90d`）を main に取り込んだ（`1b5f586e`..`e14d09de`、ff-only。packet は [`docs/plans/rfc-0067-s67-relevance-outcomes-selected90d.md`](../docs/plans/rfc-0067-s67-relevance-outcomes-selected90d.md)）。翌朝の無人 sync から data repo に出る。
+
+- `pipeline/instrument-logs/relevance-weekly.jsonl`（`scripts/relevance_weekly_projection.py`）: 1 週 1 行で `week_end`、`rows`、`by_source`（feed / seed / reply / other）、`by_verdict`（`{answered,not_answered}_{pass,block,no_verdict}` — `decision_reason` が `answered` か × `enforce_gate`）、`p_top_bands`（`P_TOP_STRATA` と同じ 5 帯）。relevance 行に `verdict` の鍵は無いので、承認した「verdict 別件数」をこの 2 鍵の畳み込みで組んだ
+- `pipeline/instrument-logs/comment-outcomes-weekly.jsonl`（`scripts/comment_outcomes_weekly_projection.py`）: 1 週 1 行で `week_end`、`by_outcome`（`no_reply` / `replied`）。comment-outcomes にも `outcome` の鍵は無く、`comment_state` 行の `has_reply` で数える。`read_comment_outcomes` の読み（publish 行と選択に結べるものだけ、公開週、2 日未満を除く）とは数え方が違い、そのことを冒頭コメントと DATACARD 案に書いた
+- `skills/INDEX.md` と `pipeline/skills-index.json` に `selected_90d`（log の最新日から遡る 90 日、選択器と同じ名前の作り方で数える）。`selected_90d_window`（窓の 2 つの日付）は承認した欄の外だが日付だけで、判断役が受け入れた（代理決定）
+- 検収: branch は `origin/main` から切られていたので判断役が rebase した（3 回 — main が動いたため）。差し戻し前の先頭で full verify exit 0（6615 passed）。別 process の review は初回 correctness 1 件（`selected_90d` の引き鍵が選択ログの名前と違う — 引用符・非 ASCII・80 字超で 0 になる。今の 53 名はどれも該当しない）と nit 4 件、optional 4 件のうち読めない log で index 全体が止まる 1 件を採り、差し戻し 1 回。security review は 0 件。再 review は correctness 0 件。差し戻し後の full verify は 6618 passed / 1 failed で、失敗は main の `rfcs/0071` の文字列（`3bcf876e` で main が直した、build の diff ではない）。その後の rebase は rfcs の 1 行だけで、関係するテスト 189 件が通った。DATACARD 案の 1 語（publish 行が選択に結べること）は判断役が直した。採らない optional: `ts` の壊れた最新行の扱い（前からある）、同名 skill の二重計上（選択器も区別できない）、`by_verdict` / `by_source` が出た組み合わせだけを書くこと（冒頭コメントどおり）
+- 残り: DATACARD block 6（`docs/evidence/regimes/datacard-patch.md`）の data repo への貼り付けはオーナーの手（S64 と同じ）。`docs/plans/roadmap-2026-10/STATUS.md:421` の P2-05.8「残: selected_90d」は閉じたロードマップの凍結記録なので直さない。P2-05.9 はこの RFC に残る
