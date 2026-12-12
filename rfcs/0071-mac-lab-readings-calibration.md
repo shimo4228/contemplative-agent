@@ -114,7 +114,7 @@ verdict: ready
 
 ## 2026-12-09 triage 照合 (by: judge)
 
-verdict: in_progress
+verdict: ready
 
 12-02 に出した S63 の build は packet の commit（`f58f364b`）だけを残して止まっていた（判断役 session の終了で Agent build も止まる）。同じ packet で Agent build（worktree、opus）を再開した: 新しい worktree を `f58f364b` に合わせ、読みメモの名前を `threshold-reread-2026-12-09.md` に、store のコピーは 18:00 JST の定時セッションの前に、重い計算は 19:00〜22:45 JST。古い worktree と branch は消した（commit は新しい branch に残る）。判定（動かす / 据え置き）は読みの検収の後の digest。
 
