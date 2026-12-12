@@ -144,7 +144,7 @@ triage digest 2026-12-09 を推奨どおり承認（記帳）: decide_by / next_
 ## 2026-12-12 P1-15.2 第 3 の読み (by: judge)
 
 triage digest 2026-12-12 の承認で、事前登録（[`docs/evidence/rfc-0046/preregistration-third-reading.md`](../docs/evidence/rfc-0046/preregistration-third-reading.md)）の 3 段をこの日に回した。
-凍結は [`docs/evidence/rfc-0046/label-set-2026-12-12.json`](../docs/evidence/rfc-0046/label-set-2026-12-12.json)（本体は `.notes/labels/relevance/2026-12-12/`、書き込み不可）。
+凍結は [`docs/evidence/rfc-0046/label-set-2026-12-12.json`](../docs/evidence/rfc-0046/label-set-2026-12-12.json)（本体は main tree の gitignored な label set の置き場に書き込み不可で置く — evidence の README が場所を持つ）。
 
 - 標本: 2026-10-07 以降の feed 行 5,271 post（`post_id` で dedupe）から `decision_p_top` の 5 帯 × 30 = 150 post、seed 20261212。pin は identity `012114a5…`（11-07 採用版）、axioms `8c016f4f…`、`relevance_score4.md` `e5b00b15…`、gemma の digest `c6eb396dbd59`
 - 真値: Jev `jev-1.13.0`（150 / 150、失敗 0）。on_topic 37 / 150
