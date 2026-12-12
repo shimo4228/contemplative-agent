@@ -26,11 +26,16 @@ from __future__ import annotations
 # as a live knob.
 
 SIM_DUPLICATE: float = 0.90
-"""Pattern-pair near-duplicate threshold (ADR-0019 dedup, calibrated 2026-04-17).
+"""Pattern-pair near-duplicate threshold (ADR-0019 dedup).
 
-At or above ``SIM_DUPLICATE`` the new pattern is dropped (SKIP). Was
-0.92; lowered to 0.90 after observing max cosine 0.8980 across 97
-patterns in the production store (`docs/evidence/adr-0019/...`).
+At or above ``SIM_DUPLICATE`` the new pattern is dropped (SKIP).
+Calibrated 2026-04-17: the memo
+``docs/evidence/adr-0009/threshold-calibration-20260417.md`` read max
+cosine 0.8980 across 97 live patterns with the value then at 0.92;
+commit ``57837de5`` set 0.90, just above that max. Re-read 2026-12-09
+on the production store and kept at 0.90
+(``docs/evidence/rfc-0071/threshold-reread-2026-12-09.md``: 3 of
+~150.8M live-candidate pairs at or above 0.90).
 """
 
 SIM_UPDATE: float = 0.80
@@ -39,6 +44,9 @@ SIM_UPDATE: float = 0.80
 In ``[SIM_UPDATE, SIM_DUPLICATE)`` the existing pattern is
 soft-invalidated (ADR-0021 bitemporal) and a revised row is appended.
 Below ``SIM_UPDATE`` the new pattern is added unconditionally (ADD).
+Re-read 2026-12-09 on the production store and kept at 0.80
+(``docs/evidence/rfc-0071/threshold-reread-2026-12-09.md``: 1,005
+live-candidate pairs at or above 0.80).
 """
 
 DEDUP_IMPORTANCE_FLOOR: float = 0.05
@@ -48,6 +56,9 @@ pure time decay, so this floor is reached uniformly at ~58 days
 (``0.95^days < 0.05``); it keeps a heavily-decayed legacy row from
 blocking a fresh re-observation via residual cosine similarity, letting
 the re-observed insight re-enter as a fresh record (ADR-0053 §4).
+Re-read 2026-12-09 on the production store and kept at 0.05
+(``docs/evidence/rfc-0071/threshold-reread-2026-12-09.md``: 41.8% of
+live candidates at or above the floor).
 """
 
 # --- Insight clustering ------------------------------------------------------
@@ -55,8 +66,12 @@ the re-observed insight re-enter as a fresh record (ADR-0053 §4).
 CLUSTER_THRESHOLD_INSIGHT: float = 0.70
 """Cosine threshold for grouping patterns into one ``insight`` skill batch.
 
-Calibration: ``docs/evidence/adr-0009/threshold-calibration-20260417.md``.
-Pattern text is short, so cosine sits higher than it would on skill text.
+Calibrated 2026-04-17:
+``docs/evidence/adr-0009/threshold-calibration-20260417.md``. Pattern
+text is short, so cosine sits higher than it would on skill text.
+Re-read 2026-12-09 on the production store and kept at 0.70
+(``docs/evidence/rfc-0071/threshold-reread-2026-12-09.md``: on the 418
+patterns since the last insight run, 45 groups of 3 or more).
 """
 
 MAX_BATCH: int = 10

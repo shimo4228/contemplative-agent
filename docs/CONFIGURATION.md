@@ -556,18 +556,22 @@ The watchdog's `disk` row fails under 10 GB free (`WATCHDOG_MIN_FREE_KB` overrid
 One table for every threshold a reading or a gate leans on (P1-04.8). A value
 change lands in the code and this row in the same change;
 `scripts/docs_consistency_scan.py` (check `threshold_table`) reads the **Value**
-column of the rows marked with a source below and reports a finding when it no
-longer matches the code. Retirement conditions live in the owning ADR's
-Consumption plan, not here. The *Calibrated* column of the `core/thresholds.py`
-rows is filled by the re-read of P1-04.15 (needs the production store); `—`
-means the value has no dated calibration yet.
+column of each row whose name is in its `THRESHOLD_SOURCES` and reports a
+finding when it no longer matches the code; any other row is documentation
+only. Retirement conditions live in the owning ADR's Consumption plan, not
+here. *Calibrated* gives the date of the last reading of the value on the
+production store; for the dedup and insight-clustering rows that is the
+RFC-0071 re-read of 2026-12-09 (17,369 live candidates), after which every
+value was kept, and the readings are in the memo the *Re-read* column names.
+`—` means the value has no dated calibration yet.
 
 | Name | Value | Where | Owner | Calibrated | Model-dependent | Re-read |
 |---|---|---|---|---|---|---|
-| `SIM_DUPLICATE` | 0.90 | `core/thresholds.py` | ADR-0019 | 2026-04-17 (97 patterns) | embedding model | P1-04.15 sweep, `docs/evidence/adr-0009/` |
-| `SIM_UPDATE` | 0.80 | `core/thresholds.py` | ADR-0019 | — | embedding model | P1-04.15 |
-| `DEDUP_IMPORTANCE_FLOOR` | 0.05 | `core/thresholds.py` | ADR-0019 / ADR-0056 | — | no (time decay) | follows the decay rate |
-| `CLUSTER_THRESHOLD_INSIGHT` | 0.70 | `core/thresholds.py` | ADR-0009 / ADR-0074 | 2026-04-17 | embedding model | P1-04.15 (ADR-0074: non-selective on the current register) |
+| `SIM_DUPLICATE` | 0.90 | `core/thresholds.py` | ADR-0019 | 2026-12-09 (17,369 live candidates), kept; first 2026-04-17 (97 patterns) | embedding model | at an embedding-model change; last: `docs/evidence/rfc-0071/threshold-reread-2026-12-09.md` |
+| `SIM_UPDATE` | 0.80 | `core/thresholds.py` | ADR-0019 | 2026-12-09 (17,369 live candidates), kept | embedding model | at an embedding-model change; last: `docs/evidence/rfc-0071/threshold-reread-2026-12-09.md` |
+| `DEDUP_IMPORTANCE_FLOOR` | 0.05 | `core/thresholds.py` | ADR-0019 / ADR-0056 | 2026-12-09 (17,369 live candidates), kept | no (time decay) | follows the decay rate; last: `docs/evidence/rfc-0071/threshold-reread-2026-12-09.md` |
+| `CLUSTER_THRESHOLD_INSIGHT` | 0.70 | `core/thresholds.py` | ADR-0009 / ADR-0074 | 2026-12-09 (17,369 live candidates), kept; first 2026-04-17 (97 patterns) | embedding model | at an embedding-model change (ADR-0074: non-selective on the current register); last: `docs/evidence/rfc-0071/threshold-reread-2026-12-09.md` |
+| `MIN_PATTERNS_REQUIRED` | 3 | `core/insight.py` | ADR-0129 (C5) | 2026-12-09 (17,369 live candidates), kept | no | with `CLUSTER_THRESHOLD_INSIGHT`; last: `docs/evidence/rfc-0071/threshold-reread-2026-12-09.md` |
 | `MAX_BATCH` | 10 | `core/thresholds.py` | ADR-0035 | — | context size | at a model change |
 | `NEVER_SELECTED_EXPOSURE_FLOOR` | 600 | `core/never_selected_metrics.py` | ADR-0097 | — | selector | ADR-0097 Review-when (restored more than once) |
 | `NEVER_SELECTED_DORMANT_WINDOW_DAYS` | 14 | `core/never_selected_metrics.py` | ADR-0097 D5 | — | no | with the floor |

@@ -60,6 +60,10 @@ from .view_metrics import ViewLookup, nearest_view
 
 logger = logging.getLogger(__name__)
 
+# Size floor of an insight batch (smaller clusters are not extracted) and the
+# minimum pattern count for a run. Re-read 2026-12-09 and kept at 3: the
+# size-2 / 3 / 4 groups at CLUSTER_THRESHOLD are in
+# docs/evidence/rfc-0071/threshold-reread-2026-12-09.md.
 MIN_PATTERNS_REQUIRED = 3
 
 # ---------------------------------------------------------------------------
