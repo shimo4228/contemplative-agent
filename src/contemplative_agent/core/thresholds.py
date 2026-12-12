@@ -35,7 +35,8 @@ cosine 0.8980 across 97 live patterns with the value then at 0.92;
 commit ``57837de5`` set 0.90, just above that max. Re-read 2026-12-09
 on the production store and kept at 0.90
 (``docs/evidence/rfc-0071/threshold-reread-2026-12-09.md``: 3 of
-~150.8M live-candidate pairs at or above 0.90).
+~150.8M live-candidate pairs at or above 0.90, counted after dedup had
+already skipped near-duplicates on arrival -- not a SKIP rate).
 """
 
 SIM_UPDATE: float = 0.80
@@ -46,7 +47,7 @@ soft-invalidated (ADR-0021 bitemporal) and a revised row is appended.
 Below ``SIM_UPDATE`` the new pattern is added unconditionally (ADD).
 Re-read 2026-12-09 on the production store and kept at 0.80
 (``docs/evidence/rfc-0071/threshold-reread-2026-12-09.md``: 1,005
-live-candidate pairs at or above 0.80).
+live-candidate pairs at or above 0.80, after dedup acted on arrival).
 """
 
 DEDUP_IMPORTANCE_FLOOR: float = 0.05

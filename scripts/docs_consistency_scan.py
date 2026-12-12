@@ -542,6 +542,10 @@ THRESHOLD_SOURCES: dict[str, tuple[str, str]] = {
         r"^CLUSTER_THRESHOLD_INSIGHT:\s*float\s*=\s*([\d.]+)",
     ),
     "MAX_BATCH": ("src/contemplative_agent/core/thresholds.py", r"^MAX_BATCH:\s*int\s*=\s*(\d+)"),
+    "MIN_PATTERNS_REQUIRED": (
+        "src/contemplative_agent/core/insight.py",
+        r"^MIN_PATTERNS_REQUIRED\s*=\s*(\d+)",
+    ),
     "NEVER_SELECTED_EXPOSURE_FLOOR": (
         "src/contemplative_agent/core/never_selected_metrics.py",
         r"^NEVER_SELECTED_EXPOSURE_FLOOR\s*=\s*(\d+)",
