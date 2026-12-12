@@ -135,3 +135,12 @@ triage digest 2026-12-12 を推奨どおり承認: 5 定数（`SIM_DUPLICATE` 0.
 示していない。記録の食い違い（`src/contemplative_agent/core/thresholds.py:30-34` が存在しない `docs/evidence/adr-0019/` を
 引く、`docs/CONFIGURATION.md` の較正日が 2026-04-17 のまま）は、値を変えない docs だけの packet S68 で直す。
 この RFC の他の行（eval baseline・novelty replay・ECE・null pair・全件再埋め込み）は残る。
+
+## 2026-12-12 検収 (by: judge)
+
+S68（較正定数の出典と較正日の記述を 12-09 の再読に向け直す。値は変えない）を main に取り込んだ（`fd4032e8`..`0122fa53`、ff-only。packet は [`docs/plans/rfc-0071-s68-threshold-docs.md`](../docs/plans/rfc-0071-s68-threshold-docs.md)）。`core/thresholds.py` の docstring は存在しない `docs/evidence/adr-0019/` を引かなくなり、4 定数に再読日と代表値を持つ。`docs/CONFIGURATION.md` の Threshold Registry は 4 行の Calibrated 列が `2026-12-09 (17,369 live candidates), kept`、`MIN_PATTERNS_REQUIRED` の行を足した。
+
+- 検収: build の branch は `origin/main` から切られていたので判断役が main へ rebase した。判断役の verify は rebase 後の先頭で 1 failed（`notes_ref`: 判断役が今日書いた `rfcs/0055:185` と `rfcs/0073:147` の `.notes/` 参照 — build の diff ではない）。判断役が `af973d00` で直し、同じテスト 61 件が通った。full verify は S67 の検収の verify が main の先頭を含めて回す
+- 別 process の review（`/code-review` medium）: correctness 0 件。optional 6 件のうち 4 件を判断役が `c1a45a32` で採った（`MIN_PATTERNS_REQUIRED` を `scripts/docs_consistency_scan.py` の `THRESHOLD_SOURCES` に足して表の値を機械で照合 / 行を insight に限ると明記（`core/constitution.py:24` にも同名の 3 がある、再読の外）/ 初回較正の出典 `docs/evidence/adr-0009/threshold-calibration-20260417.md` を表に戻す / docstring のペア数に「dedup が到着時に落とした後」を添える）。採らない: `MAX_BATCH` の Calibrated 列（再読は定数として読んでいない）、「production store」の語（コピーで読んだ）
+- build の判断役への問い 2 件: (1) 新しい行を機械照合するか → 上のとおり照合する（代理決定）。(2) Re-read 列の「at an embedding-model change」→ そのまま受け入れた（代理決定。`MAX_BATCH` の「at a model change」と同じ形）
+- 残り: この RFC の他の行（eval baseline・novelty replay・ECE・null pair・全件再埋め込み）
