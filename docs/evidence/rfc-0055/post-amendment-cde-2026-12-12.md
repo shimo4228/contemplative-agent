@@ -69,7 +69,7 @@ the source is comment-outcomes alone:
 - Two variants. **H48** (equal exposure): a comment counts as observed, and as replied, only
   by state rows written within 48 h of its publish `ts`, so both windows get the same 48 h.
   **latest**: the newest state row decides (`read_comment_outcomes`' rule); pre-window comments
-  had about four more weeks to be observed. Both drop publishes after
+  had about four more weeks to be observed. Both drop publishes at or after
   2026-12-09T21:57:01Z (48 h before the newest state row, 2026-12-11T21:57:01Z): 108 of the
   1,709 post-window publishes.
 - Split by the publish row's `parent_comment_id`: top-level (key present, empty), reply (key
@@ -183,7 +183,7 @@ walking back from 10-17, not calendar months.
 
 ## Limits
 
-- (c) covers only comments under the agent's own posts; the unobserved share runs from 15.8%
+- (c) covers only comments under the agent's own posts; the unobserved share runs from 15.2%
   to 64.9% across window × subset (table above) and those comments are in no rate. The publish and comment-report populations come
   from different logs (selection log vs comment reports) and their counts are not reconciled
   here.
