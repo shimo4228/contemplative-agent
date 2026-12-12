@@ -183,3 +183,130 @@ def test_generated_by_comes_from_frontmatter(tmp_path: Path) -> None:
     _skill(skills, "b", "b")
     live, _ = si.build(skills, None, None)
     assert [r["generated_by"] for r in live] == ["some-model:tag", None]
+
+
+# --- selected_90d (P2-05.8, from the skill-selection log) ---------------------
+
+_MARK = "PRIVATE-MARKER-S67"
+
+
+def _sel(selected: list[str], catalog: list[str], kind: str | None = "selection") -> dict:
+    row: dict = {
+        "kind": kind,
+        "selected": selected,
+        "catalog_names": catalog,
+        "rejected_names": [_MARK],
+        "comment_id": _MARK,
+        "session_id": _MARK,
+        "run_id": _MARK,
+        "prompt_b64": _MARK,
+        "output_b64": _MARK,
+    }
+    if kind is None:
+        del row["kind"]  # the format before RFC-0028
+    return row
+
+
+def _sel_days(log_dir: Path, days: dict[str, list[dict]], extra: str = "") -> Path:
+    log_dir.mkdir(parents=True, exist_ok=True)
+    for day, rows in days.items():
+        (log_dir / f"skill-selection-{day}.jsonl").write_text(
+            "".join(json.dumps(r) + "\n" for r in rows) + extra
+        )
+    return log_dir
+
+
+def _sel_fixture(tmp: Path) -> tuple[Path, Path]:
+    """Newest log day 2026-12-12, so the window is 2026-09-14 .. 2026-12-12."""
+    skills = tmp / "skills"
+    _skill(skills, "alpha-20260701", "alpha")
+    _skill(skills, "beta", "beta-renamed")
+    _skill(skills, "gamma", "gamma")
+    catalog = ["alpha", "beta-renamed", "gamma"]
+    logs = _sel_days(
+        tmp / "logs",
+        {
+            "2026-09-13": [_sel(["alpha"], catalog)],  # day 91 back: outside
+            "2026-09-14": [_sel(["alpha"], catalog)],  # day 90 back: inside
+            "2026-11-01": [
+                _sel(["alpha", "beta-renamed"], catalog, kind=None),
+                _sel(["beta-renamed"], ["alpha"]),  # not in this row's catalog: not counted
+                _sel([f"hallucinated-{_MARK}"], catalog),
+                {"kind": "publish", "selected": ["gamma"], "catalog_names": catalog},
+            ],
+            "2026-12-12": [_sel(["alpha"], catalog)],
+        },
+    )
+    return skills, logs
+
+
+def test_selected_90d_counts_selection_rows_inside_the_window(tmp_path: Path) -> None:
+    skills, logs = _sel_fixture(tmp_path)
+    sel = si.selection_counts(logs)
+    assert sel is not None
+    assert (sel.first_day.isoformat(), sel.last_day.isoformat()) == ("2026-09-14", "2026-12-12")
+    assert sel.counts == {"alpha": 3, "beta-renamed": 1}
+    live, retired = si.build(skills, None, None, sel)
+    by_stem = {r["stem"]: r["selected_90d"] for r in live}
+    # matched by name:, not stem; a live skill no row chose is 0
+    assert by_stem == {"alpha-20260701": 3, "beta": 1, "gamma": 0}
+    assert retired == []
+
+
+def test_selected_90d_window_ends_on_the_newest_log_day(tmp_path: Path) -> None:
+    skills, logs = _sel_fixture(tmp_path)
+    _sel_days(logs, {"2026-12-13": []})  # one more (empty) day moves the window by one
+    sel = si.selection_counts(logs)
+    assert sel is not None and sel.first_day.isoformat() == "2026-09-15"
+    assert sel.counts == {"alpha": 2, "beta-renamed": 1}
+
+
+def test_selected_90d_is_null_without_a_selection_log(tmp_path: Path) -> None:
+    skills, _ = _sel_fixture(tmp_path)
+    assert si.selection_counts(None) is None
+    assert si.selection_counts(tmp_path / "missing") is None
+    (tmp_path / "empty").mkdir()
+    assert si.selection_counts(tmp_path / "empty") is None
+    live, _ = si.build(skills, None, None, None)
+    assert {r["selected_90d"] for r in live} == {None}
+
+
+def _index_run(skills: Path, logs: Path, out_dir: Path) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            str(SCRIPTS / "skills_index.py"),
+            "--skills",
+            str(skills),
+            "--out-md",
+            str(out_dir / "INDEX.md"),
+            "--out-json",
+            str(out_dir / "idx.json"),
+            "--log-dir",
+            str(logs),
+        ],
+        capture_output=True,
+        text=True,
+    )
+
+
+def test_selected_90d_outputs_carry_counts_only_and_repeat_byte_for_byte(tmp_path: Path) -> None:
+    skills, logs = _sel_fixture(tmp_path)
+    (logs / "skill-selection-2026-12-12.jsonl").write_text(
+        (logs / "skill-selection-2026-12-12.jsonl").read_text() + 'not json\n["a list"]\n'
+    )
+    first, second = tmp_path / "a", tmp_path / "b"
+    res = _index_run(skills, logs, first)
+    assert res.returncode == 0, res.stderr
+    assert "skipped 2 malformed skill-selection line(s)" in res.stderr
+    assert _index_run(skills, logs, second).returncode == 0
+    for name in ("INDEX.md", "idx.json"):
+        assert (first / name).read_bytes() == (second / name).read_bytes(), name
+        assert _MARK not in (first / name).read_text(), name
+    data = json.loads((first / "idx.json").read_text())
+    assert data["selected_90d_window"] == {"first_day": "2026-09-14", "last_day": "2026-12-12"}
+    assert [r["selected_90d"] for r in data["live"]] == [3, 1, 0]
+    md = (first / "INDEX.md").read_text()
+    assert "| stem | name | origin | adopted_at | source | selected_90d | status |" in md
+    assert "2026-09-14 to 2026-12-12" in md

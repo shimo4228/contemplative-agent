@@ -160,14 +160,17 @@ gate's minutes (weekly-gate Step 7) are `report_created_at - gate_start.ts` plus
 
 ## 6. Instrument-log projections `pipeline/instrument-logs/` (P2-05.3)
 
-In §2 Composition, "Pipeline instruments (`pipeline/`)": add the two rows below to the table after the
+In §2 Composition, "Pipeline instruments (`pipeline/`)": add the four rows below to the table after the
 `gate/gate.jsonl` row, and the paragraphs after the table. The column lists are the headers of
-`scripts/constitution_shadow_projection.py` and `scripts/skill_selection_weekly_projection.py`; when either header
-changes, this block changes with it.
+`scripts/constitution_shadow_projection.py`, `scripts/skill_selection_weekly_projection.py`,
+`scripts/relevance_weekly_projection.py` and `scripts/comment_outcomes_weekly_projection.py`, and, for
+`selected_90d`, of `scripts/skills_index.py`; when any of those headers changes, this block changes with it.
 
 ----- begin block 6 -----
 | `instrument-logs/constitution-shadow.jsonl` (from the next sync) | `scripts/constitution_shadow_projection.py`, at every sync: one row per row of `logs/constitution-shadow.jsonl`, allowlisted columns only, sorted by `ts` | ADR-0092; P2-05.3 | readers; `current_sha256` ties a row to a `constitution/` version | — (record) |
 | `instrument-logs/skill-selection-weekly.jsonl` (from the next sync) | `scripts/skill_selection_weekly_projection.py`, at every sync: one row per Saturday-to-Friday week (by the UTC date in the log file name, written once the log has a later date) of the selection rows of `logs/skill-selection-*.jsonl`, counts only | ADR-0076, ADR-0081; P2-05.3 | readers; read beside the store size in `skills-index.json` | — (record) |
+| `instrument-logs/relevance-weekly.jsonl` (from the next sync) | `scripts/relevance_weekly_projection.py`, at every sync: one row per Saturday-to-Friday week (by the UTC date in the log file name, written once the log has a later date) of `logs/relevance-*.jsonl`, counts only | ADR-0113; P2-05.3 | readers; read beside `comment-outcomes-weekly.jsonl` | — (record) |
+| `instrument-logs/comment-outcomes-weekly.jsonl` (from the next sync) | `scripts/comment_outcomes_weekly_projection.py`, at every sync: one row per Saturday-to-Friday week (by the UTC date of the row's `ts`, written once the log has a later date) of the `comment_state` rows of `logs/comment-outcomes.jsonl`, counts only | ADR-0106; P2-05.3 | readers; read beside `relevance-weekly.jsonl` | — (record) |
 
 **What `pipeline/instrument-logs/constitution-shadow.jsonl` holds.** One row per shadow-constitution run: a
 constitution synthesized from the constitutional patterns alone and compared with the constitution in use. `ts`;
@@ -190,4 +193,29 @@ often, with their counts; only names in the catalog shown to the model are count
 never chosen that week. The store size alone overstates how many skills are in use; read it beside this file.
 **What it does not hold.** Any single selection: no row of the log is copied, and neither the names the model
 returned that were not in the catalog, the catalog lists, comment or session ids, nor the prompts and outputs leave.
+
+**What `pipeline/instrument-logs/relevance-weekly.jsonl` holds.** One row per week, named and closed like
+`skill-selection-weekly.jsonl` (by the UTC date in the log file name). The relevance gate asks, for each post or
+comment the agent might answer, how likely it is to be directly on-topic (P(top)) and lets it through at
+P(top) ≥ 0.3. `rows`: how many times the gate was asked. `by_source`: who asked — `feed`, `seed` (choosing a seed
+for a post of its own) or `reply` (rows written before the field existed count as `feed`). `by_verdict`: whether the
+question was answered (`answered` / `not_answered`) and what the gate did (`pass`, `block`, or `no_verdict` when it
+failed closed or the row predates enforcement), as `<answered>_<gate>`. `p_top_bands`: how many readings fell in
+each of five P(top) bands — below 0.05, 0.05–0.2, 0.2–0.3, 0.3–0.7, 0.7 and above (each band includes its lower
+edge, so 0.3 counts with the passes); a reading with no P(top) is in no band.
+**What it does not hold.** Any single reading: no post or comment id, no text, no probability, no reason string, no
+model, timing or session id.
+
+**What `pipeline/instrument-logs/comment-outcomes-weekly.jsonl` holds.** One row per week (Saturday to Friday by
+the UTC date of the log's own timestamps, since that log is one file). Each of the agent's comments under its own
+posts is counted once, in the week it was first observed, with its latest state: `by_outcome.replied` (another
+agent replied) or `by_outcome.no_reply`. A week is written once the log has a later date; a comment that draws a
+reply later moves from `no_reply` to `replied` inside its week's row.
+**What it does not hold.** Any single comment: no comment, post or reply id, no reply text, no upvotes, depth or
+session id. Comments under other agents' posts are not observed at all.
+
+**What `selected_90d` in `pipeline/skills-index.json` and `skills/INDEX.md` holds.** For each live skill, how many
+selections chose it in the 90 days ending on the selection log's newest day (`selected_90d_window` names the first
+and last day), counted like `skill-selection-weekly.jsonl`: only names in the catalog shown to the model count. A
+skill no selection chose is 0; null means no selection log was available.
 ----- end block 6 -----

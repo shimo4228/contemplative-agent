@@ -161,6 +161,7 @@ not carry means tier 2.
 | `docs/evidence/rfc-0055/post_amendment_cde.py` | skill-selection publish rows, `comment-outcomes.jsonl` (`comment_state` rows), `identity-drift.jsonl`, `audit.jsonl`, comment reports (one-off, 2026-12-12) | |
 | `docs/evidence/rfc-0081/seed_quote_replay.py` | `llm-calls` and skill-selection logs of 2026-11-17, the data repo's value layer at one commit (one-off, 2026-12-09) | Ollama |
 | `scripts/comment_outcome_separation.py` | two window JSONs of `read_comment_outcomes` |  |
+| `scripts/comment_outcomes_weekly_projection.py` | `comment-outcomes.jsonl` (weekly counts; its output is public) |  |
 | `scripts/constitution_shadow_projection.py` | `constitution-shadow.jsonl` (reading columns; its output is public) |  |
 | `scripts/decisions_projection.py` | `audit.jsonl` (decision columns; its output is public) |  |
 | `scripts/gate_item_audit_join.py` | `pipeline-metrics.jsonl`, `audit.jsonl` |  |
@@ -168,10 +169,11 @@ not carry means tier 2.
 | `scripts/layer1_exit_guard.py` | `audit.jsonl` |  |
 | `scripts/never_selected_reading.py` | skill-selection log, `skills/` |  |
 | `scripts/pipeline_run_status.py` | the weekly-pipeline audit log and reports |  |
+| `scripts/relevance_weekly_projection.py` | relevance log (weekly counts; its output is public) |  |
 | `scripts/rfc0041_slot_enum_lab.py` | two JSONL inputs built from an insight run | Ollama |
 | `scripts/self_regulation_reading.py` | the self-written logs |  |
 | `scripts/skill_selection_weekly_projection.py` | skill-selection log (weekly counts; its output is public) |  |
-| `scripts/skills_index.py` | `skills/`, `skills/.archive/`, `audit.jsonl` (ts, source, file name) |  |
+| `scripts/skills_index.py` | `skills/`, `skills/.archive/`, `audit.jsonl` (ts, source, file name), skill-selection log (`selected_90d` counts) |  |
 | `scripts/source_pattern_age.py` | skill-selection log, `audit.jsonl` (`source_ids`), `knowledge.json`, `name:` of `skills/` and `snapshots/` |  |
 | `scripts/staged_item_axes.py` | `.staged/*.meta.json`, `insight-novelty.jsonl` |  |
 | `scripts/store_state.py` | the weekly value-layer records |  |

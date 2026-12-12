@@ -18,9 +18,25 @@ and the file's basename only; ``reason`` and every other body-like field is neve
 read into a row.
 
 ``generated_by`` is the frontmatter field adopt stamps (the served generation
-model, P3-05.8); skills adopted before the stamp carry null. Not yet filled
-(``null`` in the JSON, absent in the Markdown): the selection-count column
-``selected_90d`` (waits for the P2-05.3 projection).
+model, P3-05.8); skills adopted before the stamp carry null.
+
+``selected_90d`` (live rows only; ``--log-dir``) is how many skill-selection
+rows chose the skill in the 90 days that end on the newest UTC date among the
+``logs/skill-selection-YYYY-MM-DD.jsonl`` file names -- that day and the 89
+before it, by file-name date, the same day rule as
+``skill_selection_weekly_projection.py``. The window ends on the log's newest
+day, not on the day the script runs, so the same files give the same bytes.
+Counted as that projection counts: selection rows only (``kind: selection`` or
+no ``kind``; ``publish`` rows are not counted), and a chosen name counts only
+where the row's own ``catalog_names`` holds it, so a name outside the catalog
+is never counted. A skill row is matched by its ``name:`` (the stem when it
+has none -- the name the selection catalog shows, ``skill_theme``). A live
+skill no row chose is 0. Without ``--log-dir``, or with no such file, the
+column is null and ``selected_90d_window`` is null; otherwise
+``selected_90d_window`` in the JSON (and the Markdown's opening paragraph)
+names the window's first and last day. A line of those files that is not a
+JSON object is skipped and counted on stderr. Only the counts leave: no
+selection row, comment / session id or rejected name is copied.
 
 ``--out-names`` writes ``pipeline/skill-names.json`` (P3-05.9): the stem <->
 ``name:`` map, one row per live and retired skill, plus ``by_name`` (``name:`` ->
@@ -41,19 +57,96 @@ review-when / D-P0-01-1 B).
 Usage:
     skills_index.py --skills DIR --out-md INDEX.md --out-json skills-index.json
         [--archive DIR] [--audit audit.jsonl] [--out-names skill-names.json]
+        [--log-dir logs/]
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+from collections import Counter
+from dataclasses import dataclass
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
 _ADOPT_SOURCES_PREFIX = ("stage-adopted",)
 _ADOPT_SOURCES_EXACT = ("direct",)
 _RETIRE_SOURCES_PREFIX = ("direct-archive", "direct-remove", "direct-purge", "stage-archived")
+SELECTED_WINDOW_DAYS = 90
+_SELECTION_FILE = re.compile(r"^skill-selection-(\d{4}-\d{2}-\d{2})\.jsonl$")
+_SELECTION_KIND = "selection"
+
+
+@dataclass(frozen=True)
+class SelectionCounts:
+    """``selected_90d`` per skill name over one window, and the window itself."""
+
+    counts: dict[str, int]
+    first_day: date
+    last_day: date
+    malformed: int
+
+
+def _names(raw: object) -> set[str]:
+    return {name for name in raw if isinstance(name, str)} if isinstance(raw, list) else set()
+
+
+def _selection_days(log_dir: Path) -> list[tuple[date, Path]]:
+    days: list[tuple[date, Path]] = []
+    for path in log_dir.glob("skill-selection-*.jsonl"):
+        match = _SELECTION_FILE.match(path.name)
+        if not match or not path.is_file():
+            continue
+        try:
+            days.append((date.fromisoformat(match.group(1)), path))
+        except ValueError:
+            continue
+    return sorted(days)
+
+
+def _json_objects(path: Path) -> tuple[list[dict[str, Any]], int]:
+    """The file's JSON-object lines, and how many non-blank lines were not one."""
+    rows: list[dict[str, Any]] = []
+    malformed = 0
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            malformed += 1
+            continue
+        if isinstance(rec, dict):
+            rows.append(rec)
+        else:
+            malformed += 1
+    return rows, malformed
+
+
+def selection_counts(log_dir: Path | None) -> SelectionCounts | None:
+    """Rows choosing each name in the 90 days ending on the log's newest day; None without files."""
+    days = _selection_days(log_dir) if log_dir is not None and log_dir.is_dir() else []
+    if not days:
+        return None
+    last_day = days[-1][0]
+    first_day = last_day - timedelta(days=SELECTED_WINDOW_DAYS - 1)
+    chosen: Counter[str] = Counter()
+    malformed = 0
+    for day, path in days:
+        if day < first_day:
+            continue
+        rows, bad = _json_objects(path)
+        malformed += bad
+        for rec in rows:
+            if rec.get("kind", _SELECTION_KIND) != _SELECTION_KIND:
+                continue
+            catalog = _names(rec.get("catalog_names"))
+            for name in _names(rec.get("selected")) & catalog:
+                chosen[name] += 1
+    return SelectionCounts(dict(chosen), first_day, last_day, malformed)
 
 
 def frontmatter(text: str) -> dict[str, str]:
@@ -110,7 +203,10 @@ def _is_retirement(source: str) -> bool:
 
 
 def build(
-    skills: Path, archive: Path | None, audit: Path | None
+    skills: Path,
+    archive: Path | None,
+    audit: Path | None,
+    selections: SelectionCounts | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     audit_rows = _audit_rows(audit)
     live: list[dict[str, Any]] = []
@@ -127,7 +223,11 @@ def build(
             "adopted_at": mine[0]["ts"] if mine else None,
             "source": mine[0]["source"] if mine else None,
             "generated_by": fm.get("generated_by") or None,
-            "selected_90d": None,
+            "selected_90d": (
+                selections.counts.get(fm.get("name") or f.stem, 0)
+                if selections is not None
+                else None
+            ),
             "status": "live",
         }
         if not mine:
@@ -159,27 +259,37 @@ def _cell(value: object) -> str:
     return str(value).replace("|", "\\|").replace("\n", " ")
 
 
-def render_markdown(live: list[dict[str, Any]], retired: list[dict[str, Any]]) -> str:
+def _window_sentence(selections: SelectionCounts | None) -> str:
+    if selections is None:
+        return " `selected_90d` is not recorded (no skill-selection log)."
+    return (
+        f" `selected_90d` = skill-selection rows that chose the skill, "
+        f"{selections.first_day.isoformat()} to {selections.last_day.isoformat()} "
+        f"(UTC log dates, the {SELECTED_WINDOW_DAYS} days ending on the log's newest day)."
+    )
+
+
+def render_markdown(
+    live: list[dict[str, Any]],
+    retired: list[dict[str, Any]],
+    selections: SelectionCounts | None = None,
+) -> str:
+    live_cols = ("stem", "name", "origin", "adopted_at", "source", "selected_90d", "status")
     out = [
         "# Skills index",
         "",
         "Generated by `scripts/skills_index.py` on every sync; do not edit. "
         "One row per live skill, then one per retired skill (name and date only; "
-        "the retired text is not published). Empty cell = not recorded.",
+        "the retired text is not published). Empty cell = not recorded."
+        + _window_sentence(selections),
         "",
         f"## Live ({len(live)})",
         "",
-        "| stem | name | origin | adopted_at | source | status |",
-        "|---|---|---|---|---|---|",
+        "| " + " | ".join(live_cols) + " |",
+        "|" + "---|" * len(live_cols),
     ]
     for r in live:
-        out.append(
-            "| "
-            + " | ".join(
-                _cell(r[k]) for k in ("stem", "name", "origin", "adopted_at", "source", "status")
-            )
-            + " |"
-        )
+        out.append("| " + " | ".join(_cell(r[k]) for k in live_cols) + " |")
     out += [
         "",
         f"## Retired ({len(retired)})",
@@ -222,11 +332,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out-md", type=Path, required=True)
     ap.add_argument("--out-json", type=Path, required=True)
     ap.add_argument("--out-names", type=Path)
+    ap.add_argument("--log-dir", type=Path)
     args = ap.parse_args(argv)
     if not args.skills.is_dir():
         print(f"ERROR: skills dir not found: {args.skills}", file=sys.stderr)
         return 1
-    live, retired = build(args.skills, args.archive, args.audit)
+    selections = selection_counts(args.log_dir)
+    if selections is not None and selections.malformed:
+        print(
+            f"skills-index: skipped {selections.malformed} malformed skill-selection line(s)",
+            file=sys.stderr,
+        )
+    live, retired = build(args.skills, args.archive, args.audit, selections)
     n_files = len(_skill_files(args.skills))
     n_retired = (
         len(list(args.archive.glob("*.md"))) if args.archive and args.archive.is_dir() else 0
@@ -238,10 +355,20 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 1
-    _write(args.out_md, render_markdown(live, retired))
+    window = (
+        {"first_day": selections.first_day.isoformat(), "last_day": selections.last_day.isoformat()}
+        if selections is not None
+        else None
+    )
+    _write(args.out_md, render_markdown(live, retired, selections))
     _write(
         args.out_json,
-        json.dumps({"live": live, "retired": retired}, ensure_ascii=False, indent=1) + "\n",
+        json.dumps(
+            {"live": live, "retired": retired, "selected_90d_window": window},
+            ensure_ascii=False,
+            indent=1,
+        )
+        + "\n",
     )
     if args.out_names is not None:
         _write(

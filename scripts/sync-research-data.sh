@@ -597,10 +597,15 @@ fi
 # public skills/ copy plus the private .archive/ (names and dates only reach the
 # output) and audit.jsonl (ts/source/basename only). Same reasoning as above: a
 # mirror cannot carry a hand-placed file, so it is generated here every sync.
+# selected_90d (live rows) counts the selection rows of
+# logs/skill-selection-*.jsonl that chose each catalog name in the 90 days
+# ending on the log's newest file date; only the counts and the window's two
+# dates reach the output.
 if ! python3 -I "$SCRIPT_DIR/skills_index.py" \
         --skills "$DATA_REPO/skills" \
         --archive "$MOLTBOOK_HOME/skills/.archive" \
         --audit "$MOLTBOOK_HOME/logs/audit.jsonl" \
+        --log-dir "$MOLTBOOK_HOME/logs" \
         --out-md "$DATA_REPO/skills/INDEX.md" \
         --out-json "$DATA_REPO/pipeline/skills-index.json" \
         --out-names "$DATA_REPO/pipeline/skill-names.json"; then
@@ -630,7 +635,7 @@ fi
 
 # Instrument-log projections (P2-05.3), same placement as gate/: regenerated
 # after the rsync, the same logs give the same bytes, a failure is a WARNING.
-# The allowlists are the scripts' headers; nothing else of either log leaves.
+# The allowlists are the scripts' headers; nothing else of any of the logs leaves.
 # - pipeline/instrument-logs/constitution-shadow.jsonl: one row per
 #   logs/constitution-shadow.jsonl row with ts, verdict, cosine_vs_current,
 #   overlap_vs_paper_view, current_sha256 and constitution_files (file names
@@ -644,6 +649,18 @@ fi
 #   never_selected_count. A week is written once the log has a later date
 #   (rows appended to that Friday's file later can change it). No row is
 #   copied: no rejected names, catalog lists, comment / session ids or texts.
+# - pipeline/instrument-logs/relevance-weekly.jsonl: one row per week (the same
+#   week rule, by the UTC date in logs/relevance-YYYY-MM-DD.jsonl) with
+#   week_end, rows, by_source (feed / seed / reply / other), by_verdict
+#   (answered or not x gate pass / block / no_verdict) and p_top_bands (the
+#   five P(top) bands of relevance_label_set.P_TOP_STRATA). No post id, body,
+#   reason string, probability or session id.
+# - pipeline/instrument-logs/comment-outcomes-weekly.jsonl: one row per week of
+#   logs/comment-outcomes.jsonl (weeks by the UTC date of the row's ts; a
+#   comment counts in the week of its first comment_state row, with its latest
+#   state, as read_comment_outcomes reads it) with week_end and by_outcome
+#   (replied / no_reply). Reply rows are not read; no comment / post / reply
+#   id, body or session id.
 if ! python3 -I "$SCRIPT_DIR/constitution_shadow_projection.py" \
         --log "$MOLTBOOK_HOME/logs/constitution-shadow.jsonl" \
         --out "$DATA_REPO/pipeline/instrument-logs/constitution-shadow.jsonl"; then
@@ -653,6 +670,16 @@ if ! python3 -I "$SCRIPT_DIR/skill_selection_weekly_projection.py" \
         --log-dir "$MOLTBOOK_HOME/logs" \
         --out "$DATA_REPO/pipeline/instrument-logs/skill-selection-weekly.jsonl"; then
     echo "WARNING: skill_selection_weekly_projection.py failed; pipeline/instrument-logs/skill-selection-weekly.jsonl not regenerated" >&2
+fi
+if ! python3 -I "$SCRIPT_DIR/relevance_weekly_projection.py" \
+        --log-dir "$MOLTBOOK_HOME/logs" \
+        --out "$DATA_REPO/pipeline/instrument-logs/relevance-weekly.jsonl"; then
+    echo "WARNING: relevance_weekly_projection.py failed; pipeline/instrument-logs/relevance-weekly.jsonl not regenerated" >&2
+fi
+if ! python3 -I "$SCRIPT_DIR/comment_outcomes_weekly_projection.py" \
+        --log "$MOLTBOOK_HOME/logs/comment-outcomes.jsonl" \
+        --out "$DATA_REPO/pipeline/instrument-logs/comment-outcomes-weekly.jsonl"; then
+    echo "WARNING: comment_outcomes_weekly_projection.py failed; pipeline/instrument-logs/comment-outcomes-weekly.jsonl not regenerated" >&2
 fi
 
 # pipeline/regimes.json is the apparatus boundary table (P3-02.1). Its source
