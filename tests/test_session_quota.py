@@ -376,7 +376,7 @@ class TestDeclinedDownstreamCarries:
         }
         client.mark_notifications_read_by_post.assert_called_once_with("p1")
 
-    def test_an_unverified_reply_is_not_posted_again(self, tmp_path):
+    def test_an_unverified_reply_is_not_carried_and_the_home_post_is_marked_read(self, tmp_path):
         """(i) The reply exists, only unverified: marked read, so the next /home cycle does not post."""
         agent, client, scheduler = _agent(
             tmp_path, [_comment("c1", "alpha", "Alice")], p_by_marker={"alpha": 0.9}

@@ -85,21 +85,32 @@ THREAD_REPLY_CAP_24H = 2
 # What ``_process_reply`` came to. Closed; the reply stage maps the first to
 # ``replied`` and the other two to ``declined_downstream``, and only the last
 # leaves the candidate for a later cycle (RFC-0075 S60).
+#
+# Two words for "may be replied to later", kept apart here and used as defined:
+# - *carried*: the reply stage holds the candidate over to the next cycle
+#   (``_ReplyCycle.retry``; the /home route leaves its post unread). Only
+#   ``_REPLY_RETRYABLE`` is carried, despite the constant's name.
+# - *open key*: the reply key is not written to the dedup ledger
+#   (``commented_posts`` / ``has_commented_on``), so a later gather that reaches
+#   the same comment again admits it. Every failure but ``parent_rejected``
+#   leaves the key open (``_reply_failed``), and so does ``unverified``.
 _REPLY_PUBLISHED = "published"
 # Nothing was published, or a write may have reached the platform: the
 # generation came back empty, the approval was declined, the target is
 # promotional, the reply went unverified, or the publish failed in any way but
 # a 429 (transport, 5xx, other 4xx, ``parent_rejected`` — that one also retires
-# the target). Marked read as before S60. An unverified reply is not carried
-# either, but its key stays out of the dedup ledger, so a later scan that
-# reaches the comment replies again: Moltbook never shows an unverified post,
-# and leaving the key open is what delivers one visible reply, knowing the
-# invisible first one stays behind (RFC-0083 (b), ``passes_verification``).
+# the target). Not carried, and marked read as before S60. An unverified reply
+# leaves its key open on purpose: Moltbook never shows an unverified post, so
+# when a later own-post scan (``_gather_own_posts``) reaches the comment again it
+# replies once more and one visible reply lands, the invisible first one staying
+# behind (RFC-0083 (b), ``passes_verification``). A comment on someone else's
+# post (a mention notification) is never rescanned that way, so there no
+# visible reply follows.
 _REPLY_DECLINED = "declined"
-# The platform refused the write with a 429: the candidate stays open for a
-# later cycle. Carrying is safe only when the write is known not to have
-# happened — a timeout looks the same as a write the server accepted — so a
-# 429 is the one failure that carries.
+# The platform refused the write with a 429: the candidate is carried to the
+# next cycle. Carrying is for a write known not to have happened — a timeout
+# looks the same as a write the server accepted — so a 429 is the one failure
+# that is carried; the others only leave the key open.
 _REPLY_RETRYABLE = "retryable"
 
 # Where a notification names the comment it is about. The first non-empty one
@@ -703,7 +714,9 @@ class ReplyHandler:
         the key is what takes it out of ``_reply_dedup``. ``rate_limited`` /
         ``transport`` / ``unknown`` are conditions of the moment and the
         ``unverified`` exit never reaches here at all (it records nothing on
-        purpose — ``publish.passes_verification``), so those stay retryable.
+        purpose — ``publish.passes_verification``), so those leave the key
+        open; only ``rate_limited`` is also carried (the module's
+        carried / open-key definitions above ``_REPLY_PUBLISHED``).
 
         The mark goes in the dedup ledger, which holds no publish meaning:
         what says a reply went out is the ``published`` outcome row and the
@@ -892,8 +905,9 @@ class ReplyHandler:
         verified — the reply stage's ``replied``, counted against the session
         quota; ``_REPLY_RETRYABLE`` only when the platform refused the write
         with a 429; ``_REPLY_DECLINED`` for every other exit, unverified
-        included (the reply exists on the platform, unseen; its key is not
-        recorded, so a later scan may reply again — RFC-0083 (b)).
+        included (the reply exists on the platform, unseen; its key is left
+        open, so a later own-post scan that reaches the comment may reply again
+        — RFC-0083 (b)).
 
         ``comment_id`` is the id of the comment being replied to, when known
         (the comment-scan paths and a notification that names its comment
@@ -1014,8 +1028,9 @@ class ReplyHandler:
             ):
                 outcome.unverified()
                 # Posted, only not visible, and Moltbook never shows it: the key
-                # stays out of the dedup ledger so a later scan replies again
-                # and one visible reply lands (RFC-0083 (b)).
+                # stays open so a later own-post scan that reaches the comment
+                # replies again and one visible reply lands; a notification
+                # route on someone else's post does not rescan (RFC-0083 (b)).
                 return _REPLY_DECLINED
             # Recorded as soon as the reply is live and verified — see
             # feed_manager: the records that follow can be interrupted.
