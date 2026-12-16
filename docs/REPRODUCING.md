@@ -137,6 +137,7 @@ not carry means tier 2.
 | `scripts/instrument_census.py` | the self-written logs | |
 | `scripts/revise_table.py` | `logs/insight-stages.jsonl` | |
 | `scripts/rfc0066_revise_text_once.py` | `logs/insight-stages.jsonl`, `knowledge.json`, `skills/` (one-off, 2026-11-04) | Ollama |
+| `scripts/rfc0082_reply_score_flips.py` | `logs/relevance-*.jsonl` (`source: reply`), `logs/reply-order-*.jsonl` (one-off, 2026-12-16) | |
 | `scripts/log_anomaly_sweep.py` | the self-written logs | |
 | `scripts/novelty_replay_ab.py` | insight logs | Ollama |
 | `scripts/relevance_arm_replay.py` | relevance logs | Ollama |

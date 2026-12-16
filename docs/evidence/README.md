@@ -81,6 +81,7 @@ ADR の決定を裏付ける測定・監査・実験の成果物。
 | `rfc-0071/` | Source-pattern age of selected skills — reading 2026-11-11 (RFC-0071 P3-01.3) | RFC-0071 |
 | `rfc-0079/` | Uncovered-probe summary (2026-11-20): selected skills mostly show in neither arm, and mostly do not fit the post | RFC-0079 |
 | `rfc-0081/` | Self-post seed-frame copy, two-arm replay of the 2026-11-17 prompt — reading 2026-12-09 (RFC-0081 S65) | RFC-0081 |
+| `rfc-0082/` | RFC-0082 S71 — cross-session score4 flips among reply candidates (S60 window) | RFC-0082 |
 | `serving-changes.md` | Serving changes | — |
 | `t-gap1-20260816/` | mode 別再計数 — 2026-08-16（T-GAP1 Phase 1） | — |
 | `third-party-overlap/` | Third-party word overlap in the public data (P0-03.9) | — |
