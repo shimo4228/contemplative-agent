@@ -32,7 +32,7 @@ How it counts:
   (c) range = max P(top) - min P(top) over all the bundle's readings: count,
   quartiles, five bands. (d) a reading of reply-order reasons for the flipped
   bundles. Because reply-order p_top equals the session's relevance reading, a
-  flipped bundle always has a gate-closed session (``below_threshold``) and a
+  flipped bundle always has a gate-closed session (reading < threshold) and a
   gate-open one (P(top) >= threshold, the gate did not close it); (d) reports
   the last reply-order reason of each session (``not_reached_*``, ``replied``,
   ``below_threshold``, ...), whether the first session was open, and whether
@@ -351,7 +351,7 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915 - a flat report
     # (d) is a reading of reply-order reasons, not a second test of the flip:
     # reply-order p_top equals the session's relevance reading (checked above),
     # so a flipped bundle has, by construction, a session the gate closed
-    # (reason below_threshold) and a session it did not close. What (d) adds is
+    # (reading < threshold) and a session it did not close. What (d) adds is
     # where the not-closed sessions ended: the reason on the session's last
     # reply-order row for the target.
     open_final = Counter[str]()  # last reason of each gate-open session
@@ -370,7 +370,9 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915 - a flat report
             gate_open = any(r.p_top >= threshold for r in rows if r.session == session)
             if first_open is None:
                 first_open = gate_open
-            rows_o = sorted(order_by.get((target, session), []), key=lambda o: (o.ts, o.where))
+            rows_o = sorted(
+                order_by.get((target, session), []), key=lambda o: o.ts
+            )  # stable: rows arrive in file order
             final = rows_o[-1].reason if rows_o else "no_reply_order_row"
             if gate_open:
                 open_final[final] += 1

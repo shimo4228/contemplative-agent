@@ -37,8 +37,8 @@ the readings already recorded are used.
 - (d) joins reply-order rows on (`comment_id`, `session_id`). A session is "gate-open" when its reading is ≥ 0.3,
   meaning the gate did not close it, and "gate-closed" when the reading is < 0.3. Reply-order `p_top` equals the
   session's relevance reading on every row (see the checks below). So every flipped bundle has a gate-open and a
-  gate-closed session by the definition of (b), and gate-closed sessions end `below_threshold` in reply-order by
-  construction. (d) adds where each session ended, read from the reason on the session's last reply-order row for the
+  gate-closed session by the definition of (b). The gate closed the gate-closed sessions (reading < 0.3); most of them
+  end `below_threshold` in reply-order, but 2 of 275 end `thread_cap` (counts below). (d) adds where each session ended, read from the reason on the session's last reply-order row for the
   target.
 
 ## Counts
