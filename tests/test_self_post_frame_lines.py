@@ -21,6 +21,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from contemplative_agent.adapters.moltbook.content import ContentManager
 from contemplative_agent.core.llm import (
     FRAME_STRIP_BODY_KEPT,
     FRAME_STRIP_EMPTY,
@@ -172,6 +173,41 @@ class TestSelfPostPublishPath:
 
         assert _posted_bodies(client) == [CLEAN]
         assert _frame_rows(audit_dir) == []
+
+
+class TestContentManagerDedup:
+    """The strip runs before the in-session dedup check and the post count."""
+
+    SEEDS = [
+        {"title": "a seed", "content": "a seed body", "id": "seed1", "author": {"name": "aria"}}
+    ]
+
+    @pytest.fixture(autouse=True)
+    def _llm(self):
+        reset_llm_config()
+        yield
+        reset_llm_config()
+
+    def test_same_framed_body_twice_is_a_duplicate(self, audit_dir):
+        configure(backend=_ScriptedBackend(text=COPIED_BLOCK))
+        manager = ContentManager()
+
+        first = manager.create_cooperation_post(self.SEEDS)
+        assert first.text is not None
+        assert not any(FRAME_LINE.fullmatch(line) for line in first.text.splitlines())
+        manager.mark_posted(first.text)
+
+        second = manager.create_cooperation_post(self.SEEDS)
+        assert second.text is None
+        assert manager._post_count == 1
+
+    def test_frame_only_body_is_not_counted(self, audit_dir):
+        configure(backend=_ScriptedBackend(text=FRAME_ONLY))
+        manager = ContentManager()
+
+        assert manager.create_cooperation_post(self.SEEDS).text is None
+        assert manager._post_count == 0
+        assert [r["outcome"] for r in _frame_rows(audit_dir)] == [FRAME_STRIP_EMPTY]
 
 
 class TestStripFrameLines:

@@ -3,12 +3,45 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import replace
 
-from ...core.llm import GenerationOutput
+from ...core.llm import (
+    FRAME_STRIP_EMPTY,
+    GenerationOutput,
+    record_frame_lines_stripped,
+    strip_frame_lines,
+)
 from ...core.memory import content_hash
 from .llm_functions import generate_comment, generate_cooperation_post
 
 logger = logging.getLogger(__name__)
+
+
+def _strip_frame_lines(text: str) -> str | None:
+    """The self-post body with whole frame-delimiter lines dropped (RFC-0081).
+
+    Runs on the generation as it comes back from ``generate_for_api`` — after
+    ``sanitize_output``'s ``MAX_POST_LENGTH`` slice, which lives in the shared
+    generation path — and before the in-session dedup check, so every hash and
+    every later stage of the self-post (novelty gate, POST, ``mark_posted``,
+    episode) sees one body. A count of 1 or more is written to
+    ``injection-detect-*.jsonl``; a body left with nothing but whitespace is
+    not published (``None``), and the row and the WARNING say why.
+    """
+    stripped = strip_frame_lines(text)
+    if not stripped.removed:
+        return text
+    body_empty = not stripped.text.strip()
+    record_frame_lines_stripped("self_post", stripped.removed, body_empty=body_empty)
+    if body_empty:
+        logger.warning(
+            "Self-post not published: reason=%s lines_removed=%d",
+            FRAME_STRIP_EMPTY,
+            stripped.removed,
+        )
+        return None
+    logger.info("Self-post: reason=frame_lines_stripped lines_removed=%d", stripped.removed)
+    return stripped.text
 
 
 class ContentManager:
@@ -71,8 +104,11 @@ class ContentManager:
         out = generate_cooperation_post(feed_seeds, own_agent_name=own_agent_name, think=think)
         if out.text is None:
             return out
-        if self.is_duplicate(out.text):
+        body = _strip_frame_lines(out.text)
+        if body is None:
+            return GenerationOutput(text=None)
+        if self.is_duplicate(body):
             logger.info("Duplicate cooperation post skipped")
             return GenerationOutput(text=None)
         self._post_count += 1
-        return out
+        return replace(out, text=body)
