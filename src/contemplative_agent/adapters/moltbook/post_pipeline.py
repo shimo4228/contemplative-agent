@@ -13,7 +13,12 @@ import requests
 from ...core._io import strip_to_printable
 from ...core.config import VALID_SUBMOLT_PATTERN, is_valid_id
 from ...core.domain import DomainConfig
-from ...core.llm import circuit_reading
+from ...core.llm import (
+    FRAME_STRIP_EMPTY,
+    circuit_reading,
+    record_frame_lines_stripped,
+    strip_frame_lines,
+)
 from ...core.memory import content_hash as body_hash
 from ...core.scheduler import Scheduler
 from .client import MoltbookClient, envelope_ok
@@ -52,6 +57,31 @@ def _seed_gate(post: dict, threshold: float | None) -> RecordedReading:
         threshold,
         source=SOURCE_SEED,
     )
+
+
+def _strip_frame_lines(text: str) -> str | None:
+    """The self-post body with whole frame-delimiter lines dropped (RFC-0081).
+
+    Applied once, right after generation, so everything downstream — the
+    dedup hash, the novelty gate, the POST and the episode — sees the same
+    body. A count of 1 or more is written to ``injection-detect-*.jsonl``;
+    a body left with nothing but whitespace is not published (``None``),
+    and the row and the WARNING say why.
+    """
+    stripped = strip_frame_lines(text)
+    if not stripped.removed:
+        return text
+    body_empty = not stripped.text.strip()
+    record_frame_lines_stripped("self_post", stripped.removed, body_empty=body_empty)
+    if body_empty:
+        logger.warning(
+            "Self-post not published: reason=%s lines_removed=%d",
+            FRAME_STRIP_EMPTY,
+            stripped.removed,
+        )
+        return None
+    logger.info("Self-post: reason=frame_lines_stripped lines_removed=%d", stripped.removed)
+    return stripped.text
 
 
 def parse_created_post_response(resp: requests.Response) -> tuple[str, dict[str, Any]]:
@@ -194,7 +224,9 @@ class PostPipeline:
         generated = self._get_content().create_cooperation_post(
             feed_seeds, own_agent_name=self._ctx.own_agent_name
         )
-        content = generated.text
+        if generated.text is None:
+            return
+        content = _strip_frame_lines(generated.text)
         if content is None:
             return
 

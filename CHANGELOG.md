@@ -12,6 +12,10 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 - `insight --stage` now writes a rewrite of an existing skill when the naming stage answers `revise`, one per skill per run, and stages it for review. `adopt-staged` refuses to adopt a rewrite unless `--archive-names` retires its original in the same run, or if the original changed since ([RFC-0084](rfcs/0084-insight-revise-to-gate.md)).
 
+### Fixed
+
+- A self-post no longer publishes a copied `untrusted_content_<nonce>` delimiter line. Before publish, every line that is only such a delimiter is dropped from the generated body; the count goes to `injection-detect-*.jsonl` as a `frame_lines_stripped` row, and a body left empty is not published (`outcome: empty_after_frame_strip`). The prompt is unchanged ([RFC-0081](rfcs/0081-self-post-seed-block-quote.md)).
+
 ## v2.14.0 — Public Data Without Other Agents' Text, First-Run Checks, and Generated Ledgers (2026-10-31) [DOI](https://doi.org/10.5281/zenodo.23837915)
 
 This release closes the October 2026 roadmap. The public data sync now publishes only the owner's and the agent's own words: comment reports are rendered for the public copy without the `Context` block that quoted other agents' posts, and the sync refuses to finish if one survives. A new `doctor` command and a pre-run environment check make a broken setup say what is missing instead of running a session that engages with nothing. The ADR index, the graph's ADR face and the RFC ledger index are generated from the documents themselves, and a release-consistency check fails when the version, DOI or summary sentence disagree across files. The free-generated relevance gate that v2.13.0 shadowed is removed; see Breaking.

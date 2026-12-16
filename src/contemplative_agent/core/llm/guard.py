@@ -209,6 +209,46 @@ def nonce_stable_digest(text: str, *, hexchars: int = 12) -> str:
     return hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:hexchars]
 
 
+# A line that is nothing but one frame delimiter, opening or closing, with only
+# whitespace around it (RFC-0081). Built from the same nonce width as
+# ``_NONCE_TAG_RE`` so the two cannot drift apart.
+_FRAME_LINE_RE = re.compile(rf"\s*</?untrusted_content_[0-9a-f]{{{_NONCE_BYTES * 2}}}>\s*")
+
+# Reason codes on the ``frame_lines_stripped`` audit row (RFC-0081).
+FRAME_STRIP_BODY_KEPT = "body_kept"
+FRAME_STRIP_EMPTY = "empty_after_frame_strip"
+
+
+class FrameLineStrip(NamedTuple):
+    """Generated text with whole frame-delimiter lines dropped, and how many."""
+
+    text: str
+    removed: int
+
+
+def strip_frame_lines(text: str) -> FrameLineStrip:
+    """Drop every line that is exactly one ``untrusted_content_<nonce>`` delimiter.
+
+    RFC-0081: a self-post copied a seed block whole, frame lines included,
+    and published them. Whole lines only — the same string inside a sentence,
+    the voice label line and the seed's own words stay. This is not the
+    identifier substring filter RFC-0018 declined: that one rewrote words
+    inside the body; this removes lines that carry no words, only the
+    delimiter the agent's own prompt drew.
+
+    With nothing removed the input comes back unchanged, byte for byte. With
+    something removed the result is stripped of the outer whitespace the
+    removed lines leave behind (``sanitize_output`` already strips the
+    generation once, so a clean body has none).
+    """
+    lines = text.splitlines(keepends=True)
+    kept = [line for line in lines if not _FRAME_LINE_RE.fullmatch(line)]
+    removed = len(lines) - len(kept)
+    if not removed:
+        return FrameLineStrip(text, 0)
+    return FrameLineStrip("".join(kept).strip(), removed)
+
+
 class StripResult(NamedTuple):
     """Outcome of one removal pass-set.
 
@@ -346,6 +386,28 @@ def _record_first_call(nonce: str) -> None:
         return
     _first_call_recorded = True
     _append_injection_audit({"event": "guard_alive", "ts": now_iso(), "nonce": nonce})
+
+
+def record_frame_lines_stripped(surface: str, removed: int, *, body_empty: bool) -> None:
+    """Append one ``frame_lines_stripped`` row to ``injection-detect-*.jsonl``.
+
+    Written only when ``removed`` is at least 1, like ``injection_tokens_removed``,
+    so the file's size tracks how often a generation copied a frame. Counts and
+    reason code only — no body. ``outcome`` is ``empty_after_frame_strip`` when
+    nothing but frame lines was generated and the caller does not publish.
+    Never raises (the writer swallows and warns).
+    """
+    if removed < 1:
+        return
+    _append_injection_audit(
+        {
+            "event": "frame_lines_stripped",
+            "ts": now_iso(),
+            "surface": surface,
+            "lines_removed": removed,
+            "outcome": FRAME_STRIP_EMPTY if body_empty else FRAME_STRIP_BODY_KEPT,
+        }
+    )
 
 
 # Code-side defaults for the untrusted wrapper. The canonical text lives in
