@@ -152,3 +152,9 @@ S67（P2-05.3 の残り relevance / comment-outcomes と P2-05.8 の `selected_9
 - `skills/INDEX.md` と `pipeline/skills-index.json` に `selected_90d`（log の最新日から遡る 90 日、選択器と同じ名前の作り方で数える）。`selected_90d_window`（窓の 2 つの日付）は承認した欄の外だが日付だけで、判断役が受け入れた（代理決定）
 - 検収: branch は `origin/main` から切られていたので判断役が rebase した（3 回 — main が動いたため）。差し戻し前の先頭で full verify exit 0（6615 passed）。別 process の review は初回 correctness 1 件（`selected_90d` の引き鍵が選択ログの名前と違う — 引用符・非 ASCII・80 字超で 0 になる。今の 53 名はどれも該当しない）と nit 4 件、optional 4 件のうち読めない log で index 全体が止まる 1 件を採り、差し戻し 1 回。security review は 0 件。再 review は correctness 0 件。差し戻し後の full verify は 6618 passed / 1 failed で、失敗は main の `rfcs/0071` の文字列（`3bcf876e` で main が直した、build の diff ではない）。その後の rebase は rfcs の 1 行だけで、関係するテスト 189 件が通った。DATACARD 案の 1 語（publish 行が選択に結べること）は判断役が直した。採らない optional: `ts` の壊れた最新行の扱い（前からある）、同名 skill の二重計上（選択器も区別できない）、`by_verdict` / `by_source` が出た組み合わせだけを書くこと（冒頭コメントどおり）
 - 残り: DATACARD block 6（`docs/evidence/regimes/datacard-patch.md`）の data repo への貼り付けはオーナーの手（S64 と同じ）。`docs/plans/roadmap-2026-10/STATUS.md:421` の P2-05.8「残: selected_90d」は閉じたロードマップの凍結記録なので直さない。P2-05.9 はこの RFC に残る
+
+## 2026-12-16 triage 照合 (by: judge)
+
+verdict: dead-band
+
+残りは P2-05.1、P2-05.2（残り）、P2-05.9、P3-05.8、P3-05.1、P0-03.6、P3-02.2。着手できる行（P2-05.9 ほか）はあるが、この cycle の WIP 3 は RFC-0081 / 0082 / 0083 に使った。

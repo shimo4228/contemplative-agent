@@ -156,3 +156,9 @@ triage digest 2026-12-12 の承認で、事前登録（[`docs/evidence/rfc-0046/
 - Jev の費用: 見積もり $0.010〜$0.019（150 行、閉じた API — ADR-0015 の研究用途扱い）
 
 decide_by / next_check を 2026-12-19 に進めた。
+
+## 2026-12-16 triage 照合 (by: judge)
+
+verdict: dead-band
+
+next_check は 2026-12-19 で先。
