@@ -1,9 +1,9 @@
 ---
 id: T-REPLY-UNVERIFIED-EXIT-RETRIES
-state: accepted
+state: done
 filed_by: weekly-2026-12-11-090005
 producer: feed_manager.py:1064-1066
-state_since: 2026-12-12
+state_since: 2026-12-16
 origin: gate
 title: 返信の unverified 出口は再試行のまま残し、食い違うコメント 2 か所とテストをそろえる
 review-when: (b) の build（コメント 2 か所とテスト 1 本）が main に取り込まれた
@@ -45,3 +45,12 @@ producer: `src/contemplative_agent/adapters/moltbook/reply_handler.py:1010`
 triage digest 2026-12-12 を推奨どおり承認: (b)。再試行を残し、`reply_handler.py:89-98` と `:1011` のコメントを feed 側
 （`feed_manager.py:1064-1066`）と同じ「再試行する」に書き換え、見える返信が 1 本だけ届く今の挙動をテスト 1 本で固定する。
 (a)（出口で返信キーを台帳に書く）は採らない。state: draft → accepted。build packet は次の cycle で書く。
+
+## 2026-12-16 検収 (by: judge)
+
+S70（方針 (b): unverified の出口は再試行のまま、コメントとテストをそろえる）を main に取り込んだ（`58c4181c`..`0dc56dbe`、ff-only）。packet は [`docs/plans/rfc-0083-s70-unverified-retry-comments.md`](../docs/plans/rfc-0083-s70-unverified-retry-comments.md)。
+
+- 中身: `reply_handler.py` の実行コードは変えていない。コメントと docstring だけ。「carried」（次の cycle へ持ち越す。`_REPLY_RETRYABLE` と `reply_order.CARRY_OVER_REASONS`）と「open key」（dedup の台帳に書かない。`parent_rejected` 以外の declined / retryable の出口、unverified を含む）を 1 か所で定義した。unverified の後に見える返信が届く経路は、/home では投稿に新しい活動が出たとき、fallback の `run_cycle` では通知と自分の投稿の走査。テスト `tests/test_session_quota.py::TestDeclinedDownstreamCarries::test_an_unverified_reply_stays_out_of_dedup_and_a_later_scan_replies` が、unverified の後に鍵が台帳に無く次の走査で返信が出ることを固定する（(a) を入れると RED）
+- 検収: 判断役の full verify は rebase 後の先頭で exit 0（6642 passed）。別 process の review は初回 correctness 0 件、コメントの正確さ 3 点で差し戻し 1 回。再 review で、判断役の差し戻し文が「mention 通知の経路は拾い直されない」と誤っていたことが分かり（fallback の `run_cycle` は通知を毎回取り直す）、判断役が `0dc56dbe` で経路の記述を実物に合わせた
+- 観察（起票しない）: (b) の再試行に回数の上限は無い。検証が失敗し続けると、拾い直されるたびに見えない返信が増える。`THREAD_REPLY_CAP_24H` は送信済みしか数えない
+- 本 RFC の review-when（(b) の build が main に入った）が成立したので done

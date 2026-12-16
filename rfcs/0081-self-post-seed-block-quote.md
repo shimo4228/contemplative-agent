@@ -1,10 +1,10 @@
 ---
 id: T-SELF-POST-SEED-BLOCK-QUOTE
 title: 自投稿のプロンプトが他の声を「その声の言葉で」と頼み、シードの枠ごと写した投稿が 2 件出た — 引用の形をプロンプト側で名指す
-state: accepted
+state: done
 filed_by: weekly-2026-11-27-090003
 producer: config/prompts/cooperation_post.md:5
-state_since: 2026-11-28
+state_since: 2026-12-16
 origin: gate
 admitted-by: shimo4228 2026-11-28
 review-when: replay の読みで写しの出どころが分かれ、プロンプトの変更が main に入った（または変更しないと決めた）
@@ -84,3 +84,12 @@ triage digest 2026-12-12 を推奨どおり承認: 方針 (A)。原因（引用�
 publish の前に生成文から枠の行（`^<\/?untrusted_content_[0-9a-f]{16}>$`）を決定論で落とし、落とした件数を監査行に
 理由コードで残す（テスト付き。「生成時でなく保存時に検証する」の設計則）。(B) プロンプトの句の変更、(C) replay の n の追加、
 (D) withdrawn は採らない。題（プロンプト側で名指す）から方針が変わる。packet S69 は次の cycle で書く。
+
+## 2026-12-16 検収 (by: judge)
+
+S69（方針 (A): 自投稿の生成文から枠の行を決定論で落とす）を main に取り込んだ（`5b3fd7c1`..`33a8361c`、ff-only）。packet は [`docs/plans/rfc-0081-s69-strip-frame-lines.md`](../docs/plans/rfc-0081-s69-strip-frame-lines.md)。
+
+- 中身: `core/llm/guard.py` に `strip_frame_lines`（行全体が `</?untrusted_content_<16 hex>>` の行だけを落とす。正規表現は `_NONCE_BYTES` から作る）と `record_frame_lines_stripped`（既存の `logs/injection-detect-*.jsonl` に `event: frame_lines_stripped`、surface、件数、`outcome` = `body_kept` / `empty_after_frame_strip` を 1 行。本文は書かない、0 件は書かない）。適用は `ContentManager.create_cooperation_post` の中で、in-session の重複判定と投稿数の加算より前。POST・novelty・episode・dedup はすべて落とした後の本文を見る。空になったら投稿しない。プロンプトと返信・コメントの経路は変えていない
+- 検収: 判断役が main へ 2 回 rebase し、最終の先頭で full verify exit 0（6651 passed）。別 process の review は初回 correctness 1 件（in-session の重複判定が落とす前の本文を見ていた、枠だけの生成文で投稿数が上がる）で差し戻し 1 回、再 review は correctness 0 件
+- 受け入れた残り: 落とす処理は `sanitize_output` の長さの切り詰め（`MAX_POST_LENGTH`）の後に走る。切り詰めが閉じ枠の行の途中に当たると切れ端が残る。切り詰めは共有の生成経路にあり、前に移すとコメント経路に及ぶので今回は入れない（生成文が上限を超えたときだけ起きる）
+- 本 RFC の review-when（変更が main に入った）が成立したので done

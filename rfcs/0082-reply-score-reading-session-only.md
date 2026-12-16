@@ -49,3 +49,11 @@ premise to verify first: other comment ids show the same cross-session flip, bey
 triage digest 2026-12-12 を推奨どおり承認: 採用。最初の build は read-only の読みに限る — S60 窓の返信候補で、session をまたいで
 判定が反転した id の数と反転幅。保存先の設計（cache の鍵を分けるか、別の store か）はその読みの後に決める。
 state: draft → accepted。読みの packet は次の cycle で書く。
+
+## 2026-12-16 検収 (by: judge)
+
+S71（read-only の読み）を main に取り込んだ（`e95377c4`..`fcef2075`、ff-only）。packet は [`docs/plans/rfc-0082-s71-reply-score-flips.md`](../docs/plans/rfc-0082-s71-reply-score-flips.md)、読みメモは [`docs/evidence/rfc-0082/reply-score-flips-2026-12-16.md`](../docs/evidence/rfc-0082/reply-score-flips-2026-12-16.md)、スクリプトは `scripts/rfc0082_reply_score_flips.py`。
+
+- 結果（判定の文なし）: 窓は S60 の最初の定時 session（2026-11-28 03:00Z）から 12-15 まで。返信候補の読み 9,864、束（target × 本文の digest）3,802。2 つ以上の session で読まれた束 3,019 のうち、閾値 0.3 をまたいで判定が反転した束は 173（5.7%）。反転した束の P(top) の幅は中央値 0.12（四分位 0.09〜0.16、最大 0.44）。反転した 173 束のどれも、ゲートを通った session で `replied` に至っていない（通った 307 session の最後の理由は `not_reached_session_quota` 263、`not_reached_comment_limit` 41、`not_reached_end_time` 3）。RFC の窓（12-04 まで）に切ると 1,223 束中 66（5.4%）。前提（他の id でも同じ反転が出るか）は成り立った
+- 検収: 判断役の full verify は exit 0。別 process の review は初回 correctness 1 件（(d) が反転の定義から自動的に従うのに独立の発見のように書かれていた）と LOG の日付順で差し戻し 1 回、再 review の 2 件（同じ秒の行の並べ方、gate-closed を `below_threshold` と言い切った文）は判断役が `fcef2075` で直した。採らない: 窓の端を既定から変えたときだけ効く指摘 6 件（既定の読みに影響しないことを確認）
+- 残り: 保存先の設計（relevance cache の鍵を source で分けるか、別の store か、持たないか）を次の digest で聞く
