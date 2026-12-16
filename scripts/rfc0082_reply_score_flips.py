@@ -30,11 +30,13 @@ How it counts:
 - (a) bundles read in >= 2 sessions. (b) of those, bundles with a reading at or
   above the threshold in one session and a reading below it in another session.
   (c) range = max P(top) - min P(top) over all the bundle's readings: count,
-  quartiles, five bands. (d) flipped bundles whose reply-order outcome differs
-  across sessions: a session counts as "passed" when its reply-order row for
-  the target has ``p_top >= threshold`` and reason != ``below_threshold``, and
-  "closed" when the reason is ``below_threshold``. Order (passed first / closed
-  first) and whether any session ended ``replied`` are split out.
+  quartiles, five bands. (d) a reading of reply-order reasons for the flipped
+  bundles. Because reply-order p_top equals the session's relevance reading, a
+  flipped bundle always has a gate-closed session (``below_threshold``) and a
+  gate-open one (P(top) >= threshold, the gate did not close it); (d) reports
+  the last reply-order reason of each session (``not_reached_*``, ``replied``,
+  ``below_threshold``, ...), whether the first session was open, and whether
+  any open session ended ``replied``.
 - Side counts: rows without a key (excluded); same-session re-reads of a
   bundle (all readings kept for the range, the side test needs two different
   sessions); targets with more than one digest; digests under more than one
@@ -61,7 +63,6 @@ BANDS: tuple[tuple[float, float], ...] = (
     (0.2, 0.3),
     (0.3, 1.01),
 )
-CLOSED = "below_threshold"
 REPLIED = "replied"
 
 
@@ -347,8 +348,15 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915 - a flat report
         f"no relevance reading in the same session: {unmatched}; p_top differs from it: {mismatch}"
     )
 
-    changed = Counter[str]()
-    passed_reasons = Counter[str]()  # reasons seen in the passed sessions, one per session
+    # (d) is a reading of reply-order reasons, not a second test of the flip:
+    # reply-order p_top equals the session's relevance reading (checked above),
+    # so a flipped bundle has, by construction, a session the gate closed
+    # (reason below_threshold) and a session it did not close. What (d) adds is
+    # where the not-closed sessions ended: the reason on the session's last
+    # reply-order row for the target.
+    open_final = Counter[str]()  # last reason of each gate-open session
+    closed_final = Counter[str]()  # last reason of each gate-closed session
+    shape = Counter[str]()
     ambiguous = 0
     for (target, _sha), rows in flipped.items():
         if len(shas_by_target[target]) > 1:
@@ -356,34 +364,35 @@ def main() -> int:  # noqa: C901, PLR0912, PLR0915 - a flat report
         sessions = sorted(
             {r.session for r in rows}, key=lambda s: min(r.ts for r in rows if r.session == s)
         )
-        states: list[str] = []
-        replied = False
+        open_reasons: list[str] = []
+        first_open: bool | None = None
         for session in sessions:
-            rows_o = order_by.get((target, session), [])
-            reasons = {o.reason for o in rows_o}
-            replied = replied or REPLIED in reasons
-            if CLOSED in reasons:
-                states.append("closed")
-            elif any(o.p_top is not None and o.p_top >= threshold for o in rows_o):
-                states.append("passed")
-                for reason in sorted(reasons):
-                    passed_reasons[reason] += 1
+            gate_open = any(r.p_top >= threshold for r in rows if r.session == session)
+            if first_open is None:
+                first_open = gate_open
+            rows_o = sorted(order_by.get((target, session), []), key=lambda o: (o.ts, o.where))
+            final = rows_o[-1].reason if rows_o else "no_reply_order_row"
+            if gate_open:
+                open_final[final] += 1
+                open_reasons.append(final)
             else:
-                states.append("none")
-        if "closed" in states and "passed" in states:
-            first = next(s for s in states if s in ("closed", "passed"))
-            changed["changed"] += 1
-            changed[f"changed_first_{first}"] += 1
-            changed["changed_replied" if replied else "changed_never_replied"] += 1
+                closed_final[final] += 1
+        shape["first_session_gate_open" if first_open else "first_session_gate_closed"] += 1
+        if REPLIED in open_reasons:
+            shape["some_open_session_replied"] += 1
+        elif all(r.startswith("not_reached_") for r in open_reasons):
+            shape["every_open_session_not_reached"] += 1
         else:
-            changed["unchanged"] += 1
-    print("\n(d) flipped bundles by reply-order destination:")
-    for key in sorted(changed):
-        print(f"  {key}: {changed[key]}")
-    print(f"  flipped bundles whose target has > 1 digest (join by target+session): {ambiguous}")
+            shape["open_sessions_other_mix"] += 1
     print(
-        f"  reasons in the flipped bundles' passed sessions: {dict(sorted(passed_reasons.items()))}"
+        "\n(d) flipped bundles, reply-order destination by reason (gate-open = P(top) >= threshold):"
     )
+    print(f"  flipped bundles: {len(flipped)}")
+    for key in sorted(shape):
+        print(f"  {key}: {shape[key]}")
+    print(f"  last reason of gate-open sessions: {dict(sorted(open_final.items()))}")
+    print(f"  last reason of gate-closed sessions: {dict(sorted(closed_final.items()))}")
+    print(f"  flipped bundles whose target has > 1 digest (join by target+session): {ambiguous}")
 
     for prefix in args.trace:
         print(f"\ntrace {prefix}:")
