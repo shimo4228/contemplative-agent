@@ -7,8 +7,10 @@ feed takes the rest, and a candidate the quota stops is recorded
 ``not_reached_session_quota`` in its order log. Pinned with it, the three
 design choices the S57 acceptance left: a reply the platform refused with a
 429 stays open for the next cycle, while every other failed or unverified write
-is declined and marked read (a retry is safe only when the write is known not
-to have happened) and a rejected parent is retired; a
+is declined and marked read (carrying is safe only when the write is known not
+to have happened) and a rejected parent is retired; an unverified reply's key
+stays out of the dedup ledger, so a later scan of the tree replies again
+(RFC-0083 (b)); a
 notification that names its comment keys the reply on that comment, so the
 notification route and the post's tree cannot reply to it twice (and a key the
 notification route wrote under the notification's id still counts); a reply
@@ -375,7 +377,7 @@ class TestDeclinedDownstreamCarries:
         client.mark_notifications_read_by_post.assert_called_once_with("p1")
 
     def test_an_unverified_reply_is_not_posted_again(self, tmp_path):
-        """(i) The reply exists, only unverified: marked read, and the next cycle does not post."""
+        """(i) The reply exists, only unverified: marked read, so the next /home cycle does not post."""
         agent, client, scheduler = _agent(
             tmp_path, [_comment("c1", "alpha", "Alice")], p_by_marker={"alpha": 0.9}
         )
@@ -393,6 +395,38 @@ class TestDeclinedDownstreamCarries:
         }
         client.mark_notifications_read_by_post.assert_called_once_with("p1")
         assert agent._ctx.session_spoken == 0
+
+    def test_an_unverified_reply_stays_out_of_dedup_and_a_later_scan_replies(self, tmp_path):
+        """RFC-0083 (b): unverified records nothing, so the next scan replies; published records."""
+        agent, client, scheduler = _agent(
+            tmp_path, [_comment("c1", "alpha", "Alice")], p_by_marker={"alpha": 0.9}
+        )
+        client.post_comment.side_effect = [
+            {"id": "r1", "verification": {"challenge": "1+1"}},
+            {"id": "r2"},
+        ]
+        handler = agent._reply_handler
+        handler._handle_verification = lambda verification, *, action=None, target_id=None: False
+        agent._ctx.own_post_ids = {"p1"}
+        end = time.time() + 3600
+
+        client.get_notifications.return_value = []
+        handler.run_cycle(client, scheduler, end)
+
+        assert "reply:p1:c1" not in agent._ctx.commented_posts
+        assert not agent._memory.has_commented_on("reply:p1:c1")
+        assert handler._reply_dedup("p1", "c1") == ("reply:p1:c1", False)
+        assert agent._ctx.session_spoken == 0
+
+        handler.run_cycle(client, scheduler, end)
+
+        assert client.post_comment.call_count == 2
+        reasons = [r["reason"] for r in _rows(tmp_path / "logs", "reply-order-")]
+        assert reasons == ["declined_downstream", "replied"]
+        assert "reply:p1:c1" in agent._ctx.commented_posts
+        assert agent._memory.has_commented_on("reply:p1:c1")
+        assert handler._reply_dedup("p1", "c1") == ("reply:p1:c1", True)
+        assert agent._ctx.session_spoken == 1
 
     def test_a_rejected_parent_is_retired_and_the_post_marked_read(self, tmp_path):
         agent, client, scheduler = _agent(

@@ -90,12 +90,16 @@ _REPLY_PUBLISHED = "published"
 # generation came back empty, the approval was declined, the target is
 # promotional, the reply went unverified, or the publish failed in any way but
 # a 429 (transport, 5xx, other 4xx, ``parent_rejected`` — that one also retires
-# the target). Marked read as before S60.
+# the target). Marked read as before S60. An unverified reply is not carried
+# either, but its key stays out of the dedup ledger, so a later scan that
+# reaches the comment replies again: Moltbook never shows an unverified post,
+# and leaving the key open is what delivers one visible reply, knowing the
+# invisible first one stays behind (RFC-0083 (b), ``passes_verification``).
 _REPLY_DECLINED = "declined"
 # The platform refused the write with a 429: the candidate stays open for a
-# later cycle. A retry is safe only when the write is known not to have
-# happened — an unverified reply already exists, and a timeout looks the same
-# as a write the server accepted — so a 429 is the one failure that carries.
+# later cycle. Carrying is safe only when the write is known not to have
+# happened — a timeout looks the same as a write the server accepted — so a
+# 429 is the one failure that carries.
 _REPLY_RETRYABLE = "retryable"
 
 # Where a notification names the comment it is about. The first non-empty one
@@ -888,7 +892,8 @@ class ReplyHandler:
         verified — the reply stage's ``replied``, counted against the session
         quota; ``_REPLY_RETRYABLE`` only when the platform refused the write
         with a 429; ``_REPLY_DECLINED`` for every other exit, unverified
-        included (the reply exists on the platform).
+        included (the reply exists on the platform, unseen; its key is not
+        recorded, so a later scan may reply again — RFC-0083 (b)).
 
         ``comment_id`` is the id of the comment being replied to, when known
         (the comment-scan paths and a notification that names its comment
@@ -1008,7 +1013,9 @@ class ReplyHandler:
                 target_id=post_id,
             ):
                 outcome.unverified()
-                # Posted, only not visible: another try would post it twice.
+                # Posted, only not visible, and Moltbook never shows it: the key
+                # stays out of the dedup ledger so a later scan replies again
+                # and one visible reply lands (RFC-0083 (b)).
                 return _REPLY_DECLINED
             # Recorded as soon as the reply is live and verified — see
             # feed_manager: the records that follow can be interrupted.
