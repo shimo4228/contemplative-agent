@@ -162,6 +162,15 @@ def test_bash_allows_metadata_and_self_written_logs(command):
     assert not _run(BASH, {"command": command})
 
 
+def test_bash_blocks_a_reader_followed_by_a_long_tail():
+    # S72 / SC2337: with `printf | grep -q` under pipefail, grep matches early
+    # and exits, printf dies on SIGPIPE once the command outgrows the pipe
+    # buffer (~64 KB), and the `if` reads the failed pipeline as "no match".
+    # grep -q stops at the first matching LINE, so the tail is many short lines.
+    padding = ("\n#" + "x" * 99) * 2_500  # 250 KB of comment lines
+    assert _run(BASH, {"command": f"cat {HOME}/logs/episodes/2026-10-02.jsonl{padding}"})
+
+
 # --- install-hooks.sh (RFC-0064) -------------------------------------------
 
 BUNDLED = (COMMON, READ, GREP, BASH)
