@@ -167,10 +167,14 @@ next_check は 2026-12-19 で先。
 
 verdict: ask-owner
 
-next_check 2026-12-19 に達した。残る行は P1-07.10 PR2（token 推定器の係数を実測比 × 1.2 に置く）。条件を読んだ: P1-15.2 の第 3 の読みは済み（12-12）、`logs/llm-calls-*.jsonl` の 2026-10-07 以降で 1,000 行を超えた経路は 7 つ。
+next_check 2026-12-19 に達した。残る行は 2 つ: P1-07.10 PR2（token 推定器の係数を実測比 × 1.2 に置く）と、P1-03.8 の後半 = ADR-0080 追補（2026-12）。
+
+P1-07.10 PR2 の条件を読んだ: P1-15.2 の第 3 の読みは済み（12-12）、`logs/llm-calls-*.jsonl` の 2026-10-07 以降で 1,000 行を超えた経路は 7 つ。
 
 - 推定 ÷ 実測の中央値: internal_note 1.69（n=6,116）、skill_selection 1.83（6,050）、distill.episode 1.57（4,718）、distill.postgate 1.59（4,715）、reply 1.77（2,965）、comment 1.75（2,312）、verify_solve 1.07（1,121、最小 0.97）
 - 過大な推定の害は出ていない: `budget_exceeded` は 2026-08 以降で 1 行だけ（2026-10 の `insight.description`）
 - 係数を一律に下げると、verify_solve では実測を下回る（今でも最小 0.97 で、上限の役目を果たしていない行がある。prompt が短いので窓には当たらない）
 
-既定の案は「係数は変えない。`src/contemplative_agent/core/llm/prompting.py:346` と `adapters/moltbook/feed_seeder.py:59` の Qwen 期のコメントを上の実測に合わせる docs だけの変更で P1-07.10 を閉じ、この RFC を done にする」。digest で聞く。
+既定の案は「係数は変えない。`src/contemplative_agent/core/llm/prompting.py:346` と `adapters/moltbook/feed_seeder.py:59` の Qwen 期のコメントを上の実測に合わせる docs だけの変更で P1-07.10 を閉じる」。
+
+追補（2026-12）は ADR-0080 の 2026-10-31 追補が予告した 2 点で、決定はどちらも 2026-10-24 に済み、本文に載せるだけが残っている: 研究問い Q4 の採用（D-P3-01-1 = B）と、判断役が取り込んでよい範囲（D-P1-13-1 = C、`docs/GOVERNANCE.md:19`）。草稿の開始を digest で聞く。両方が取り込まれたらこの RFC は done。
