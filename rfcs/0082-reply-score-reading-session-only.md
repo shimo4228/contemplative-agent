@@ -1,9 +1,9 @@
 ---
 id: T-REPLY-SCORE-READING-SESSION-ONLY
-state: accepted
+state: done
 filed_by: weekly-2026-12-04-090005
 producer: reply_handler.py:334
-state_since: 2026-12-12
+state_since: 2026-12-19
 origin: gate
 title: 返信経路の score4 の読みが session の間だけ持たれ、次の session で判定が反転する — 先に反転の数を読む
 review-when: read-only の読み（S60 窓の返信候補で session をまたいで判定が反転した id の数と反転幅）が docs/evidence/ に凍結された
@@ -61,3 +61,14 @@ S71（read-only の読み）を main に取り込んだ（`e95377c4`..`fcef2075`
 ## 2026-12-16 著者回答 (by: owner)
 
 triage digest 2026-12-16 を推奨どおり承認: 保存先は (1) — feed と同じ relevance cache（30 日）に、source で分けた鍵で返信の読みを入れる。cache の書き手は 1 つ、という約束を意図して変える（S57 が鍵の分離を条件に開けておいた道）。(2) 別の store、(3) 持たない（withdrawn）は採らない。build packet は次の cycle で書く。
+
+## 2026-12-19 検収 (by: judge)
+
+S73（返信の score4 の読みを session をまたいで覚える）を main に取り込んだ（`22f0eaeb`..`5db30a58`、ff-only。packet は [`docs/plans/rfc-0082-s73-reply-reading-cache.md`](../docs/plans/rfc-0082-s73-reply-reading-cache.md)）。
+
+- 形: `relevance_cache.json` に返信専用の区画 `reply_entries` を足した（feed の `entries` と分かれ、同じ id でも当たらない）。既にある feed の entry はそのまま有効。`logs/reply-order-*.jsonl` の行に `cached_judged_at`（前の session の読みを使ったときの採点時刻）
+- 期限は 14 日（`TTL_DAYS`）。上の 12-16 の節と著者回答が「30 日」と書いたのは誤りで、feed と同じ期限にするという決定の中身は変わらない
+- 検収: 判断役の full verify は先頭で exit 0（6674 passed）。別 process の review は初回 correctness 1 件（推論が止まっている session で cache に当たった候補が、返信されないまま既読になる）を採り、差し戻し 1 回。再 review は correctness 0 件。差し戻しで breaker に「最後の失敗が例外だったか」の印を足した（開閉の判定は不変）
+- 採らない optional 2 件: note の失敗の直後に返信が context 予算超過になると持ち越しになる（次に note が通った cycle で落ち着く）/ 生成が毎回例外になる候補は上限なしで持ち越される（後ろの候補は止まらない。同じ `comment_id` の `not_reached_fail_closed` が何 cycle も続くのが見えたら上限を検討する）
+- store は 14 日で約 2.3 MB になる見込みで、module の Review-when の「~1 MB」を超える。合成データの書き込みは中央値 13 ms。線を引き直すかは digest で聞く
+- 境目 R37 は proposed。取り込み後の最初の定時 session で `cached_judged_at` の付いた行が出た時刻で確定する

@@ -95,3 +95,9 @@ verdict: dead-band
 verdict: dead-band
 
 (a) 2027-02-27、(b) 2027-Q2 は先。(c) は macOS 27.2（26B123）→ 27.2.1（26B131）の更新で成立したが、項目の P2-04.23 は 2026-11-07 に済んでいる。今日 `scripts/host_check.sh` を 1 回打ち、serving-changes に 2026-12-16 の行を足した（Ollama 0.34.2、両モデルの digest は不変）。
+
+## 2026-12-19 triage 照合 (by: judge)
+
+verdict: dead-band
+
+(a) 2027-02-27、(b) 2027-Q2 は先。(c) は 12-16 から変化なし: `sw_vers` 27.2.1、`ollama --version` 0.34.2。

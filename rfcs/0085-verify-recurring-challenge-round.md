@@ -45,3 +45,15 @@ producer: `src/contemplative_agent/adapters/moltbook/verification.py:295`
 - Coupling: RFC-0083 kept uncapped retry for unverified replies. One parent received 3 unverified replies on the same
   recurring challenge before a visible one (`logs/skill-selection-2026-12-13.jsonl:38, 42, 44, 46`).
 - Related: ADR-0062 (eighth and eleventh amendments), RFC-0083 (done).
+
+## 2026-12-19 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+採否を digest で聞く。前提を `logs/verification-audit.jsonl` で確かめた（本文は読まず、digest・答え・成否だけ）。
+
+- 2026-12-11T21:06Z から platform は 45 種の固定の問題を使い回している（417 行で異なる digest は 45。前の 2 週は 381 行で 377 種、396 行で 384 種）
+- 45 種のうち 6 種は一度も通っていない。57 行（14%）がこの 6 種に当たり、そのたびに投稿かコメントが見えないまま残る。起票時の「7 種」のうち `e8e6779bdb8b` は、記録に答え 32.00 の行が 7 行あり、一度も通っていない側には入らない
+- `replay_parser.py` は今の corpus で HARD GATE: FAIL（読み違えかサーバー側の不整合かの仕分けはこのラウンドの仕事）
+
+使い回しが続く限り、6 種を直せば 14% がそのまま戻る。

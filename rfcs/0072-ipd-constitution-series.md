@@ -86,3 +86,9 @@ RFC-0071 と直列。RFC-0071 は 12-12 に 5 定数据え置きと docs packet 
 verdict: dead-band
 
 RFC-0071 と直列。RFC-0071 の残りの行が先で、この RFC の窓はまだ取らない。
+
+## 2026-12-19 triage 照合 (by: judge)
+
+verdict: dead-band
+
+RFC-0071 と直列。RFC-0071 の残りの行が先で、この RFC の窓はまだ取らない。

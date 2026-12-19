@@ -162,3 +162,15 @@ decide_by / next_check を 2026-12-19 に進めた。
 verdict: dead-band
 
 next_check は 2026-12-19 で先。
+
+## 2026-12-19 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+next_check 2026-12-19 に達した。残る行は P1-07.10 PR2（token 推定器の係数を実測比 × 1.2 に置く）。条件を読んだ: P1-15.2 の第 3 の読みは済み（12-12）、`logs/llm-calls-*.jsonl` の 2026-10-07 以降で 1,000 行を超えた経路は 7 つ。
+
+- 推定 ÷ 実測の中央値: internal_note 1.69（n=6,116）、skill_selection 1.83（6,050）、distill.episode 1.57（4,718）、distill.postgate 1.59（4,715）、reply 1.77（2,965）、comment 1.75（2,312）、verify_solve 1.07（1,121、最小 0.97）
+- 過大な推定の害は出ていない: `budget_exceeded` は 2026-08 以降で 1 行だけ（2026-10 の `insight.description`）
+- 係数を一律に下げると、verify_solve では実測を下回る（今でも最小 0.97 で、上限の役目を果たしていない行がある。prompt が短いので窓には当たらない）
+
+既定の案は「係数は変えない。`src/contemplative_agent/core/llm/prompting.py:346` と `adapters/moltbook/feed_seeder.py:59` の Qwen 期のコメントを上の実測に合わせる docs だけの変更で P1-07.10 を閉じ、この RFC を done にする」。digest で聞く。

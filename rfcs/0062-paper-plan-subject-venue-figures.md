@@ -153,3 +153,9 @@ verdict: dead-band
 verdict: dead-band
 
 照合先 2027-02-13 は先。
+
+## 2026-12-19 triage 照合 (by: judge)
+
+verdict: dead-band
+
+照合先 2027-02-13 は先。

@@ -150,3 +150,9 @@ S68（較正定数の出典と較正日の記述を 12-09 の再読に向け直�
 verdict: dead-band
 
 S68 で 5 定数の記録を直した。残る行（eval baseline・novelty replay・ECE・null pair・全件再埋め込み）は未着手。
+
+## 2026-12-19 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+次の行は P1-04.13（抽出前の novelty gate が後段の duplicate judge と重なるかを 1 回読む）。`logs/insight-novelty.jsonl` では 2026-12-18 の run で 165 群中 157 群（95%）を前段が止めており、直近 12 回も 85〜99%。前段を外した arm と本番を比べる計測なので、正解の定義と標本の既定を digest で聞く。

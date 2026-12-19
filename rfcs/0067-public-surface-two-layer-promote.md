@@ -158,3 +158,9 @@ S67（P2-05.3 の残り relevance / comment-outcomes と P2-05.8 の `selected_9
 verdict: dead-band
 
 残りは P2-05.1、P2-05.2（残り）、P2-05.9、P3-05.8、P3-05.1、P0-03.6、P3-02.2。着手できる行（P2-05.9 ほか）はあるが、この cycle の WIP 3 は RFC-0081 / 0082 / 0083 に使った。
+
+## 2026-12-19 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+次の packet の候補は P2-05.9（公開 comment-report の各行に、その発話へ注入した skill の名前を出す）。止めていた理由の P1-06 凍結窓と、依存の P2-05.3 / .4 は片付いている。公開面に新しい欄が増えるので、開始の OK を digest で聞く。
