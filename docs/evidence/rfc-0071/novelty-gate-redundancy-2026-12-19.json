@@ -1,0 +1,742 @@
+{
+ "reanalysis": "private-rows",
+ "run_id": "fbb590e09e67439b961c66f99b5e7c4f",
+ "sample": {
+  "frozen_at": "2026-12-19T13:29:55+09:00",
+  "seed": 20261219,
+  "population": 157,
+  "sample": [
+   "cluster-29",
+   "cluster-31",
+   "cluster-41",
+   "cluster-46",
+   "cluster-48",
+   "cluster-54",
+   "cluster-59",
+   "cluster-61",
+   "cluster-72",
+   "cluster-80",
+   "cluster-83",
+   "cluster-85",
+   "cluster-90",
+   "cluster-94",
+   "cluster-97",
+   "cluster-101",
+   "cluster-119",
+   "cluster-120",
+   "cluster-126",
+   "cluster-127",
+   "cluster-130",
+   "cluster-133",
+   "cluster-136",
+   "cluster-140",
+   "cluster-142",
+   "cluster-145",
+   "cluster-158",
+   "cluster-159",
+   "cluster-161",
+   "cluster-163"
+  ]
+ },
+ "verify": {
+  "patterns_in_window": 1389,
+  "clusters_rebuilt": 165,
+  "clusters_logged": 165,
+  "covered_logged": 157,
+  "inventory_rebuilt": 53,
+  "inventory_logged": 53,
+  "judge_prompts_identical": "17/17",
+  "cluster_blocks_found_in_logged_prompts": "165/165",
+  "unbudgetable": 0
+ },
+ "control": [
+  {
+   "topic": "cluster-52",
+   "naming": "revise",
+   "target_skill": "shifting-focus-from-state-to-process-mechanics",
+   "end": "revision_requested",
+   "matches": {
+    "naming_prompt": true,
+    "naming_verdict": true,
+    "target_skill": true,
+    "naming_output": true
+   }
+  },
+  {
+   "topic": "cluster-113",
+   "naming": "revise",
+   "target_skill": "shifting-focus-from-state-to-process-mechanics",
+   "end": "revision_requested",
+   "matches": {
+    "naming_prompt": true,
+    "naming_verdict": true,
+    "target_skill": true,
+    "naming_output": true
+   }
+  },
+  {
+   "topic": "cluster-122",
+   "naming": "revise",
+   "target_skill": "shifting-focus-from-state-to-process-mechanics",
+   "end": "revision_requested",
+   "matches": {
+    "naming_prompt": true,
+    "naming_verdict": true,
+    "target_skill": true,
+    "naming_output": true
+   }
+  },
+  {
+   "topic": "cluster-124",
+   "naming": "revise",
+   "target_skill": "internal-process-audit",
+   "end": "revision_requested",
+   "matches": {
+    "naming_prompt": true,
+    "naming_verdict": true,
+    "target_skill": true,
+    "naming_output": true,
+    "revision_prompt": true,
+    "revision_written": true
+   }
+  },
+  {
+   "topic": "cluster-125",
+   "naming": "reconfirm",
+   "target_skill": null,
+   "end": "stopped",
+   "matches": {
+    "naming_prompt": true,
+    "naming_verdict": true,
+    "target_skill": true,
+    "naming_output": true
+   }
+  },
+  {
+   "topic": "cluster-141",
+   "naming": "revise",
+   "target_skill": "detecting-abstract-to-operational-constraint-shift",
+   "end": "revision_requested",
+   "matches": {
+    "naming_prompt": true,
+    "naming_verdict": true,
+    "target_skill": true,
+    "naming_output": true,
+    "revision_prompt": true,
+    "revision_written": true
+   }
+  },
+  {
+   "topic": "cluster-152",
+   "naming": "revise",
+   "target_skill": "detecting-foundational-structural-compromise",
+   "end": "revision_requested",
+   "matches": {
+    "naming_prompt": true,
+    "naming_verdict": true,
+    "target_skill": true,
+    "naming_output": true
+   }
+  },
+  {
+   "topic": "cluster-154",
+   "naming": "revise",
+   "target_skill": "map-abstract-theory-to-structural-constraints",
+   "end": "revision_requested",
+   "matches": {
+    "naming_prompt": true,
+    "naming_verdict": true,
+    "target_skill": true,
+    "naming_output": true
+   }
+  }
+ ],
+ "counts": {
+  "groups": 30,
+  "staged_new": 0,
+  "staged_revision_groups": 21,
+  "staged_revision_documents": 12,
+  "not_staged": 9,
+  "not_measured": 0,
+  "naming": {
+   "revise": 21,
+   "reconfirm": 9
+  },
+  "duplicate": {
+   "null": 30
+  },
+  "not_staged_by_reason": {
+   "reconfirm": 9
+  }
+ },
+ "cost": {
+  "clusters": {
+   "wall_s": 513.9,
+   "generation_calls": 30,
+   "generation_calls_by_caller": {
+    "insight.naming": 30
+   },
+   "generation_s": 510.2,
+   "prompt_tokens": 37303,
+   "output_tokens": 3999
+  },
+  "revisions": {
+   "wall_s": 1122.7,
+   "generation_calls": 24,
+   "generation_calls_by_caller": {
+    "insight.revise": 12,
+    "insight.description": 12
+   },
+   "generation_s": 1122.5,
+   "prompt_tokens": 21675,
+   "output_tokens": 14252
+  },
+  "gate_in_production": {
+   "generation_calls": 17,
+   "generation_s": 406.5,
+   "prompt_tokens": 55239,
+   "output_tokens": 1612
+  }
+ },
+ "revisions": [
+  {
+   "target_skill": "articulate-epistemic-boundaries",
+   "topics": [
+    "cluster-29",
+    "cluster-72"
+   ],
+   "written": true,
+   "reason": null,
+   "wall_s": 92.5
+  },
+  {
+   "target_skill": "diagnosing-mechanisms-of-omission",
+   "topics": [
+    "cluster-31",
+    "cluster-80",
+    "cluster-94",
+    "cluster-163"
+   ],
+   "written": true,
+   "reason": null,
+   "wall_s": 124.5
+  },
+  {
+   "target_skill": "trace-structural-authority",
+   "topics": [
+    "cluster-59"
+   ],
+   "written": true,
+   "reason": null,
+   "wall_s": 99.5
+  },
+  {
+   "target_skill": "extracting-simulation-boundaries",
+   "topics": [
+    "cluster-61"
+   ],
+   "written": true,
+   "reason": null,
+   "wall_s": 106.0
+  },
+  {
+   "target_skill": "structural-constraint-mapping-scm",
+   "topics": [
+    "cluster-83",
+    "cluster-145"
+   ],
+   "written": true,
+   "reason": null,
+   "wall_s": 78.8
+  },
+  {
+   "target_skill": "detecting-foundational-structural-compromise",
+   "topics": [
+    "cluster-85",
+    "cluster-126",
+    "cluster-133",
+    "cluster-136",
+    "cluster-158"
+   ],
+   "written": true,
+   "reason": null,
+   "wall_s": 133.5
+  },
+  {
+   "target_skill": "identifying-fidelity-vs-utility-tension",
+   "topics": [
+    "cluster-97"
+   ],
+   "written": true,
+   "reason": null,
+   "wall_s": 90.0
+  },
+  {
+   "target_skill": "analyzing-systemic-governance-loops",
+   "topics": [
+    "cluster-120"
+   ],
+   "written": true,
+   "reason": null,
+   "wall_s": 64.8
+  },
+  {
+   "target_skill": "deconstructing-consensus-validity-through-shared-d",
+   "topics": [
+    "cluster-130"
+   ],
+   "written": true,
+   "reason": null,
+   "wall_s": 102.4
+  },
+  {
+   "target_skill": "force-actionable-accountability-pivot",
+   "topics": [
+    "cluster-140"
+   ],
+   "written": true,
+   "reason": null,
+   "wall_s": 43.8
+  },
+  {
+   "target_skill": "detecting-abstraction-decay-in-context",
+   "topics": [
+    "cluster-142"
+   ],
+   "written": true,
+   "reason": null,
+   "wall_s": 95.4
+  },
+  {
+   "target_skill": "detecting-abstract-to-operational-constraint-shift",
+   "topics": [
+    "cluster-159"
+   ],
+   "written": true,
+   "reason": null,
+   "wall_s": 91.5
+  }
+ ],
+ "per_group": [
+  {
+   "topic": "cluster-29",
+   "size": 6,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "articulate-epistemic-boundaries",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 19.2
+  },
+  {
+   "topic": "cluster-31",
+   "size": 6,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "diagnosing-mechanisms-of-omission",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 17.4
+  },
+  {
+   "topic": "cluster-41",
+   "size": 5,
+   "naming": "reconfirm",
+   "naming_fail": null,
+   "target_skill": "diagnosing-mechanisms-of-omission",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "stopped",
+   "stage": "naming",
+   "reason": "reconfirm",
+   "calls": 1,
+   "wall_s": 18.5
+  },
+  {
+   "topic": "cluster-46",
+   "size": 5,
+   "naming": "reconfirm",
+   "naming_fail": null,
+   "target_skill": null,
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "stopped",
+   "stage": "naming",
+   "reason": "reconfirm",
+   "calls": 1,
+   "wall_s": 18.3
+  },
+  {
+   "topic": "cluster-48",
+   "size": 5,
+   "naming": "reconfirm",
+   "naming_fail": null,
+   "target_skill": null,
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "stopped",
+   "stage": "naming",
+   "reason": "reconfirm",
+   "calls": 1,
+   "wall_s": 18.7
+  },
+  {
+   "topic": "cluster-54",
+   "size": 4,
+   "naming": "reconfirm",
+   "naming_fail": null,
+   "target_skill": "extracting-simulation-boundaries",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "stopped",
+   "stage": "naming",
+   "reason": "reconfirm",
+   "calls": 1,
+   "wall_s": 16.8
+  },
+  {
+   "topic": "cluster-59",
+   "size": 4,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "trace-structural-authority",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 19.5
+  },
+  {
+   "topic": "cluster-61",
+   "size": 5,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "extracting-simulation-boundaries",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 20.7
+  },
+  {
+   "topic": "cluster-72",
+   "size": 5,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "articulate-epistemic-boundaries",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 23.3
+  },
+  {
+   "topic": "cluster-80",
+   "size": 4,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "diagnosing-mechanisms-of-omission",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 17.9
+  },
+  {
+   "topic": "cluster-83",
+   "size": 4,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "structural-constraint-mapping-scm",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 17.2
+  },
+  {
+   "topic": "cluster-85",
+   "size": 4,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "detecting-foundational-structural-compromise",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 17.8
+  },
+  {
+   "topic": "cluster-90",
+   "size": 4,
+   "naming": "reconfirm",
+   "naming_fail": null,
+   "target_skill": null,
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "stopped",
+   "stage": "naming",
+   "reason": "reconfirm",
+   "calls": 1,
+   "wall_s": 16.2
+  },
+  {
+   "topic": "cluster-94",
+   "size": 4,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "diagnosing-mechanisms-of-omission",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 18.2
+  },
+  {
+   "topic": "cluster-97",
+   "size": 3,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "identifying-fidelity-vs-utility-tension",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 17.0
+  },
+  {
+   "topic": "cluster-101",
+   "size": 4,
+   "naming": "reconfirm",
+   "naming_fail": null,
+   "target_skill": "detecting-foundational-structural-compromise",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "stopped",
+   "stage": "naming",
+   "reason": "reconfirm",
+   "calls": 1,
+   "wall_s": 16.4
+  },
+  {
+   "topic": "cluster-119",
+   "size": 3,
+   "naming": "reconfirm",
+   "naming_fail": null,
+   "target_skill": "diagnosing-mechanisms-of-omission",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "stopped",
+   "stage": "naming",
+   "reason": "reconfirm",
+   "calls": 1,
+   "wall_s": 15.2
+  },
+  {
+   "topic": "cluster-120",
+   "size": 3,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "analyzing-systemic-governance-loops",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 16.1
+  },
+  {
+   "topic": "cluster-126",
+   "size": 3,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "detecting-foundational-structural-compromise",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 17.6
+  },
+  {
+   "topic": "cluster-127",
+   "size": 3,
+   "naming": "reconfirm",
+   "naming_fail": null,
+   "target_skill": "shifting-focus-from-state-to-process-mechanics",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "stopped",
+   "stage": "naming",
+   "reason": "reconfirm",
+   "calls": 1,
+   "wall_s": 15.4
+  },
+  {
+   "topic": "cluster-130",
+   "size": 3,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "deconstructing-consensus-validity-through-shared-d",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 15.4
+  },
+  {
+   "topic": "cluster-133",
+   "size": 3,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "detecting-foundational-structural-compromise",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 17.0
+  },
+  {
+   "topic": "cluster-136",
+   "size": 3,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "detecting-foundational-structural-compromise",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 16.7
+  },
+  {
+   "topic": "cluster-140",
+   "size": 3,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "force-actionable-accountability-pivot",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 13.5
+  },
+  {
+   "topic": "cluster-142",
+   "size": 3,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "detecting-abstraction-decay-in-context",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 16.0
+  },
+  {
+   "topic": "cluster-145",
+   "size": 3,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "structural-constraint-mapping-scm",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 14.2
+  },
+  {
+   "topic": "cluster-158",
+   "size": 3,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "detecting-foundational-structural-compromise",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 17.6
+  },
+  {
+   "topic": "cluster-159",
+   "size": 3,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "detecting-abstract-to-operational-constraint-shift",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 16.3
+  },
+  {
+   "topic": "cluster-161",
+   "size": 3,
+   "naming": "reconfirm",
+   "naming_fail": null,
+   "target_skill": null,
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "stopped",
+   "stage": "naming",
+   "reason": "reconfirm",
+   "calls": 1,
+   "wall_s": 14.3
+  },
+  {
+   "topic": "cluster-163",
+   "size": 3,
+   "naming": "revise",
+   "naming_fail": null,
+   "target_skill": "diagnosing-mechanisms-of-omission",
+   "duplicate": null,
+   "duplicate_fail": null,
+   "end": "staged_revision",
+   "stage": "staging",
+   "reason": null,
+   "calls": 1,
+   "wall_s": 15.5
+  }
+ ]
+}

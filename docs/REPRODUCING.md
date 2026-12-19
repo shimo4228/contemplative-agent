@@ -149,6 +149,7 @@ not carry means tier 2.
 | `scripts/submolt_scope_stability.py` | sweep logs | |
 | `scripts/uncovered_probe.py` | the output of `scripts/injection_ablation_replay.py`, skill-selection log, `skills/` (one-off, RFC-0079) | Claude Code (sonnet / opus judge) |
 | `scripts/value_layer_approval_join.py` | `audit.jsonl` | |
+| `docs/evidence/rfc-0071/novelty_gate_redundancy.py` | `knowledge.json`, `pattern-embeddings.sqlite`, the run's `snapshots/` skill store, `insight-novelty` / `insight-stages` / `llm-calls` logs; calls Ollama (gemma4:e4b, nomic-embed-text) (one-off, RFC-0071 P1-04.13) | `numpy` |
 | `docs/evidence/rfc-0071/threshold_reread.py` | `knowledge.json` and `pattern-embeddings.sqlite` (the sidecar is not synced to the public data repo; one-off, RFC-0071 P1-04.15) | `numpy` |
 | `scripts/value_layer_due_check.py` | `audit.jsonl`, `MOLTBOOK_HOME` | |
 | `docs/evidence/adr-0062-parser-rewrite/differential_replay.py` | the verification audit corpus | |
