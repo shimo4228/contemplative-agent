@@ -25,7 +25,7 @@ ADR の決定を裏付ける測定・監査・実験の成果物。
 | `adr-0053/` | Importance Ablation — Does the LLM Rating Earn Its Keep Beyond Decay? | ADR-0053 |
 | `adr-0056/` | §B1 relevance-retune effect measurement (the first gate condition) | ADR-0056 |
 | `adr-0060/` | ADR-0060 measurement evidence — per-episode grounded distill | ADR-0060 |
-| `adr-0062-parser-rewrite/` | ADR-0062 parser evidence (6th-11th amendments) | ADR-0062 |
+| `adr-0062-parser-rewrite/` | ADR-0062 parser evidence (6th-14th amendments) | ADR-0062 |
 | `adr-0064/` | Ollama vs MLX A/B benchmark (speed/memory) + distill pattern-yield comparison | ADR-0064 |
 | `adr-0067/` | MLX vs Ollama production A/B telemetry + prefill degradation + upstream failure-mode survey | ADR-0067 / 0065 |
 | `adr-0068/` | gemma4:e4b think-on/off vs qwen3.5:9b comment-generation A/B (latency + codex blind judge) | ADR-0068 |

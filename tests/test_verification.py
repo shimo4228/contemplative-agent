@@ -364,6 +364,146 @@ _AUDIT_R9_BROKEN_TENS_HALF_B64 = (
 # every number word and every collapsed form, so the tens half was
 # unreachable and 3 + 5 = 8.00 was submitted — REJECTED.
 
+# --- Round 10 (2026-12-19, ADR-0062 14th amendment). The wrongs accumulated since
+# round 9 and the challenges the platform reissues. Those marked
+# "reissued" had never been answered correctly. Each submitted answer named
+# here was rejected by the server.
+
+_AUDIT_R10_GRABS_AWAY_B64 = (
+    "VGhFXSBDbEF3XiBGb1JjRS0gT2YtIFRoRSBsT28ub0JiU3NTdEVyUnJ+IElzIEZJZlR5IHtOZVV3"
+    "VG9Oc30gQnVUfCBUaEUgT3RIZVIgQ2xBdy8gR3JBYlMtIGFXYVkgdFdlTnRZIHRXbyA8TmVVd1Rv"
+    "TnM+LCBXaEF0IElzIFRoRSBUb1RhTC0gRm9SY0U/"
+)
+# "fifty ... the other claw grabs away twenty two ... total" — 72.00 REJECTED;
+# reissued 16 times in eight days.
+
+_AUDIT_R10_EACH_TWO_LOBSTERS_B64 = (
+    "RWFDaF0gTG9Pb29CLlN0RXJSIFVtXiBIYVMvIHRIaVJ0WSBUV28ge25Pb1RvTnN9IENsQXd8IEZv"
+    "UmNlfiBBbkQtIFR3TyA8bG8uYlN0IEVyclI+IExvQm9Scy8gUHVTaFwgVG9HZVRoRXIsIFdoQXQn"
+    "U10gVG9UYUxeIEZvUmNFPw=="
+)
+# "each lobster has thirty two ... and two lobsters push together" — 34.00 REJECTED;
+# reissued 13 times.
+
+_AUDIT_R10_FOURTEEN_LOBSTERS_B64 = (
+    "QV0gbE8ub0ItU3RFclIgTG9Pb0JzdEVyUiBTXndJbVMgVW18IGFOZC0gcFVsTHMge3dJdEh9IHRo"
+    "RS8gY2xBd14gRm9SY0Ugbm9PdE9uUzogVGhJclR5IFQgaFJlRV0gbkVlV3RPblMsIEFuRDwgdEhl"
+    "UmU+IEFyRSBGb1VyVGVFbnwgbE9vfG9Cc3RFclMgUHVMbEluRyAqdE9nRXRIZVIsIFdoQXQgSXMg"
+    "VGhFLyB0T3RBbF4gRm9SY0U/"
+)
+# "thirty three ... there are fourteen lobsters puling* together" — 47.00 REJECTED;
+# reissued 10 times.
+
+_AUDIT_R10_RATE_TIMES_TIME_B64 = (
+    "TG9dYlN0LUVyIFN3SW1TXiBhVC8gRm9VciBcTWVUZVJzfiBQZVJ8IFNlQ29OZHsgYU5kLSBTd0Ft"
+    "UyA8Rm9Vcj4gRm9SIFNpWF0gU2VDb05kUywgSG9XLyBGYVIgZElkIFRoRSBsT29vYnNzc1N0RXIg"
+    "R28/"
+)
+# "four meters per second and swams four for six seconds, how far" — 16.00 REJECTED;
+# reissued.
+
+_AUDIT_R10_CENTIMES_B64 = (
+    "QV0gTG9PIGJTc3RUIEVyclIgXlN3SW1TWyBhVC8gVHdFblR5IHtGaVZlfSAtQ2VOIHRJbUUvIFBl"
+    "UlwgU2VDb05kIH5BbkR8IEFuT3RIZVIgPExvT29iIHNUdEVyPiBTd0ltUyBeQXRbIFNlVmVOIF1D"
+    "ZU4gdEltRXMgLVBlUlwgU2VDb05kLCBXaEF0KyBJc3sgVGhFIH1Db01iSW5FZCB+VmVMb0NpVHk/"
+)
+# "twenty five cen times per second" is a speed unit, not "times" — 175.00 REJECTED.
+
+_AUDIT_R10_STAR_IN_OTHER_CLAW_B64 = (
+    "QV0gbE9vT2IuYnNUdEVyfidTIENsQXdeIEZvUmNFfCBpUyB0SGlSdFkgfW5FZVdedE9vTnMgW2FO"
+    "ZF0gdEhlUiBvVGhFciogY2xBdyBpUyBmT3VSIDxuRWVXIHRPb05zLCBIb1ctIG1VY0ggVG9UYUwg"
+    "fUZvUmNFPyB1bW0="
+)
+# "the rother* claw is four" — 120.00 REJECTED.
+
+_AUDIT_R10_STAR_IN_CLAW_B64 = (
+    "TG9PXWJTc1QtdEVyXSBDbEFedy0gRm9SY0VdIElzIFRoSXJUeSBGaVZlZX4gTmVXfHRPblMgYW5E"
+    "IExvT1xiU3NULUVyXSBDbEEqdyBJcyBUd0VsVmUge05lV310T25TLCB1TSBXaEhhVC1pUyBUaEUg"
+    "VG9UYUwtIEZvUl1jRT8="
+)
+# "lobster cla*w is twelve" — 420.00 REJECTED.
+
+_AUDIT_R10_KILOGRAMS_B64 = (
+    "QSBsT29PYlNzU3RFciBtQWFTc1Mgb0YgdEhyRWUga0lsT2dSYU1tUyBdIGFDY0UgbEVyQXRFc14g"
+    "YVQgdFcvb08gbUV0RXJTIHBFciBTZUNvTmRTIHNRdUFyRWQgfiBoT3cgTXVDaCBOb090T25TfCBv"
+    "RiBmT3JDZSB7dU1tfT8="
+)
+# "mass of three kilograms accelerates at two" — 5.00 REJECTED.
+
+_AUDIT_R10_STRIKE_SEVEN_B64 = (
+    "QV0gbE8uYlN0LUVyIFNeY0xhVy0gYVBwTHlTLyB0V2VOdFkgbUVeclJ0WSBUaFJlRV0gbkV1LVRv"
+    "bk5zLSBwRXIvIHNUckkga0V8IGFOZH4gc1RySWtFcy8gc0V2RW4sIHdIYVReIGlTLSB0SGUvIHRP"
+    "dEFsLSBmT3JDZT8="
+)
+# "twenty three neutons per strike, and strike seven" — 30.00 REJECTED.
+
+_AUDIT_R10_SORRY_B64 = (
+    "QV0gbE8uYlN0RXJyIENsQV53IEV4RS9ydFMgbHhPb29ic3Nzc3RFcnJyIHRXZU5bdFkgZkl2RV0g"
+    "bkV3VG9OcyB+IGFOZHwgYU5UZU5uQSBJbVB1THNFIGFEZFMgdHdFblR5LT8gbk9vLCBzT3JSeSwg"
+    "c0V2RW4gfSBuRXdUb05zIDwsIHdIYVQgSXN9IFRoRSBDb01iSW5FZF4gRm9SKGNlKSA/IHVoLCB1"
+    "bQ=="
+)
+# "adds twenty? noo sorry seven" — 52.00 REJECTED.
+
+_AUDIT_R10_ONE_CLAW_B64 = (
+    "QV0gTG8uYlMgdEVyUnJeIEV4RXJUIHNeIEVpR2hUIHlZXSBOZVd0T25TLyB3SXRIXSBPbkVdIENs"
+    "QXd+IEFuRF0gQW5PdEhlUl0gQ2xBd10gRXhFclQgc10gVHdFblR5XSBGaVZlLF0gV2hBdF0gSXNd"
+    "IFRoRV0gVG9UYUxdIEZvUmNFIDwgPj8="
+)
+# "eighty newtons with one claw" — 106.00 REJECTED.
+
+_AUDIT_R10_TRANSPOSED_B64 = (
+    "QV0gbE9vTyBiU3NULWVSIFNed0ltU1sgYVQgdFcvZU4gdFkgVHJIZUVlIG1NIHlZIEMgZU50SSBt"
+    "RWVUZVJzIFBlUiBzRWNPbkQsIHVNLSBhbkQvIGFOb1RoRXIgTCBvQmJTIHRFclIgSW5DIHJFYVNl"
+    "UyBiWSBTIGVFdkVufiwgd0gtYVRzXSB0SGUgVCBvVGFMLyB2RWVMIG9PY0l0WT8="
+)
+# "twenty trhe(e)" — 27.00 REJECTED.
+
+_AUDIT_R10_A_DOMINANCE_B64 = (
+    "QV0gTG9PLWJTc1R0RXIgU153SW1TIGlOIEN8bEVhUiBXL2FUZVIgYVQgVCB3L0UgblQgeSBUaFJl"
+    "RSBNZVRlUnMgUGVSIFNlQ29OZCwgQnVUIER1UmlOZyBBIERbb01pTmFOIGNFIEYgaUdoVCBJdCBT"
+    "bE93Uy8gYlkgU2VWfGVOIE1lVGVScyBQZVIgU2VDb05kfi4gV2hBdCBJcyBUaEUgTmVXIFZlTG9D"
+    "aVR5Pw=="
+)
+# "during a d ominance fight it slows by seven" — 24.00 REJECTED.
+
+_AUDIT_R10_TWENTY_TWO_ONE_B64 = (
+    "QV0gbE8tYlMgdEVyIENsQV53UyBsT29vYmJzc3NTdEVyIENsQW1QcyBXL2lUaCBPLyBuRV0gY0xh"
+    "VyBGb1JjRSB0SCBpLnJUeSBUd08gTm9vLSBvVE9uUywgYU5kIFRdaEUgT3RIZVIgQ2xBdyBFeEVy"
+    "VHMgVH53RW5UeSBUd09dIG9OZSBOIG9vVG9ucywgd0hhVCBJcyBUXWhFIFRvVGFMIEZvUmNlPw=="
+)
+# "twenty two one" leaves two readings — 54.00 REJECTED; reissued 9 times.
+
+_AUDIT_R10_LOST_TENS_B64 = (
+    "QV0gbE8uYlN0RXJSIFNeaEFyRXMtIGEgQ2xBd10gRi9vUmNFIFVtLCBlWC9lUnRzIFRoV3JFZVR5"
+    "eSBGaVZlIE5vb1RvTnN+IEFuRHwgYU5vVGhFciBdIGNsQS53IEV4RS9yVHMgVGhJclR5IFRoUmVF"
+    "eyBub290b25zLCB9IHdIYVQvIGlTIFRdaEUgVG9UYUxeIEZvUn1jRT8="
+)
+# "thwretyy five" keeps only its "-ty" — 38.00 REJECTED.
+
+_AUDIT_R10_LOST_UNIT_B64 = (
+    "QV0gbE9vT2JiU3N0VGVSIHNTd0ltU14gYU5kLSBjTGFXIGZPb1IvY0Ugb0YgdEhpUnJUeSBZZVhl"
+    "U2lYIG5FZU93VE9uU3MsIHVtfCBhTmQtIGlUXSBhTm5UZU5uQWEgdE91Q2ggSW5DckVhU2VTIGZP"
+    "ckNlIGJZIGZPdVVyVHRFZUVlTiwgd0hhVHQgSXMtIHRIZV0gdE9vVGFMbCBGb1JjRT8="
+)
+# "thirrty yexesix" — 44.00 REJECTED.
+
+_AUDIT_R10_RESTATED_IN_STEP_B64 = (
+    "QV0gbE9eYlN0LUVyIFNbd0ltUyBhVCB0V2VOIHRZLSBGaVZlZV0gY0VtXk1lTnRTIC8gcEVyLSBz"
+    "RWNPbkQsIHRIZU4gdEhlXSBzT2NJYUwgZE9tSW5BbkNlIGZJZ0h0UyBtQWtFIGlUIGFDY0VsRXJB"
+    "dEUgYlkgdFdlTiB0WS0gRmlWZWUgKyBTZVZlZU4sIHdIYVQgaVMgdEhlXSBuRXctIFZlTG9Pb2Np"
+    "VHl5eT8="
+)
+# "twenty five, accelerate by twenty five + seven" — 57.00 REJECTED.
+
+_AUDIT_R10_IMPULSE_B64 = (
+    "QV0gbE9eYlN0LUVyIFNbd0ltUyBsaUtlXSBhTl0gYVJtT3JFZCBsb29vYnNzc3N0ZXIsIENsQXcg"
+    "RltvUmNFXSBpUyB0Vy9lTnRZIFRoUmVFIG5FdS1Ub25TIHVtbSwgQW5EPCBpVCBzTWlUcyBoMm8/"
+    "IFZlTG9vd2NpdGVlIH4gaU4vY3JFYVNlRCBiWSBdIHNFdkVuIE1lVGVScyBQZVJcIFNlQ29OZCwg"
+    "SG9XLyBtVWNIIGlNcFVsU2UgSXMgVGhFckU/"
+)
+# asks for an impulse — 30.00 REJECTED.
+
 
 def _decode_untrusted(challenge_b64: str) -> str:
     """Decode an audit fixture. Returned text is untrusted obfuscated CAPTCHA."""
@@ -919,6 +1059,11 @@ class TestCodeParse:
             # (security-reviewer).
             "one plus " * 250,
             "one and " * 250,
+            # Round 10: the flush-symbol split, the transposition tier and the
+            # retraction walk at the input bound.
+            "a+" * 1000,
+            "trheee " * 285,
+            "one sorry " * 200,
         ],
         ids=[
             "single-letter-atoms",
@@ -927,6 +1072,9 @@ class TestCodeParse:
             "symbol-flood",
             "long-operand-chain",
             "long-connective-chain",
+            "flush-symbol-flood",
+            "transposition-flood",
+            "retraction-flood",
         ],
     )
     def test_bounded_runtime_on_adversarial_input(self, challenge):
@@ -1081,6 +1229,180 @@ class TestCodeParse:
     def test_regression_round9_corpus_failures_abstain(self, fixture_b64):
         challenge = _decode_untrusted(fixture_b64)
         assert code_parse_challenge(challenge) is None
+
+    # --- Round 10 (2026-12-19): the wrongs since round 9 and the reissued
+    # challenges. See the _AUDIT_R10_*_B64 fixture comments.
+
+    @pytest.mark.parametrize(
+        "fixture_b64,expected",
+        [
+            (_AUDIT_R10_GRABS_AWAY_B64, "28.00"),
+            (_AUDIT_R10_EACH_TWO_LOBSTERS_B64, "64.00"),
+            (_AUDIT_R10_FOURTEEN_LOBSTERS_B64, "462.00"),
+            (_AUDIT_R10_RATE_TIMES_TIME_B64, "24.00"),
+            (_AUDIT_R10_CENTIMES_B64, "32.00"),
+            (_AUDIT_R10_STAR_IN_OTHER_CLAW_B64, "34.00"),
+            (_AUDIT_R10_STAR_IN_CLAW_B64, "47.00"),
+            (_AUDIT_R10_KILOGRAMS_B64, "6.00"),
+            (_AUDIT_R10_STRIKE_SEVEN_B64, "161.00"),
+            (_AUDIT_R10_SORRY_B64, "32.00"),
+            (_AUDIT_R10_ONE_CLAW_B64, "105.00"),
+            (_AUDIT_R10_TRANSPOSED_B64, "30.00"),
+            (_AUDIT_R10_A_DOMINANCE_B64, "16.00"),
+        ],
+        ids=[
+            "grabs-away-subtracts",
+            "each-head-agrees-with-lobster-count",
+            "lobster-count-multiplies",
+            "how-far-is-rate-times-time",
+            "centimes-is-a-unit",
+            "symbol-after-other-is-noise",
+            "symbol-inside-claw-is-noise",
+            "mass-times-acceleration",
+            "strike-count-multiplies",
+            "retracted-number-dropped",
+            "with-one-claw-is-not-a-quantity",
+            "transposed-number-word",
+            "a-dominance-is-not-add",
+        ],
+    )
+    def test_regression_round10_corpus_failures_parse(self, fixture_b64, expected):
+        challenge = _decode_untrusted(fixture_b64)
+        assert code_parse_challenge(challenge) == expected
+
+    @pytest.mark.parametrize(
+        "fixture_b64",
+        [
+            _AUDIT_R10_TWENTY_TWO_ONE_B64,
+            _AUDIT_R10_LOST_TENS_B64,
+            _AUDIT_R10_LOST_UNIT_B64,
+            _AUDIT_R10_RESTATED_IN_STEP_B64,
+            _AUDIT_R10_IMPULSE_B64,
+        ],
+        ids=[
+            "twenty-two-one",
+            "tens-suffix-left",
+            "unit-suffix-left",
+            "first-quantity-restated-in-step",
+            "impulse-is-not-a-sum",
+        ],
+    )
+    def test_regression_round10_unreadable_shapes_abstain(self, fixture_b64):
+        challenge = _decode_untrusted(fixture_b64)
+        assert code_parse_challenge(challenge) is None
+
+    @pytest.mark.parametrize(
+        "challenge,expected",
+        [
+            ("twen tythree newtons plus four newtons what is the total?", "27.00"),
+            (
+                "a claw exerts twenty neu tons and another claw exerts seven neutons,"
+                " what is the total force?",
+                "27.00",
+            ),
+            (
+                "a claw force is thirty newtons and a factor of two fold, what is the total?",
+                "60.00",
+            ),
+            (
+                "a lobster swims at five meters per second for four seconds,"
+                " how far does it travel?",
+                "20.00",
+            ),
+            (
+                "a claw exerts thirty newtons and five newtons, what is the product of these two?",
+                "150.00",
+            ),
+            (
+                "a lobster swims at thirty meters per second and collides reduc+ing speed by"
+                " seven meters per second, what is the new speed?",
+                "23.00",
+            ),
+            (
+                "a claw exerts ten newtons and per hour the other claw exerts five newtons,"
+                " what is the total force?",
+                "15.00",
+            ),
+            (
+                "a claw force is thirty newtons and five lobsters push together,"
+                " what is the total force?",
+                "150.00",
+            ),
+        ],
+        ids=[
+            "fused-compound",
+            "unit-cut-on-one-side",
+            "two-fold",
+            "how-far",
+            "these-two",
+            "plus-inside-reducing",
+            "per-hour",
+            "lobster-count",
+        ],
+    )
+    def test_round10_grammar(self, challenge, expected):
+        assert code_parse_challenge(challenge) == expected
+
+    @pytest.mark.parametrize(
+        "challenge",
+        [
+            # One edit from fifty and from fifteen alike.
+            "a claw exerts fifte newtons and another claw exerts four newtons,"
+            " what is the total force?",
+            # Suffix of a lost fourteen, not a ten.
+            "a claw exerts foorw u rt een newtons and another claw exerts four newtons,"
+            " what is the total force?",
+            # A unit half two edits away.
+            "a lobster swims at twenty grhee meters per second and accelerates by five"
+            " meters, what is the new velocity?",
+            # "point" lost its first letter; 5.5 must not read as 5.
+            "a lobster swims at twenty meters per second and gains five oint five meters,"
+            " what is the new velocity?",
+            # The head "each" without a body count leaves the multiplier open.
+            "each lobster has thirty two newtons and gains two newtons, what is the total force?",
+            # A product folded into a longer chain has more than one order.
+            "twenty three newtons * four newtons minus two newtons, what is the total?",
+        ],
+        ids=[
+            "fifty-or-fifteen",
+            "lost-teen",
+            "unit-two-edits-away",
+            "lost-point",
+            "each-without-count",
+            "product-inside-long-chain",
+        ],
+    )
+    def test_round10_guards_abstain(self, challenge):
+        assert code_parse_challenge(challenge) is None
+
+    @pytest.mark.parametrize(
+        "challenge,expected",
+        [
+            # "velocity" ends like a tens word and is prose.
+            ("a lobster has velocity five meters plus ten meters, total?", "15.00"),
+            # A symbol between two quantities is still the operation.
+            ("thirty newtons * two, what is the total force?", "60.00"),
+            # "how far" without a duration is not rate times time.
+            (
+                "a lobster swims twenty meters and then adds five meters, how far in total?",
+                "25.00",
+            ),
+            # "away" as the direction of a swim, with its own operation.
+            (
+                "a claw exerts thirty newtons and another claw swims away and adds ten"
+                " newtons, what is the total force?",
+                "40.00",
+            ),
+        ],
+        ids=[
+            "velocity-is-prose",
+            "symbol-between-quantities",
+            "how-far-without-duration",
+            "away-not-before-the-number",
+        ],
+    )
+    def test_round10_guards_preserve_existing_readings(self, challenge, expected):
+        assert code_parse_challenge(challenge) == expected
 
     @pytest.mark.parametrize(
         "challenge",

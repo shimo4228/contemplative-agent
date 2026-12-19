@@ -1,4 +1,26 @@
 {
+  "002bfb45d67b47442970892e6cb404e762418ee80960f427b5c889dd0fcc7160": {
+    "answer": null,
+    "challenge_b64": "QV0gbE8tIGJTIHRFciBTXndJbVNbIGFUIHRXL2VOIHRZIHRIckVlfSBtRV50RXJTfCBwRXJdIG1JblV0RSBhTmQvIHNQZUUgZFMgdVAgYlleIHRXIG8sIGhPdy8gbVVjSCB2RWxPb29jSSB0WTwgbk93Pw==",
+    "note": "server anomaly: 25.00 was REJECTED. Accepted twin of the same shape: 027a653f6966d1dd (23 + 7 = 30.00); 3 accepted challenges compute the identical 23 + 2",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 2 = 25.00"
+  },
+  "002c6d3eea47ee0dff8fb6d7f8eeb0f5d19ad0386e34c76a2e5f7732c0d03237": {
+    "answer": "28.00",
+    "challenge_b64": "QV0gTG8ub0JiU3NUdEVyIEluIEFdIERvLU1pTmFOY0UgRl5pR2hUIEV4RXJUcyBGXm9SdFkgTm9PdG9PblMgV2lUaCBJdFMgTGFBckdnRSBDbEFhVywgQnVUIExvU2VTIFQnd0UgbEx2RSBBZlRlUiBBIFN0UmlLZSwgSG9XIE1hTnkgTm9Pb1RvT25TIFJlTWFJbj8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 40 - 12 = 28.00; server REJECTED 38.00"
+  },
+  "020df271750b1c6c1cdb8a9c1c29bc591ac944500318c56d05abc9bb0a3b5cc0": {
+    "answer": null,
+    "challenge_b64": "VGhJc10gbE9vLmJTc1QtZXJeIENsQXctIEZvUiBjRUlzXSBUaElyVHl+IG5FZU9vVG9OcywgVW1dIGFOZF4gSXRTIE90SGVSeyBDbEF3LSBBcFBsSWVTIFR3Ty8gLCBIb1c+IE11Q2h8IFRvVGFMLSBGb1JjRT8=",
+    "note": "server anomaly: 32.00 was REJECTED. Accepted twin of the same shape: 074d3185cd7e1fe8 (35 + 22 = 57.00); 1 accepted challenges compute the identical 30 + 2",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 30 + 2 = 32.00"
+  },
+  "028b60342a933192a8ab35b8469d1f0bb315a1e6e7646b665d2f52a6d667453e": {
+    "answer": "161.00",
+    "challenge_b64": "eyBdIExvQmJFZVJzU3RUZVJ+IENsQXdXIEZmT29SckNlRSBJc1MgXSBUd0VuVHkgWXlUaFJlRWUgLyBOb09vVG9Pbk5zICogU2VWdkVlTiB8IFRpTW1FZVMgfiBEdVJpTmdHIERvTWlOYU5jRSBGZklnR2hUcywgV2hBdFN+IFRoRS8gVG9UYUxsTCBGZk9yUmNFZT8gfQ==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 * 7 = 161.00; never answered, so no server verdict"
+  },
   "03861657d567e67188311f66e9673e50756234180d5b6b8c3eafda4aae6ef355": {
     "answer": null,
     "challenge_b64": "QV0gTG9PYkJzVC1lUiBzV2lNbVNeIGlOfiBjT29MZCBXYVRlUnsgYU5kLSBkSXNQbEF5Uy8gZE9tSW5BbkNlfCBiWSBQdVNoSW5HIDxhTj4gb1RoRXIgTG8uYiBTdCBFcnJyLCBJdFMgQ2xBd1MgYVBwTHleIGZPckNlIElzIFQgaElyVCB5IFQgaFIgZUUgTmVXVG9OcyBdIGFOZC0gdEhlIE90SGVSIENsQXcgSXMgUyBlViBlTiBOZVdUb05zLCBIb1cvIG1VY0ggPHRPdEFsPiBDbEF3LSBGb1JjZX4/",
@@ -15,20 +37,71 @@
     "challenge_b64": "QV0gTG9PIGJTIHRFcl4gQ2xMYVcgfSBGb09yQ2NFfCBFeFggZVJyVHMgWyB0V2VOblR5IFRoSHJFZSB+IE5vT29UdE9uU3MgLyBBbk5kIE11VWxUdElpUHBMbElpRWVTIDwgQnlZIFNlRXZWZUVuIF0gQW5OdFRlRW5ObkFhIFRvT3VVY0NoSGVFcyAtIFdoSGFUIElzUyBUb090VGFBbEwgRm9PclJjRWU/",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
   },
+  "04d96bf312bc048dfde1c489b5538db2fe95403254a96b14ea973955c8355068": {
+    "answer": "160.00",
+    "challenge_b64": "QV0gbE9eYlMgdC1FclNdIGNMKGFXXSBGb1JjRV0gaVNdIHRIIHJJIHRZXSB0VyBvXSBuRXdUb05zLCBhTmRdIGZJIHZFXSBsT2JTIHRFclNdIHBJbkNoXSB0T2dFdEhlUiwgd0hhVF0gaVNdIHRPdEFsXSBmT3JDZT8gfg==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 * 5 = 160.00; server REJECTED 37.00"
+  },
+  "055608abca5272ea1eec09e2d3053e78924b9b55063d3c39029efe4dd77317e6": {
+    "answer": "47.00",
+    "challenge_b64": "QV0gbE8tIGJTIHRFciBdIGNMYVdeIGVYIGVyVHMgW3RoSSByVHkgZkl2RV4gbkV3VG9OcyBdIGFOZH4gYU4gdGVOIE5hXSBuVWRHIGVzXiBhRGQgW3R3RWxWZSwgfHdIYVR+IGlTXiB0SGVdIFRvVGFMXiBmT3JDZT8gdW1tIGVycnI=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 + 12 = 47.00; never answered, so no server verdict"
+  },
+  "057424af55c4be5662c1eb93399fbf9779a6c69bb20c2b4af59cb5f3a2255b1d": {
+    "answer": "64.00",
+    "challenge_b64": "QV0gbE8uYlN0LUVyJ1MgQ1tsQXddIEZvUl5jRSBpUyBUaElyVHkgVHdPIE5vT3RPblMgfiBhTmR8IFR3TyBMb09vT29CIHNULUVyUyBQdVNoIFRvR2VUaEVyLCBXaEF0IElzIFRvVGFMIEZvUl5jRT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 * 2 = 64.00; server REJECTED 34.00"
+  },
   "05df7542fa60676a30c6c8a5682c967235786ea7394a868f7a635320e87f9742": {
     "answer": "30.00",
     "challenge_b64": "QV0gbE8gYi1TdEVyIFNed0ltU1sgYVQvIHRXIGVOIHRZIFQgaFJlRV0gY0VuLXRJIG1FdEUgcnMvIHBFclwgc0VjT25EfiB0SGVOfCBzUGVFIGRzVSBwLyBiWXsgc0V2RW4sfSB3SC1hVHM8IHRIZT4gbkUgd14gdkVsIE8gY2lUeT8=",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
+  },
+  "07e017e8bbb7ea2f9887806634d491fcab30ca6a2f1606a218ff1bf19d287ee9": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9CYlN0RXJyIFNed0ltU1sgYVQvIHRIaVJ0WSBmSXZFIG1FXnRFclMsIHVNXSB0SGUgQ2xBd1MgUmVEdUNlIFZlTG9PY0l0WSBiWS8gdFdlTHZFIG1FXXRFclMsIGhPdyBNYU55IE1lVGVScyBSZU1hSW4/",
+    "note": "server anomaly: 23.00 was REJECTED. Accepted twin of the same shape: ce1c5103426125dd (24 - 7 = 17.00); 76 accepted challenges compute the identical 35 - 12",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 35 - 12 = 23.00"
   },
   "0b10af6498727e96ce2003d5c5eed1034dc1d4581ae52b61c0f9d53be498a228": {
     "answer": "96.00",
     "challenge_b64": "QV0gTG9eYlN0LUVyIENsQXddIEZvUmNFIElzIFRoSXJUeSBUd08gTmVXdC1PIG5zfiBBbkQgTW9MdEluRyBNdVNjbEUgcyBJbkNyRWFTZVMgSXQgQnkgVGhSZUUgfFRpTWVTPCwgV2hBdCBJcyBUaEUgTmVXXSBGb1JeY0U/",
     "source": "twin-confirmed against server-accepted same-shape challenge (round 7, 2026-07-09): \"thirty two new tons and rival aplies thre times\" = 96.00 accepted 2026-07-02"
   },
+  "0b5e3b12ab1187201894f190664048f9676e975a64600c4e327e5fa0d1533e34": {
+    "answer": "30.00",
+    "challenge_b64": "QSBsT11iLVN0RXIgU153SW1TIGxJL2tFIHVNIGFUIHRXOmVOIHRZIHRIckVlIGNFXm5UaU1lVGVScyBwRXIgc0UvY09uRCwgYU5kIGlOKmNSZUVhU2VTIHZFbEF3Q2lUZUUgYlkgc0V2RW4gY0VuVGlNZVRlUnMgcEVyIHNFfGNPbkQsIHdIYVQgaVMgdEhlIG5FdyB2RWxPY0l0WT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 7 = 30.00; server REJECTED 161.00"
+  },
   "0c530b6f72d3031494539a2335966431006b01a14fe853405d29d6d350d6cd6f": {
     "answer": "30.00",
     "challenge_b64": "QV0gbE9eYlMgdC1FciBTW3dJL21TIGFUIHRXL2VOdFkgdEhyRWVdIGNNIGVFIHRFclMgcEVyXiBzRSBjT25EIGFOZH4gYUNjRSBsRXJBIHRFcyBCeSBzRXZFbl0gY00gZUUgdEVyUyBwRXJeIHNFIGNPbkQsIHdIYVQgaVMgdEhlfiBuRXcgdkUgbE9eY0l0WT8gdW1tIGx4T2Jxc3QgZXJyciB2ZWxhd2NpdGVlIGxvb29ic3Nzc3Rlcg==",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
+  },
+  "0d686bcd909aceacc9a5b4d688cade6a969ac703cd99dd75941934fc334b012e": {
+    "answer": "60.00",
+    "challenge_b64": "QV0gTG9Pb0Itc1QgRXInUyBeQ2xBdyBFeEUgclRzIFt0Vy9lTm5UeV0gTm9vT3RPblMgLSBCdVQvIGRVIHJJbkcgRG9NaU5hTmNFIEYgaUcgaFQgcyBJdCBNdUxsVCBJaVBsSWlFIHMgQnkgW3RIIHJFZV0sIFdoQXRTIFRoRSBUb1RhTCBGb1JjRT8gdW1tbSB7bHhvYnFzdHdlcn0gfg==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 20 * 3 = 60.00; server REJECTED 84.00"
+  },
+  "0e01e3dfe350a508b921edc6b4fd28273192df4aecee68220a31ae20ad9d3857": {
+    "answer": "38.00",
+    "challenge_b64": "QV0gbE8uYlN0RXIgU153SW1TWyBhVC8gdFcvZU4gdFkgVGhSZUUgQ2VOdGkuTWVUdEVyUyBQZVJdIHNFY09uRCwgYU5kLSBpVHMgQ2xBdyBFeEVyVHNeIEZpRmZUZWVOIE5lV3RPblM7IEhvVy8gbVVjSCBJcyBUaEUgU3VNLSBvRiBUaEVzRSBUd08gRm9SY0VzLUxpS2UgTWVUckljUz8gdW1tbT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 15 = 38.00; server REJECTED 35.00"
+  },
+  "0ea13d9aed25d4d07594ff306759aee898a890ca20cc5e5f475974f332eb9218": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gbE9vT2JCc1RzVGVFcl4gY0xhVyBFeEUgclRzfiBmSWZUZUVlTiBOb090T25TLyBVbXwgYU5kIFRoRXJFIEFyRV0gdFdvT28gTG8uIGJTc1N0RXJTLSBQdVNoSW5HXiBUb0dlVGhFcn4sIFdoQXQgSXMgVG9UYUwgRm9SLmNFPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 15 * 2 = 30.00; server REJECTED 17.00"
+  },
+  "0ebcf9597f311b1a4cead3f1dcfc206f6534bd96958dc9b7437b6bc56a1fec6b": {
+    "answer": "135.00",
+    "challenge_b64": "QV0gTG9Pb0JiU3NTdFQtZVJyU14gQ2xBYVd3XSBGb1JyQ2NFZSBJc10gRm9SclR0WXkgRmZJaVZ2RWVdIE5uRWVXd1R0T29OblMvIFVtfiBBbkRkXSBUaEhyUmVFZUVdIExvT29CYlNzVHRFZVJyU10gUHVVc0hoXSBUb09nRWVUdEhoRWVSLSBXaEhhVHQnU10gVG9PdFRhQWxMXSBGZk9vUnJDY0VlPCA/IH0=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 45 * 3 = 135.00; server REJECTED 44.00"
+  },
+  "0fedd164cd7eb14fba919ccc1967143682a0f2564b53838db65f69d619e22d0a": {
+    "answer": "78.00",
+    "challenge_b64": "QV0gbE9vT2JTIHRFciBDbEF3IEV4RXJUc14gdFdlTnRZLSBTaVggTm9vVCBvbnN+IG5FZVcgL1RvTnMqIER1UmluZ10gRG9NaU5hTmNFIEYgaS5nSHQsIEl4WHggTXVMdElwTFlzfCBiWV4gdEhyRWV+fiwgV2hBdFNfIHRIZSBOZVcgRm9SIGNFPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 26 * 3 = 78.00; server REJECTED 624.00"
   },
   "1048b8e6e86a9a0a0652a1161c9867bca894ea4d53f948429d8672c955030f63": {
     "answer": "28.50",
@@ -40,10 +113,64 @@
     "challenge_b64": "QV0gbE9vTyBiUyB0LVQgZVJyIFNed0kgbVNbIGFUIHRXLyBlTm5UIHkgVGhSIGVFIGNNfm1FZVQgZVJyU3wgcEUgclMgZUUgY0NvT25EIGFOZC0gYUMgY1EgdUlpUiBlUyBzRXZFbiwgd0gtYVQgaVMgdEhlIE5lVyB2RSBsTyBjSSB0WT8=",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
   },
+  "10b250a55fe0c5dd6455a026049ed922c0d1f40a7b93c7f016f48f9c4ed68be1": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9vT29iU3NUdEVyIFN3SWlNbVNeIGlOXiBzQWxUeV0gd0F0RXIsIExvT29PbmcgQW5UdEVuTmFTIHRJY0sgdE9eIG9UaEVyUywgSXRTIFZlTG9Pd0NpVGVFIGlTIHRXZU50WSB0V28vIGNNbVMgUGVSLyBzRWNBbkQgYU5kIEl0IEFjQ2VMZVJyQXRFc1ggYlleIHRIckVlLCBXaEF0UyBuRWVXIHZFZUxsT29PY0l0WT8=",
+    "note": "server anomaly: 25.00 was REJECTED. Accepted twin of the same shape: 50b613298bde41fc (23 + 5 = 28.00); 13 accepted challenges compute the identical 22 + 3",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 22 + 3 = 25.00"
+  },
+  "10e2333768da24a7a790c03a9bf17ed0e06b6f66e0eac81dcc2b8cf0db76da69": {
+    "answer": "47.00",
+    "challenge_b64": "QV0gbE9iU3RFcl0gY2xBd10gZVhlclQgc10gdEhpUiB0WXkgRiBpViBlXSBuRXUtVCBvTnNdICtdIGFOIHRFbk5hXSBmT3JDZV0gdFcgZUwgdkVdIG5FdS1UIG9Oc10sIHVNXSB3SGFUXSBpU10gdE90QWxdIGZPckNlXT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 + 12 = 47.00; server REJECTED 55.00"
+  },
+  "111636a49117983f7bbb32ec41a004a6f64eaa386f7eebb60bc8204cf409726d": {
+    "answer": "48.00",
+    "challenge_b64": "QV0gbE8gb0ItU3QgRXInU14gY0xhVyBlWCBlUiBUc10gdFdlIE50WSBmT3VSIG5FdS1UIG9Ocy8gYU5kXiBhTl0gYU4gVGVOIE5hXiByRXMgT24gQW5DZS0gbVVsVGkgUGxJZVMvIGlUIGJZXiB0V28sIHdIYVQnU10gdEhlXiByRXMgVWxUIEluRy0gZk9yQ2U/Pg==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 24 * 2 = 48.00; never answered, so no server verdict"
+  },
+  "12f7ebeaddf6f772a198a5e73421b99c4753d40dd5e54751bca93f5bcb280c73": {
+    "answer": "92.00",
+    "challenge_b64": "QV0gTG9eYlMgdEVyIFNbd0ltUy8gaU4gdEhlXSBXXmFUZVIgbElrZSBVbSwgbG8ub29ic3Nzc3RlcnJyIHZFbEF3Q2lUZUUgdFcvZU4gdFktIHRIckVlIE1lVGVScyBQZVIgU2VDb05kLCB+IEFuRCBzVXNUYUluUy0gVGhJcyBGb1J7IGZPdVIgfVNlQ29OZFM7IEhvVy8gZkFyXSBkT2VTIEl0PCBnTz8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 * 4 = 92.00; server REJECTED 23.00"
+  },
   "134120fddb12681d1e19243d96280adb5513608fe16ace24c473a85ea4737177": {
     "answer": "47.00",
     "challenge_b64": "QV0gbE9vT2JTc3RFcnIgU153SW1TWyBpTi8gdEhlLSBvQ2VBbiwgaVRzIENsQXdXIGZPckNlRSBpU14gdEhySXJUeS0gdFdvXSBuRXVUdE9uUywgYU5kLSBpVC8gYURkU3NbIGZJZlRlRW5+IG5FdVR0T25TLCB3SGFUXSBpU14gdEhlLSB0T3RUYUxsIEZvUl5jRT8=",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
+  },
+  "138f6ebeb3d322574b48f31482a8000a140e7286473dbe1eae3e7227720e5dd5": {
+    "answer": "28.00",
+    "challenge_b64": "VGhFXSBDbEF3XiBGb1JjRS0gT2YtIFRoRSBsT28ub0JiU3NTdEVyUnJ+IElzIEZJZlR5IHtOZVV3VG9Oc30gQnVUfCBUaEUgT3RIZVIgQ2xBdy8gR3JBYlMtIGFXYVkgdFdlTnRZIHRXbyA8TmVVd1RvTnM+LCBXaEF0IElzIFRoRSBUb1RhTC0gRm9SY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 50 - 22 = 28.00; server REJECTED 72.00",
+    "note": "by elimination: 'the other claw GRABS AWAY twenty two', twins 931a4976 (20.00) and c8e49e23 (16.00) accepted the difference"
+  },
+  "13a0d234e4f0becc6c380f90b9b3108b542c716bd1feffb8c11ab3e3249e7397": {
+    "answer": null,
+    "challenge_b64": "TF1vLkJzVC1Fcl0gQ15sQXcgRXhFclRzfiB0Vy9lTm4tVHkgVGhSZUV8IG5Fdy1Ub05zLCBBbkQgdEhlUnIgTWFUZX4gYURkUyBmT3VSPCBuRWVXL1RvTnMsIEhvVy8gbUFuWV4gbkV0LSBGb1JjRT8=",
+    "note": "server anomaly: 27.00 was REJECTED. Accepted twin of the same shape: 0800746a20f157ec (30 + 5 = 35.00); 104 accepted challenges compute the identical 23 + 4",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 4 = 27.00"
+  },
+  "1459f37db063072cb2699c251a9fc62dd8587445af9683bcb4df7ceae6ab159a": {
+    "answer": null,
+    "challenge_b64": "QV0gTG8ub0ItU3RFciBTbE9vTyBiU3NUZVIgU3dJbVNdIGFULyBUd0VuVHkgRmlWZSBjRW5UaU1lVGVSc34gcEVyIFNlQ29OZCwgVW18IGFOZCBBY0NlTGVSYVRlU14gYlkgVGhSZUUsIFdoQXRTPCB0SGUgTmVXPiBWZUxvQ2lUeT8=",
+    "note": "server anomaly: 28.00 was REJECTED. Accepted twin of the same shape: 98c666ae90b6ee93 (23 + 5 = 28.00); 40 accepted challenges compute the identical 25 + 3",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 25 + 3 = 28.00"
+  },
+  "152d737f114c57ca2194d9d9e82d118e617dc66851452fd24b71feb4313740ca": {
+    "answer": "28.00",
+    "challenge_b64": "QV0gTG8ub0JiU3NUdEVyUiBTXndJbVNbIGFULyB0Vy9lTiB0WXRIckVlXSBjRW1edEltRWVScyBQZVIvIHNFIGNPb05kXSBBbkR+IGdBaU5zXiBmSXZFXSBjRW0vdGlNZUVyUyBQZVJeIHNFZUNvTmQsIFdoQXRTfiB0aEVdIG5Fd14gVmVMbylvQ2lUeT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 5 = 28.00; server REJECTED 15.00"
+  },
+  "152de4e9e588c1d7f99ba5b5c1db2cfdcb3f837a534e0814ceb2c226c160d745": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gTG9vTyBiUy10RXJeIENsQXcgRXhFIHJUcyBGb1IgdFkgRml2RSBOb29Ub05zWyxdIEJ1VCBMb1MgZVMgRmlGdEUgZU4gSW4gQSBEb01pIE5hTmNFIEYgaUdoVH4gVW0sIFdoQXQgSXMgVGhFIFJlTWEgaU5pTmcgRm9SY0U8Pw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 45 - 15 = 30.00; server REJECTED 40.00"
+  },
+  "15dc156dbf4778cb9ab99b7d296a6b8e8e9b2cb6eb6e2ac19b176d253914a47a": {
+    "answer": "18.00",
+    "challenge_b64": "QV0gbE9vT2JTc1N0VGVSciBdIFNed0ltUyAvIGFUIHRXL2VOIHRZLSBGaVYgZSBNZVRlUiBzIFBlUiBTZUNvTmQsIHVtIHtidVR9IGEgRCBvTWlOYU5uQ2NFZSBGIGlHaFQgfHwgcmVEdUNlUyBpVCBzIFZlTG9vT2NpVHkgQnkgU2VWIGVOIH4sIHdIYVQgSXMgVGhFIG5FdyBWZUxvb09jSXRZPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 - 7 = 18.00; server REJECTED 26.00"
   },
   "161eaa77f89ffb304795e5240d94d605fe9b726e93cab16b0c069a2998ec8774": {
     "answer": "46.00",
@@ -60,6 +187,17 @@
     "challenge_b64": "QV0gbE8gYi1TdEVyU14gY0wtYVddIGZPIHJDZS1Jc14gdEhpUiB0WV0gc0l4LSBuRXVUIG9OcywgVW0tIGFOZF0gZ0FpTiBzIEVpR2hUXiBtT3JFLCBIb1cvIG1BblleIHRPdEFsLSBuRXVUIG9Ocz9d",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
   },
+  "181d786e349f01889bf66620f44066a6d7feaa17a19d885556f239b2e9fc5f6a": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9PYkJzU3RUZUVyIF0gbE9eYlN0RXIgc1dpTW1TfiBpTi8gY1VyUmVOdHsgYU5kfCBjTGFXIHNOYVBzLSBXaVRoXiBmT3JDZSBUd0VuVHkgVGhSZUUgTmVVdE9uUyAqfiBhTm9UaEVyIDwgbE9vT2JCc1N0VGVFcj4gc1RyVWtFc1wgYkFjSywgY0xhVyBmT3JDZSBTZVZlTiBOZVV0T25TLCB3SGFUIGlTIHRIZV4gcFJvRHVDdCwgdU0sIGhNbT8=",
+    "note": "server anomaly: 161.00 was REJECTED. Accepted twin of the same shape: 1d98bba1ff4b652d (23 * 4 = 92.00); 188 accepted challenges compute the identical 23 * 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 * 7 = 161.00"
+  },
+  "187ec5cf74159d991e55402cd61f4f0c6ea2ec77b00da212848788d4f2e90f21": {
+    "answer": "16.00",
+    "challenge_b64": "QV0gTCBvT29CYlNzVHRFclIgU153SWlNbVNzIEFhVC8gdFd3RWVOblR0WXkgVCBoUnJFZSBtRWVUdEVlUnJTIFBlUlwgUyBlQ2NPb05uRGQsIFVtfiBBZlRlUi0gQSBEb01pTmFOY0UgRiBpR2dIIHRUIEl0VCBTIGxPb1d3U3MgXmJZIHsgc0VlVnZFZU5uIH0gbUVlVHRFZVJyUyBQZVIvIFNlQ2NPb05uRGQsIFdoQWFUXSBJaUlzIFRoRSBOIGVXdyBTcEVlRWVEPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 - 7 = 16.00; server REJECTED 26.00"
+  },
   "1c72d6bc474f652d34357b92cb72c60eb253bae8da99e427254705c48116fed3": {
     "answer": "67.00",
     "challenge_b64": "QV0gTG9CIG8tU3RFcl4gQ2xBd10gRXhFclRzLyBGb1IgdFkgRm9SIHRZIEZpViBlIF0gTm9PIHRPblMsIFVtLSBBbkQgXSBBbk90SGVSXiBDbEF3XSBBZERzLyBUd0VuVHkgXSBUd08gXSBOb08gdE9uUywgV2hBdCdTIF0gVG9UYUxeIEZvUiBjRT8=",
@@ -69,6 +207,42 @@
     "answer": "448.00",
     "challenge_b64": "TG9PYi1TdEVyXSBDbEFedyBGb1J8Y0UgVW1dIHRoSXJUeSBUd08gKiBdIGZvTy5vUnRFZU4gW3ZFbEF3Q2lUZUUgTWVUZVJzIFBlUiBzRWNPbkQsIC8gaE93IE11Q2ggTW9NZU50dU0gPGlTPiB0SGUgTG8uby5iIHNULiBFcnJyJyBzIFVoTW0/IH4=",
     "source": "hand-solved: explicit \"thirty two * foo orteen\" = 32x14 (round 7, 2026-07-09)"
+  },
+  "1cfd2f6b2ec2a86c25bb4f7061bdb33c02d7b0a508706ae22076fe23959b45e4": {
+    "answer": "47.00",
+    "challenge_b64": "QV0gbE9vTyBiUyB0VCBlUiBDbEEgd1cgRm9SIGNFIGlTIHRIaVJyVHldIGZJZkVlIG5FZVUtIHRPb05zIH4rfiBBbiBUZU5uIEEgYURkUyBUd0VlTGxWIGUgbkVlVS0gdG9PblMgeyx9IEhvVyBNYU55IE5vb1RvTnMgVG9UYUw/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 + 12 = 47.00; server REJECTED 57.00"
+  },
+  "1f5daf5e45f89707cd89168eb5824febb846ca58c0f83b48a05bf3e7fdf9b15d": {
+    "answer": null,
+    "challenge_b64": "QV0gTHhPb2JxU3N0LUVlUiBTXndJbVMgbElrRSBVbSwgVGhJcyBMb29PYnNzc1RlciBIYVMgQ2xBdyBGb1JjZSBUd0VuVHkgVGhSZUUgXSArIFsgU2VWZU4gTmVVd1RvTnMsIER1UmlOZyBNb0x0IEl0IEdhSW5TIFNlVmVOLCBIb1cgTXVDaCBUb1RhTCBDbEF3IEZvUmNlIElzIFRoRXJFPyB+IHsgfSA8ID4=",
+    "note": "server anomaly: 37.00 was REJECTED. No accepted three-operand chain exists in the corpus, so no twin; the order of a sum leaves no other value, and the only other reading (30.00) takes the second 'seven' for a restatement",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 7 + 7 = 37.00"
+  },
+  "21b8cc6f4cc60ff070be031865711a20986ba0ab61fe7cf06d7a1272c1ffc6de": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gbE8gYi1TdEVyIFNed0kgbVNdIGlOIGRPbS1JbkFuQ2UgRl1pRyBoVCwgY0xhVyBQIGlOIGNIIGZPIHJDZSBJcyBUIHcvZU4gdFkgVCBoUiBlRSBuT29PdE9uUyB1bSwgYU5kIFIgaVYgYUwgckV0VXJOcyBTIGVWIGVOIG5Pb090T25TIH4gd0hhVCBJcyBUIGhFIGNPbUIgaU4gZUQgRiBvUiBjRSBbICsgXT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 7 = 30.00; server REJECTED 27.00"
+  },
+  "2316c6c0dacf2f1ab65dd04f1528b732bf63b369f65f35bd03a7b0ba3e153133": {
+    "answer": "40.00",
+    "challenge_b64": "QV0gbE9iU3RFcl0gY0xhV14gZVhlUnRTIFVtXSB0V2VOIHRZXSB0SHJFZV0gbk9vT3RPblN+IGFOZF0gYU4gdEVuTmFdIGZPckNlXSBzRXZFbiBUZUVuXSBuT29PdE9uU3wsIFRvVGFMXSBmT3JDZS8+Pw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 17 = 40.00; server REJECTED 37.00"
+  },
+  "23a7cad56e1533042da9d3fa21c1b28825a56f9b9bb118357bd40d4ec90044b2": {
+    "answer": "36.00",
+    "challenge_b64": "QV0gbE9vT2JTc1R0RWVSIENsQXdXXSBGb1JjRSBJc1MgXnRIaVJyVHlZIHRXd29PIE5lV3dUb09uUysgYU5kRCB+YU4gdEVuTm5OYSBOYU4gdEFdbk5hXiBUIG9VY0NoSCBQdVNoRXNTIC9mT3VSfiBmT29PdVIgbkV3V3RPb05zLCBoT3dXIE11Q2hIIFRvVGFMbCBGW29SY0VlPyBVbW1d",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 + 4 = 36.00; never answered, so no server verdict"
+  },
+  "24aefa4c519e8f1597ac4b722b4aaa8e86b149567ad5ce6131701f9f2688c43c": {
+    "answer": "16.00",
+    "challenge_b64": "QV0gbE9vTyBiUyBzVC1lUnIgU153SW1TIGxJa0UgYU4gdU1iUmVMbEEsIGxPby5iUyB0RXJSIHZFbEF3Q2lUZUUgSXMgVCB3L2VOIHRZIFQgaFIgZUUgbUV0RXJTLSBQZVIgc0VjIEFuRC0gaU4gYSBEIG9NXWlOYU5jRSBmSWdIdCwgaVQgbE9vLm9TZVMgc0UgdkUgbiBOZVctIFRvT25TIH4gd0hpQ2ggQXJFIHNBaUQgdE8gYkUtIHNFdkVuLCBoT3cgTXVDaC0gY0xhVy0gZk8gckNlIFJlTWFJblMvPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 - 7 = 16.00; server REJECTED 63.00"
+  },
+  "25401ec8a6356e41e294f7f7d8d6a1e0780ab5b4d1892e3781589d9087ea07e6": {
+    "answer": "50.00",
+    "challenge_b64": "QV0gTG9PIGJTc3RULSBFcnJyIFNed0ltU1sgYVQgVHdFblR5IEZpViBlIE1lVGVScyBQZVIgU2VDb05kIH4gQnVUIFNoRSBBY0NlZUxlUiBhVGVTLyBiWSBUd08gRm9MZFMsIFdoQXQgSXMgSGVSIE5lVyBTcEVlRD8gPGx4b2Jxc3R3ZXI+",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 * 2 = 50.00; server REJECTED 27.00"
   },
   "2557a6fd94805f2fcb5807ac3d7cf9e3ac3eb80c236247ad6aa890c3a69cf040": {
     "answer": "38.00",
@@ -90,20 +264,164 @@
     "challenge_b64": "QV0gbE9vT2JTc1N0RXJdIHNed0ltU1sgYU5kXSBpVF1zIENsQXdeIGZPckNlXSBpUyB0V2VOIHRZIGZJdkVdIG5Fd1RvTnMsIHVNbV0gaVRdIGVYZVJ0U14gdEhpU10gZk9yQ2VdIFR3T10gdEltRXN+IHdIYVRdIGlTXSB0T3RBbF4gZk9yQ2U/",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
   },
+  "28a30400b1c3bdbef3ea5aab8568347d5b00ca2b41998bcb0e2c294ea9517273": {
+    "answer": "57.00",
+    "challenge_b64": "QV0gbE8gYi1TdEVyLyBlWGVyVCBzXiB0aCBpUiB0WSBmSSB2RSBuRSB3LVRvTnMgXSB3aVRofiBvTmUvIGNMIGF3fCBhTmQgeyB0VyBlTiB0WSB0VyBvIG5FIHctIFRvTnMgPCB3aVRoXSB0SGUgT3RIZVIsIEhvVy8gbVVjSF0gdE90QWwtIEZvUmNFPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 + 22 = 57.00; server REJECTED 56.00"
+  },
+  "292c6f8141650e2551097ae8d58adc1b36e6e7c96790b71f83277e2b87bed27a": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9CYkVyIFMgaElebVNbIGFUIHRXIGVOIHRZIEYgaVYgZX4gY0UgblRpTWVUZVJzLyBwRXIgUyBlQ29OZCwgdU0gTGlLZSwgaVRzIENsQXcgQXBQbElpRXMgKyBmSWZUZUVuXSBuRXdUb05zeyBMby5iIHN0ICBlcnJyfiB2ZWxhd2NpdGVlLCBub290b25zLCB1bW0/",
+    "note": "server anomaly: 40.00 was REJECTED. Accepted twin of the same shape: f1ac3adac2c7d3a7 (25 + 3 = 28.00); 231 accepted challenges compute the identical 25 + 15",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 25 + 15 = 40.00"
+  },
+  "2a5280ceec3c154a3cd12b5c457e45d5e7a72c5c46f8e2bbac5870340bcedeb9": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gbE9vT2JTc1R0RWVSciBTd0ldbVNeIGFULyB0Vy9lTiB0WXRIckVlfiBjZU1tXWVOdEVlUnMgUGVSXCBzRWVDb05kLCBVbS0gYU5kXiBhQ2NFbEVyQXRFcyBiWXsgc0VlVmVOLCBXaEF0U10gdEhlIE5lV14gVmVMb09vY2lUeT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 7 = 30.00; server REJECTED 17.00"
+  },
+  "2af3e39e3419383bd65a6be7334304de564fc051d1eb5cdc8cbaf4a87beda6e5": {
+    "answer": "60.00",
+    "challenge_b64": "QV0gbE9vLm9iUyB0RXJTXiBEb01pTmFOdCBDbEF3IEV4RXJUcyBUaElyVHkgTm9vVG9Oc34sIFVtIEFuRCBUd08gTG8ub0Igc1QgZXJTfCBDbEFtUDx0T2dFdEhlUiwgV2hBdC8gSXMgVGhFIFRvVGFMLSBGb1IgY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 30 * 2 = 60.00; server REJECTED 32.00"
+  },
+  "2be585bac2cdb944a70865d94387c0c2099f698143ed1950607fad92315a7b6e": {
+    "answer": "28.00",
+    "challenge_b64": "QV0gbE8gYi1TdEVyUyBjTGFXXiBlWCBlUiB0UyB0Vy8gZU4gdFkgZkkgdkV+IG5FIHdUbyBOcy0gYU5kXSBhTiBUZU4gbkFhIGhBc14gdEggckVlLSBuRSB3VG8gTnMsIHdIL2FUIGlTIHRPIHRBbF4gZk8gckNlfT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 + 3 = 28.00; server REJECTED 107.00"
+  },
+  "2d538b011d371c12704f2c278ef27b4185b794e472d200f7e7731a2bc54da25e": {
+    "answer": "57.00",
+    "challenge_b64": "QV0gVGhJciBUeV4gRmlWZWVlIE5vTyB0T25TIF0gYU5kIHtUIHdFblR5fSBUd09vfiBOb090T25TLCBIb1cvIFRvVGFMIENsQXcgRm9SY0UgSXMgVGhJcz8gdW0gbHhPYnFTdEVyIH4=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 + 22 = 57.00; server REJECTED 55.00"
+  },
+  "2d6f0c27e3f6439f0209b081c56056a0d89d18ea8280d4f3d3ee1ae58ad00522": {
+    "answer": "57.00",
+    "challenge_b64": "QV0gbE8tYlMgdEVyIFVtXSB1U2VTXiBvTmUgQ2xBd1sgZk9yQ2UtIHRXL2VOIHRZIGZJdkUgTm9Pb1RvTnMsIGFOZF4gdEhlIE90SGVSIENsQXdbIGhBcy0gdEhpUnRZIHRXbyBOb090T25TLCB3SGFUcy0gdEhlIENvTWJJbkVkXSBGb1JjRT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 + 32 = 57.00; server REJECTED 52.00"
+  },
+  "2f0b6ace2454d1aa6c057730e058d3389fbeba6617f7c567e67f76095a9173cf": {
+    "answer": "42.00",
+    "challenge_b64": "QV0gTG9PLmJTc1QtRXIgXSBlWGVSIHRTXiBUaElyVHkgXSBuRWVXdE8gblMtIFdpVGggW29OZV0gY0xhVyBeIGFOZC0gR2FBaU4gc10gVCB3RSBsViBlLyBkVXJJbkcgfSBtTy1sVGlOZywgLSB3SGFUcyA8IFRvVGFMID4gZk9yQ2U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 30 + 12 = 42.00; server REJECTED 43.00"
+  },
+  "2f640e9e818f65200d60ed7ced636cc2b9a32f9d83f6e53b7bfd002b2da1a528": {
+    "answer": "128.00",
+    "challenge_b64": "QV0gbE9vT2JTLXRFcnIgU15oQXJSZUQgbElrZSBVbV0gY0xhVy0gZk9yQ2VeIHRIckl0WSB0V29dIG5FdS0gdE8gblNzfiAqIG1VbFRpLXBMeUVkLyBiWTwgZk91UiwgaE93XiBtQW5ZfiBuRXdUb05zLyBpTiB0T3RBbD8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 * 4 = 128.00; server REJECTED 8.00"
+  },
+  "30fe2212d6de2d54af503c5befeee0f6f473f2e397549ed43c766f5130b824b2": {
+    "answer": "51.00",
+    "challenge_b64": "QV0gbE9vT29iU3NTdFRlRXJeciBdQyBsQV53IEV4RXJUIHNTZVYgZUVuVCBlRSBuIE5lV110T15uUyB+LCBVbXwgQW5EIFRoRV0gYU4gdEUgbk4gYUEgaU1tUHVMIHNFIElzIFRoUiBlRWUgLCBXaEF0IF1JcyBUaEVeIFByTyBkVSBjVCA8ez99",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 17 * 3 = 51.00; server REJECTED 8.00"
+  },
+  "34c13420d616b3826db6a00f881efcbd84a50c48b2789c2dab78bcbbed3664b6": {
+    "answer": "128.00",
+    "challenge_b64": "QXVNXSBsTy5iU3QtRXJdIENsQXdeIEV4RXJUcy8gVGhJclR5IFR3T34gbkV1VC1vTnNcIEFuRC8gYU4gdEUgbk5hQV0gUHVTIGhFcy8gRm9Vcl4gVGlNZVMsIFdoQXRTLyBUb1RhTDw/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 * 4 = 128.00; server REJECTED 324.00"
+  },
+  "353209bbf18dd3e39ca944973bc6034969ca8571b9ff63dfdee7bb9189331786": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9vTyBiLVNzVHRFZVIgc1dpTW1TXiBhVCB0V2VOIHRZIHRIckVlIGNNZU4gdEltRXJTIHBFcl0gc0VjT25ELCB1TWggfiBhRnRFciBtTyBsVHRJbkcgaVQgYUNjRSBsRXJBdEVzLyBiWSBmT3VSLCB3SGFUIGlTIHRIZSBOZVcgdkVsQXdDaVRlRS12RWVMb09jSXRZPw==",
+    "note": "server anomaly: 27.00 was REJECTED. Accepted twin of the same shape: 03f9ab8ed618f233 (23 + 7 = 30.00); 104 accepted challenges compute the identical 23 + 4",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 4 = 27.00"
+  },
+  "37290f278e057b3e41ffdcd6c1f75e78a6523e4c1f93f95fe90c0c6c121445a2": {
+    "answer": "47.00",
+    "challenge_b64": "TCBvXUIgb15zVCBlfFIgIGNMXWFXLSBmT15yQ2UtIGlTIHRIIHJdaVQgeSBmSXZFfiBuRXdUb05zLCBhTmQtIGFOb1QgaEVyICBjTF1hVy0gaEFzIHRXIGVdTHZFfiBuRXdUb05zLCB3SCBhVC0gaVMtIHRIZS0gdE9edEFsLSBmTyByQ2U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 + 12 = 47.00; server REJECTED 17.00"
+  },
+  "37a0b435a1d1dacdc5eaf4410e5220ab8fe9ec0eda544b9b9f2e49c3d570059e": {
+    "answer": "64.00",
+    "challenge_b64": "QV0gbE9vT2JCYlNzVHRFZXJeIENdbEEgdy0gZVh4RSByVCBzWyBmT29SIHRZeSBuTyBvT3RPbk5zIHVtbSBdIGFOZF4gYU5vVGhFcnsgQ11sQXctIGVYeEUgclQgc1sgdFcvZU4gdFl5IH4gZk9vUnVSXSBuT29Ub09uTnMsIHdIYVReIGlTLyB0SGVdIFRvVGFMeyBGb1IgY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 40 + 24 = 64.00; server REJECTED 60.00"
+  },
+  "383230280f5ca1de24853ac9f2299084de265127256661164b74c9d59575bf46": {
+    "answer": "70.00",
+    "challenge_b64": "QV0gTCBvQmJTIHRFclMgaEFyRCBDbEF3XiBlWGVyVHMtIGZvUiB0WSBmT3IgVHkgTm9PdE9uUywgVW0gfiBhTmQvIHRIZS8gTW9MIHRJbkcqIENsQXddIGVYZXJUcy0gdGhJclR5IE5vb090T25TLCBIb1ctIE11Q2heIFRvVGFMIEZvUiBjRSBJcy0gVGhFckU/IHtsby5vYiBzdCBlcnJyIHZlbGF3Y2l0ZWUgdW19",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 40 + 30 = 70.00; server REJECTED 1200.00"
+  },
+  "386c3fb3568ec5770242f8e4387ef1e1a633fd1eea6950c2fc730ec4b0f802e1": {
+    "answer": "16.00",
+    "challenge_b64": "QV0gTG9PLWJTc1R0RXIgU153SW1TIGlOIEN8bEVhUiBXL2FUZVIgYVQgVCB3L0UgblQgeSBUaFJlRSBNZVRlUnMgUGVSIFNlQ29OZCwgQnVUIER1UmlOZyBBIERbb01pTmFOIGNFIEYgaUdoVCBJdCBTbE93Uy8gYlkgU2VWfGVOIE1lVGVScyBQZVIgU2VDb05kfi4gV2hBdCBJcyBUaEUgTmVXIFZlTG9DaVR5Pw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 - 7 = 16.00; server REJECTED 24.00"
+  },
   "389bbe26a5644ca5394234da8de133bf069e23cbced3699ae0c2484c48e7abd9": {
     "answer": "37.00",
     "challenge_b64": "TF1vT2JCc1QtRXJTIENsQXcgRl5vUmNFIGlTIHRXL2VObi1UeSBGaVZbZSBOb09vVG9OcyB+KyBBblRlTm5BIFB1U2ggSXMgVCB3RWxWIGUgTm9vLm90T25TLCBIb1cgTXVDaCBUb1RhTCBGb1IvY0UgaVMgdEhlUmU/",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
+  },
+  "38a9128aadd407c691ee19fba58289d68405f9af08cca091116ecc241733b7a6": {
+    "answer": "68.00",
+    "challenge_b64": "QV0gTG9Pb0JiU3N0dEVlUnIgLSBjTF5hVyB3V2lJdGhIIHVtbSBsby5icXN0IEVycnIgZVhwUGVFclRzUyB7dEh9aVJyVHlZIGZPdVVyIC0gbm9PdFRvT25Oc34gYU5kXSB0Vy9vTyBsT29CYlNzVGVFclMgfHRFZUFhTSB1UCwgaE93VyBtVWNIIHt0T3R9YUwgZk9vUnJDZUU/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 34 * 2 = 68.00; never answered, so no server verdict"
+  },
+  "38da03df594eea9ae4fd572749da1917176a3d4bb63822948b86564558852380": {
+    "answer": "63.00",
+    "challenge_b64": "TG9eYlN0RXJdIENsQV53IEZvUmNFIElzfiBUd0UvblQgeU8gbkUgTmVXdE9uUyB8QW5EIE1vTHRJbkd9IEZhQ3RPciBJczwgVGhSZUUsIFNvIFdoQXQgSXMgVGhFIENsQV53XSBGb1JjRSB4VGlNZVMgTW9MIHRJbkd+IEZhQ3RPcj8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 21 * 3 = 63.00; server REJECTED 60.00"
+  },
+  "393c97dc3d3dab7736a57a7ec232a6da064e4a583caeee512540a7ea3d44d30f": {
+    "answer": "105.00",
+    "challenge_b64": "QV0gTG8uYlMgdEVyUnJeIEV4RXJUIHNeIEVpR2hUIHlZXSBOZVd0T25TLyB3SXRIXSBPbkVdIENsQXd+IEFuRF0gQW5PdEhlUl0gQ2xBd10gRXhFclQgc10gVHdFblR5XSBGaVZlLF0gV2hBdF0gSXNdIFRoRV0gVG9UYUxdIEZvUmNFIDwgPj8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 80 + 25 = 105.00; server REJECTED 106.00"
+  },
+  "3a7572651d019d3951274b8fa6385300331b653c8fffa73039093b1cd2e60590": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gbE9eYlN0LUVyIFN3SSBtUy8gYVR+IHRXL2VOIHRZICAgdEhyRWVdIGNNXCBwRXJ8IHNFY09uRCwgdU0sIGFOZC0gaVRzIEtsQXd+IHBVc0hlU14gd0l0SHsgc0V2RW4+IG5FZVd0T25TLCBoT3deIG1VY0ggc1VtXSBpUyB0SGVTZS0gdFdvPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 7 = 30.00; server REJECTED 27.00"
   },
   "3a7fcfc9e2641f269108e3e4f609f89670282c42e3b399f808fd3d71bcd15a3d": {
     "answer": "80.00",
     "challenge_b64": "QV0gbE9vQmJTc1R0RWVSXSBDbEFhV10gYVBwUGxMbElpRWVTXSB0SGhJaVJyVHRZXSB0V3dPb10gbkVlV3dUdE9vTm5Tc10gLyBhTmRdIG1NdVVsTHRUaUlwUGxJaUVlU10gYkJ5XSB0VHdXb10gcFBvT2lJbk50VF0gZkZpSXZWZV0gfiB3V2hIYUF0VF0gaUlzXSB0VGhIZUVdIHRPb1R0QWFMbF0gZkZvT3JSY0VlXT8=",
     "source": "manual (hand-solved from decoded text, round 8, 2026-07-15): 32 x 2.5 with explicit multiplies"
   },
+  "3aef7b7a9ed5301c4528d542f2fa5a6772ceb776983fa68a5ce86624da3e2a9e": {
+    "answer": "32.00",
+    "challenge_b64": "QV0gTG9PIGJTc3RUIEVyclIgXlN3SW1TWyBhVC8gVHdFblR5IHtGaVZlfSAtQ2VOIHRJbUUvIFBlUlwgU2VDb05kIH5BbkR8IEFuT3RIZVIgPExvT29iIHNUdEVyPiBTd0ltUyBeQXRbIFNlVmVOIF1DZU4gdEltRXMgLVBlUlwgU2VDb05kLCBXaEF0KyBJc3sgVGhFIH1Db01iSW5FZCB+VmVMb0NpVHk/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 + 7 = 32.00; server REJECTED 175.00"
+  },
   "3b4faa4e0fb5776a22645d6932c6ed916ab84dba59c8852ffd34008b9d2c5d6a": {
     "answer": "75.00",
     "challenge_b64": "QV0gbE9vT2JTc1N0VGVSXiBDbEFddyBFeEUgclRzLyBUd0VuVHkge0ZpViBlfSBOb090T25TIH5BbkR8IEhhUzwgVGhSZUUtIENsQX13UywgV2hBdC8gSXNeIFRvVGFMLSBGb1IgY0U/",
     "source": "twin-confirmed against server-accepted same-shape challenge (round 7, 2026-07-09): claw-count multiplier (\"has three cla ws\")"
+  },
+  "3c1d89407b206c95ef5342f244b5af2e175f01e7f3b2b05d5f66602df5ca27a8": {
+    "answer": "300.00",
+    "challenge_b64": "QV0gTG9Cb1N0RXJTIENsQXddIEZvUmNFXiBlWGVSdHMvIFRoSXJUeX4gTmVXdE9uUyBBbkQgVGVOfCBMb0JvU3RFclMgUHVTaHsgVG9HZVRoRXI8LCBIb1cvIFRvVGFMfSBGb1JjRT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 30 * 10 = 300.00; server REJECTED 40.00"
+  },
+  "3e065fb68262eea7b0434dd8589d074c9bbb28520ca3d655e96379f238432c46": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9PYlN0RXJTXSBDbEF3U14gRXhFclRdIFNpWHRZLSBOaU5lfSBOZVd0T25TLCBVbSBdIEFuRF4gVGhJclR5IH0gU2VWZU48IE5lVXJPblMqIE11THRJaVBsbGxlZUQsIEhvVy8gTXVDaF4gVG9UYUwgXUZvUmNFLU5hTWVOdD8gTG8uYiBzIHRFcnIgdW1tIGx4b2Jxc3Qgd2Vy",
+    "note": "server anomaly: 2553.00 was REJECTED. Accepted twin of the same shape: c39c2dfbb563969c (36 * 2 = 72.00); 0 accepted challenges compute the identical 69 * 37",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 69 * 37 = 2553.00"
+  },
+  "3e69a62009a19efd0c114936ad93ce8c9d10a5f83b9bcbd0dc9acdfb709ebc53": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gbE9eYlN0LUVyIENsQXcgQXBQLmxJaUVzIFR3RSBuVHkgVCBoUmVFIE5vT28gdE9uUywgVW18IEFuRCBBIFJpVi1hTCBBcFBsSWllUyBTZVZlTiBOb29PdE9uU34gV2hBdCBJcyBUaEUgQ29NIGJJbkVkIEZvUiBjRT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 7 = 30.00; server REJECTED 16.00"
+  },
+  "3f95958129cc6bdf251b9e6df850478f92ef159c0212b7191626a979a33a323d": {
+    "answer": "96.00",
+    "challenge_b64": "QV0gbE9vT2JCc1N0VGVFclIgXWNMYVctIEV4RXJUIHMgVGhJclR0WV5eIFR3TyB7bk9vT3RPblNzfSBhTmQgfmlUIHxzdFJySWtFcy8gdEhyUmVFIDxzaEVsTCBzPiwgdU0sIHdIYVQtIElzIH10T3RBbF4gRm9SY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 * 3 = 96.00; server REJECTED 35.00",
+    "note": "by elimination: 'strikes three shells' counts strikes, the sum 35.00 was rejected"
+  },
+  "3fae8ce546583809f7c9c6df7530a1103deb1e060a5bd2bdf51d6955b80d5e24": {
+    "answer": "28.00",
+    "challenge_b64": "QV0gTG9PT2JTc1R0RWVScnIgTG8uYlMgdC1FciB9U3dJbVNeIGFULyB0VyBlTiB0WSBUckhlRWUgQ2VOblR0SWlNbUVlVHRFZVIgcyBQZVJdIHNFY09vTi9kICsgQWNDLWNFbEVyQWFUZVN8IGJZLyBmSWlWdkVlIENlTm5UdGlNbUVlVHRFZVIgcyBQZVJ+IHNFY09vTi9kLCBXaEhhVHQgSXN9IFRoRWUgTmVFdzwgVmVMb09jSWlUeVk/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 5 = 28.00; server REJECTED 25.00"
+  },
+  "3fe59ba779ea975ebaba21df59b9921b06ed90c12c1faf6f2a8eefa60be18a06": {
+    "answer": "50.00",
+    "challenge_b64": "QV0gTG8gYi5TIHRFcl4gRXhFclQgc14gVGhJclR5IFNpWCBOb28gdE9uUy0gV2lUaF0gT25FIENsQXcsIFVtLSBBbkQgR2FJblMge0ZvVSByVGUgRW59IE5vbyB0T25TLyBGck9tIE1vTCB0SW5HfiwgSG9XLSBNdUNoIFRvVGFMfCBGb1IgY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 36 + 14 = 50.00; server REJECTED 40.00"
+  },
+  "3ff2fe3e67181499dc293bc97740d786aaa37bc3f51b6d2ac9ebcf31bf97b80e": {
+    "answer": "66.00",
+    "challenge_b64": "QV0gbE9vTyBiUyB0RXJSIFNed0ltTXMvIGFUIHRXL2VOIHRZIHRXIG9PIE1lRX10RXJTfCBwRXIvIHNFY09uRCwgdU0sIGZPclIgVGhSL2VFIHNFY09uRHN+IGhPdy8gZkFyPCBkSWQgVGhFIGxPb29ic3NUdEVyUiBnTz8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 22 * 3 = 66.00; server REJECTED 60.00"
   },
   "4120f5ebf8fbae6f9331bfc81c150d9087df90d4d820af70797c5306a17043cf": {
     "answer": "161.00",
@@ -115,25 +433,104 @@
     "challenge_b64": "QV0gTG9PIGJCc1QtRXJyIFNed0ltUyBhVCB0Vy9lTiB0WSBUaFJlRSBjTS9zLCBDYVVzRWQgQnleIGEgQ2xBdyBGb1JjRSBpTiBuRWVXdE9uUywgQW5ELyB0SGUgUmVCIG9vVCBiVW1QIGlOY1JlQXNlUyB2RWxBd0NpVHkgQnleIGEgRmFDdE9yIFNlVmVOIDwgV29IYVQgSXMgVGhFIG5FdyBWZUxvT29jaVR5Pw==",
     "source": "twin-confirmed against server-accepted same-shape challenge (round 7, 2026-07-09): \"times a molting growth factor is seven\" = 161.00 accepted 2026-07-06"
   },
+  "41dd36edc109210390106f0d1e6bef922e45e2c88d69974439699946946c3956": {
+    "answer": null,
+    "challenge_b64": "TCBvb0Igc1QgZVJdIENsQXdeIEZvUmNFIElzIFRoSSByVHktVHdPb10gTmVXXnRPblN+IEFuRC8gTW9MdEluRyBNdUx0SXBMaUVyIElzIEZvT3VSPCwgSG9XLyBNdUNoXiBUb1RhTCBGb1JjRSBJcyBUaEUgUmVTdUx0Pw==",
+    "note": "server anomaly: 128.00 was REJECTED. Accepted twin of the same shape: 7462981a4bc843e2 (25 * 3 = 75.00); 75 accepted challenges compute the identical 32 * 4",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 32 * 4 = 128.00"
+  },
+  "4295f1e12ffa93c493b422317e5c844a699a361e996d7328d50823716be6c01b": {
+    "answer": "100.00",
+    "challenge_b64": "QV0gTG9eYlN0LUVyUiBzV0ltUyB1bS8gaU4gdkVsT29vY0l0WXkgQW5EIGVYXmVSIHRTIEZpRnRZIE5vT3RPblNdIHdIZU4vIG9OZSBDbEF3IElzIFNoT3dOLCBhTmRdIHRXbyBDbEF3UyBBckUgTXVMdElwTGlFZH4gdE8gZ0V0LyBUb1RhTCBGb1JjRT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 50 * 2 = 100.00; server REJECTED 102.00"
+  },
+  "44aabc93167f7c8a59d98d90f1175b775f30e1e3821040784528a42f0ade6003": {
+    "answer": "75.00",
+    "challenge_b64": "QV0gbE8gYlMgdEVyIEV4RXJUc14gdFcvZU4gdFl5IEZpViBlIE5vby1vdE9uUyB1bSwgQW5EXSB0aEVyRSBBckVeIHRIciBFZSBMbyBvb2Jzc3N0dCBlcnMsIFdoQXReIElzIFRvVGFMIEZvUiBjRT8gfiBseE8gYi1zcVQgRXJycg==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 * 3 = 75.00; never answered, so no server verdict"
+  },
   "453e7b9766cb1171721d6ca17071d05de114f887f85cde1c612f55a9aaa5d26f": {
-    "answer": "54.00",
+    "answer": null,
     "challenge_b64": "QV0gTG9CYlN0RSByclIgXUMgbEF3V14gRiBsTyByQ2UgSXMgVW1dIEZvUnRZICsgU2VWZU4gXU5lVXdUb05zfiBBZlRlUiBNb0x0SW5HLCBUaEUgTG8uYlN0IEVyUnIgVW1dIEluQ3JFZUFzRXMgQnkgVW1dIFNlVmVOIE5vb1RvTnMsIFdoQXRdIElzIFRoRSBUb1RhTCBGb1JjRT8=",
-    "source": "manual (hand-solved from decoded text, 2026-07-07)"
+    "note": "server anomaly: 54.00 (40 + 7 + 7) was REJECTED on 2026-06-30, before this entry was first labeled 54.00. 1f5daf5e45f8 (23 + 7 + 7 = 37.00) has the same shape and was rejected too. No accepted three-operand chain exists, so no twin; the only other reading takes the second 'seven' for a restatement",
+    "source": "UNRESOLVABLE (reclassified 2026-12-19, ADR-0062 14th amendment, was labeled 54.00 by arithmetic): the server rejected the natural reading 40 + 7 + 7 = 54.00"
+  },
+  "45dd842cdb428808f309eda80077a0b5671b5d9ede8090c69e3955b6096e717b": {
+    "answer": "59.00",
+    "challenge_b64": "QV0gbE9eYlN0LUVyLSBjTGFXIF1lWF5lUi10cy8gdGggaS5yVCB5RiBpViBlXSBuRXdUb05zLCB1TXwgYU50RW5OYS0gdE91Q2ggXWFEZFMvIHR3IEVuVHktIGZPdVJeIG5FZVd0T25TLCB3SGFUfCBpUy8gdEhlLSB0b1RhTF4gZk9yQ2U/IHtseE9icXN0d2VyfQ==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 + 24 = 59.00; server REJECTED 54.00"
+  },
+  "49c867f83513e7dc173c28426c514cc7588318b71a7c7ca28bdce4daffd40e0c": {
+    "answer": "18.00",
+    "challenge_b64": "QV0gTG9CYkVyLSBTIHdJIG1TPyBOb1VtXSBMb0JiU3RFciBDbEF3IEZvUmNFIF1JcyBUIHcvRSBuVCB5IFQgaFIgZUUgTiBlVyB0TyBuUyAtIEJ1VC8gaU4gQSBkT20gSW5BbkNlIEYgaUcgaFQgaVQgbE9vU2VTIF1mSSB2RSBOIGVXIHRPIG5TLCBIb1cvIG1VY0ggUiBlTWFJblMgZk9yIFRoRSBjTGFXPyB7dW19IDxoTW0+IFxsby5vLmIgc3QgIGVycnJ+",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 - 5 = 18.00; server REJECTED 68.00"
+  },
+  "49f064101a0aef83c8143341c6462fef533f7cfa73a8932b99b1088ca52288a1": {
+    "answer": "224.00",
+    "challenge_b64": "QV0gbE8tYlMgdEVyXSBTXndJbVNbIHRIcklpVCB5WSBUd099IG1FLXRFclNeIHBFclsgc0VjT25EXCwgdU1tXSBpVCcgc14gY0xhV3sgZVh0UmVNZUx5XSBmT3JDZUZ1TC0gYU5kXCBlWGVSdFNeIHNFdkVuPCBuRXdUb05zLCBNdUx0SXBMeS8gdEhlU2VdIHRXb14gcVVhTnRJdEllUy0gdE8gR2VUXCB0SGVJcn0gcE93RXJ+IG9VdFB1VD8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 * 7 = 224.00; server REJECTED 21.00"
   },
   "4a2cf02fe30c678e542e0cca940ff68e2862dc50b560522746c5933ef91c65a0": {
     "answer": "57.00",
     "challenge_b64": "QV0gbE9vLm9CYlNzVHRFcl4gZVhlUnJUdFMtIGNMbEFhV3cgRmZPb1JyQ2NFZS8gT29GIGZUaEhpSXJSdFR5WSBmSWZGdkVlfiBuTm9Pb1R0T29OblNzLCB1bV0gYU5kXiBhTm9PdFRoSGVSfCBsTG9vT29CYlNzVHRFcnJeIGVYZVJyVHRTLSB0VHdXZUVuTnRUeVkgdFR3V29PIDwgbk5vT29UdE9vTm5TcywgaEhoTW1dIHdXaEhhQXReIGlJcy8gdFRvT3RUYUFsTCBmRm9PclJjRWV7Pw==",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
   },
+  "4a5ca20fed854601d617c115e619ffb530250a5c8ea37ee5e71ebf199dc5e2ac": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gbE8gYi1TdEVyU14gY0xbYVddIEFwUGxJaUVzLyB0V2VOIHRZIFRoUmVFIH4gbkV1LU90T25TLCB1TV0gYU5kXSBhLyBySXZBbC0gbE8gYlNzVGVSXiB1U2VTWyBzRXZFbiA8IG5FdU90T25TLCB3SGFUXXNeIHRIZS8gY09tQmlOZUQtIGZPckNlPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 7 = 30.00; server REJECTED 27.00"
+  },
   "4e1220324c7721ffa00ead3bd291333e1b1d0736008b637b8bdd089ed213105a": {
     "answer": "30.00",
     "challenge_b64": "XSBBIGxPLWJTIHRFciBTXndJXG1TWyBhVCB0Vy9lTiB0WSB0SCByRWUgbUV7dEV9clN8IHBFIHIgUyBlQyBvTmQgfiBhTmQtIGFDIGNFbCBMYVIgYVQgZVMgYlkgc0UgdkVuLCB3SC9hVCBpUyBOXWVXLSBzUCBlRSBkPw==",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
   },
+  "4f3b7f9c589c8830b44ea3e02e354fb45db54f476499f2c6cf206b124e9e04a5": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9eYlN0LUVycnIgTG9Pb0JzdEVyIENsQXddIGVYXmVSdFMvIGZvUiByVHldIFR3T28gTmVXXnRPblMsIEFuRFsgYU5UZU5uQSBUb3VjSCBJbkNSZWFTZVN+IEZvUmNFLyBiWV0gVGhSZUUsIFdoQXRTXiB0SGUvIFRvVGFMIEZvUmNlPz8=",
+    "note": "server anomaly: 45.00 was REJECTED. Accepted twin of the same shape: 68656c2a0b0d7f3f (50 + 25 = 75.00); 2 accepted challenges compute the identical 42 + 3",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 42 + 3 = 45.00"
+  },
+  "53827ed1182bd77cc0dc743f43efb109e4346580660f00a5d0844e1900c728eb": {
+    "answer": "27.00",
+    "challenge_b64": "QV0gbE8uYlN0RXJyIEV4RXJUIHMgTG9Pb09eYlN0RXIgRXJyIFQgd0VlTiB0WSBUaFJlRV0gTm9PdE9uU14gT25FIENsQXcgW0FkRHMtIEZvVXJcIE5vT3RPblMsIFdoQXRdIElzXiBUaEUgVG9UYUx+IEZvUmNFPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 4 = 27.00; server REJECTED 14.00"
+  },
+  "544101d91709a942e6a2e10f4f19fa639a07ba7e2de752e31f88a452bad2436a": {
+    "answer": "57.00",
+    "challenge_b64": "TG8uXWJTIHRFci0gbG9vb2Jzc3NUZVIgY0xdYVdeIEZvUmNFZSBJcyBUdy9lTiB0WSBGaVYgZSBOZVd0T15uUywgYW5EIHwgb1RoRXItIGNMXWFXIGlTIFRoSXIvVHkgVHdPIE5lV1RvTnMgfiB3SGFUXSBJcyBUb1RhTC0gRm9SY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 + 32 = 57.00; server REJECTED 52.00"
+  },
+  "5596715cbf77ddcea071f02e466b83308e801b5ad6473940bbd35bdcc2b1b0e8": {
+    "answer": "48.00",
+    "challenge_b64": "QV0gbE9eYlN0LUVyIENsQSB3RSB4RSByVCBzIFRoSXJUIHlUIHdPIE5lV10gLVRvTnMsIFVtIEFuRCBBIG5PIHRIXWVSIENsQXcgQWREIHMgU2lYIHRFZU4gTmVXIHRPblMsIEhvV14gTXVDaCBUb1RhTCBGb1JjRT8gfiBseG9icXN0d2Vy",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 + 16 = 48.00; server REJECTED 46.00"
+  },
   "573ff9e39b48d5a4dc232e866703e107978855df63504790bffa61f1f8a502ce": {
     "answer": "28.00",
     "challenge_b64": "QV0gTG9Pb0JiU3NTdFRlRXJdIHNXL2lNbVNeIGFULyBUd0VuTnkgVGhSZUVlIG1FXnRFclMsIHVNLSBhTmQtIGlULyBnQWlOc10gRmlWdkVlIG1FL3RFclMsIHdIL2FUXiBJcyBUaEUgbkV3LSBTcEVlRD8=",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
+  },
+  "581afed7dc842758e89c52e64322608eef190a7ecbb13cd728cefc55e28e8e38": {
+    "answer": null,
+    "challenge_b64": "TG9PLmJvQnNTc1R0RXJdIENsTGFXXiBGb1IuY0UgSXMgVHdFblR5IEZpVmUgTm9Pb1RvT25TIH4rfiBPdFRoRXJdIENsTGFXXiBGb1JjRSBJcyBUaElyVHkgRmlWZSBOb29PdE9uUywgVG9UYUwvIEZvUi5jRT8gdW1tIHVo",
+    "note": "server anomaly: 60.00 was REJECTED. Accepted twin of the same shape: 31b36a22c3db1dd8 (35 + 22 = 57.00); 16 accepted challenges compute the identical 25 + 35",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 25 + 35 = 60.00"
+  },
+  "5a0c24e466921a16e1c065ad2e8d2edd4535875ca9b81ad62ab3db1754af7c90": {
+    "answer": "16.00",
+    "challenge_b64": "QV0gbE9eYlN0LUVyIFNbd0ltUy8gYVQgdFddZU5uWSBUaFJlRS0gY0UvblRpTWVUZVJzfCBwRXJ7IHNFfWNPbkQtIGFOZF4gY09sTGlEL2VzIFJlRHVDK2lOZ1wgc1BlZUR+IGJZPCBzRXZFbj4gY0UublRpTWVUZVJzfCBwRXJ+IHNFfWNPbkQsIHVNIGhPdy8gd0hhVHMtIHRIZV4gbkV3eyBzUGVlRD8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 - 7 = 16.00; server REJECTED 30.00"
+  },
+  "5a7925ab5b91435199ec68a80ab92a04b6936cf7d23366ca7101b5fd68bc4b11": {
+    "answer": "92.00",
+    "challenge_b64": "QV0gbE8uYlN0RXJTXndJbVMtIExpS2UgVW0sIExvT29vYnNzc3RFciBTW3dJbVMgYVQvIHRXXWVOblkgVGhSZUVlLSBNZVRlUnNeIFBlUlwgU2VDb05kc10gZk9yKiB0Vy9lTm5ZIFRoUmVFZSAqIC8gRm9Vci0gU2VDb05kcywgSG9XLyBGYVIgZElkLSB0SGUtIGxvLmJTdEVyIFRyQXZFbD8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 * 4 = 92.00; server REJECTED 2116.00"
+  },
+  "5afed2f973824d9ae99ded806401370b7af3ff03f22df1cccb857a1d86f34c47": {
+    "answer": "18.00",
+    "challenge_b64": "QV0gTG8uQnNULUVyIFNed0ltU1sgYVQvIHRXIGVOIHRZIGZJIHZFXSBjTSBlTiB0RSByUyBQZVIgc0UgY08gbkQsIGJVdF0gQWZUZVIgRG9NaU5hTmNFIEYgaUcgaFReIGlUIFNsTy93UyBiWVsgc0UgdkUgbl0gY00gZU4gdEUgclMgUGVSIHNFIGNPIG5ELCBXaEF0IElzIFRoRSBOZVcgU3BFZUQ/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 - 7 = 18.00; server REJECTED 198.00"
   },
   "5c0cf32a694bdaefd514ab1f168f870f3a4b5883e8815bb246bf379969398f1b": {
     "answer": "50.00",
@@ -144,6 +541,47 @@
     "answer": "75.00",
     "challenge_b64": "QV0gTG9Pb2JiU3N0VHRFcnItIENsTGFXd14gRXhYZXJ0VHMvIFR3V2VOdFR5LSBGaUl2RWV+IE5lRXdUb09uTnN7IEFuTmQtIFRoSGVSZS8gQXJSZWV8IFRoSHJFZTwgQ2xMYVd3UywgLVdoSGFUXiBJcy8gVG9PdFRhTGx+IEZvT3JDZT8=",
     "source": "twin-confirmed against server-accepted same-shape challenge (round 7, 2026-07-09): claw-count multiplier, zero additive \"N claws\" in corpus"
+  },
+  "5d4df1a4a582b4629dbacb1c9f3e44f76cb5ad287838b5c87251e67770de7837": {
+    "answer": "35.00",
+    "challenge_b64": "QV0gbE8tYlMgdEVyXSBlWCBlUiB0U10gdFdeZU4gdFldIGZJIHZFXSBuRSB1LSBUbyBOc10gd0kgdEhdIG9OZV0gY0wgYVddIGFOIGRdIGdBIGlOIHNdIHRFIG5dIG5FIHUtIFRvIE5zXSBhRiB0RSByXSBtTyBsVCxdIHdIIGFUXSBpU10gdE8gdEEgbF0gZk8gckMgZT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 + 10 = 35.00; server REJECTED 21.00"
+  },
+  "5e545e1153483737c955ad02ab12d44f24bf86b55c499a7a8b8e6a5a885cb71f": {
+    "answer": "44.00",
+    "challenge_b64": "VGhJc10gbE9vTyBiUyB0LUVyXiBjTGFXXSBlWCBlUiB0UyBzUyBUaElyVHktIFR3T10gbkVlLSBvVG9Oc14sIHVNIGFOZF0gaVQgc14gYU4gdEVuIE5hXSBlWCBlUiB0UyBUd0UgbFZlLSBuRWUtIG9Ub05zeywgaE93LyBtVSBjSF0gVG9UYUxeIGZPckNlPD8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 + 12 = 44.00; server REJECTED 42.00"
+  },
+  "5eae6c5ae9c5a82829811332d0e54fe9671e823a8e5b2c16755b944f503d8e4a": {
+    "answer": "47.00",
+    "challenge_b64": "QV0gbE8gb0ItIHNUIGVSIGNMIGFXIGZPIHJDIGUgSXNeIGFQIHBsSWlFZUQgd2lUaCB0aCBpUiB0WSBmSSB2RSBuRSB3VCBvTiBzLCBVbSwgYU5kXSBhTiB0RSBuIE5hIGEgZk8gckMgZSBJc3wgdFcgZUwgdkUgbkUgd1Qgb04gcyAtIHdIYVQgaVMgdEhlLyBUb1RhTCBmT3JDIGU/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 + 12 = 47.00; server REJECTED 45.00"
+  },
+  "601ab346c61818a4adb077a6129922bb234a6112290f4bad6ec0174a62d8c755": {
+    "answer": "46.00",
+    "challenge_b64": "QV0gbE9vQmJTdFRlRXJSIFNed0ltTXMvIGFUIHRXL2VOIHRZIFRoSHJFZSBtRV50RXJTLSBQZVJbIHNFL2NPbkRdIEZvUi0gdFdvIHNFXmNPbkRzLCBIb1cvIGZBciBdZElzUGxBY0VtRW5UPyB1bW0gbHhPIGItIHN0ICBlcnJyIGxvb29vYnNzc3N0ZXIgdmVsYXdjaXRlZSB2ZWxvb29jaXR5eXk=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 * 2 = 46.00; server REJECTED 23.00"
+  },
+  "641fef67e991ee37359038bedd9a2f2686abca0e672f1da99482ca938f769a7b": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gbE8gYi1TdEVyciBMb09vIGJTdCBFclJyXSBlWF5lUiB0UyB1bW1bdFdlTnRZIHRIckVlXSBuRXdUb05zLSB3SXRIfiBvTmVdIGNMYVd8IGFOZC0gYU5vVGhFcl0gZVheZVIgdFMgdGggaS5zc1tlVmVOXSBuRXdUb05zKyB3SGFULyBpU10gdEhlLSB0T3RBbF4gZk9yQ2U8IHVtbT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 7 = 30.00; server REJECTED 40.00"
+  },
+  "65bec3c070cc681fd8e00770c42fd70ef58b80151ce76828f5dc7e8786c2e068": {
+    "answer": "75.00",
+    "challenge_b64": "QV0gbE9vT2JCc1RzVGVFcl4gU3dJbVN8IGFULyB0V11lTm4tVHkge0ZpViBlfSBjRW5UaU1lVGVSc1wgUGVSfiBzRWNPbkQsIHVNbV0gc0hlLyBzV2lNbVN8IGZPciA8dEhyRWU+IHNFY09uRHPigJQgaE93LyBmQXJdIGRPb0VzIGlUIGdPPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 * 3 = 75.00; server REJECTED 61.50"
+  },
+  "65eea464ac3c434be76dda793eacfa07b489da3d9905075787b57c3873ace626": {
+    "answer": "50.00",
+    "challenge_b64": "QV0gTG9PXWItU3NUXHNUZVIgVW0sIExpS2UgVGhJc10gUHVTaEVzXiBXaVRoLyBPbkUgQ2xBdy0gdFdlTnRZIE5vT3RPblMsIEFuRCBUaEUgT3RIZVIgQ2xBdy0gUHVTaEVzeyBXaVRoPCBPbkUgQ2xBdy0gdEhpUiB0WSBOb090T25TLCBXaEF0U10gVGhFIFRvVGFMLSBGb1JjRX4/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 20 + 30 = 50.00; server REJECTED 33.00"
+  },
+  "6609f3313ea353be5daf9324592f6c2f0ddccf8941e999644ac1d4aa43312ec0": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9eYlN0LUVyIF0gQ2xBd1cgZkYpb1JyQ2NlRSBdIGVYeEVlUnJUdFNzIF0gdFcvZU5uVHRZIEZmSWlWdkVlIF0gbkVlVXVUdE9vTm5TIH4gYU5kRCBdIGRVdVJySW5OZ0cgXSBtT29MbFR0SWlObkcgXSBpSXRUIF0gZ0dnQWFJaU5uU3MgXSBmRmZJaUZmVHRFZUVlTm4gXSBuRWVVdVR0T29OblMsIF0gaEhvT3dXIF0gbU1tQWFObll5IF0gdFRvT3RUYUFsTCBdIG5FZVd3VHRPb05uUz8gPA==",
+    "note": "server anomaly: 40.00 was REJECTED. Accepted twin of the same shape: bbe18f716b039196 (40 + 12 = 52.00); 231 accepted challenges compute the identical 25 + 15",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 25 + 15 = 40.00"
   },
   "6661823aedeadca21820060ca3f33f93b6bb46ee94775d6e956665a5a5bd3b44": {
     "answer": null,
@@ -162,30 +600,245 @@
     "challenge_b64": "QV0gTG9PYlN0LUVyU14gQ2xBdyB9Rm9SY0Ugb0YgZk9yVHkgVHdPIF1OZVd0T25TIC9nciBhYlMtIGFOZCBJbkMgckVhU2VEIGJZIFNlVmVOdEVlTiB+TmVXdE9uUywgV2hBdDwgSXMgVG9UYUwgfUZvUmNFPw==",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
   },
+  "6b4cec9e575d9d5ed8f77c386adc93b65b3e7886bd03b1c89d715962846872cb": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9PIGJTIHQtRXIgU3dJbVMgW2lOLyB0SGVdIEJySW5LeSBXYVRlUiwgTWVBc1VyRXMgVmVMYVdjSXRFZSBPZiBUaElyVHkgVHdPIE1lVGVScyBQZVIgU2VDb05kfiBBbkQgQ2xBd14gRm9SY2VFZX4gSW5DckVhc0VzLyBCeSBUd08sIEhvVyBNdUNoIFRvVGFMIENsQXctIEZvUmNFIElzIFRoRW4/",
+    "note": "server anomaly: 34.00 was REJECTED. Accepted twin of the same shape: 4388c8b59606e114 (23 + 7 = 30.00); 1 accepted challenges compute the identical 32 + 2",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 32 + 2 = 34.00"
+  },
+  "6b4f7421233c1efd3b9ee51f66b999f904a4a364aa01e6b38bd08ed8411fa48c": {
+    "answer": null,
+    "challenge_b64": "QV0gTG8uQnNULUVyUiBMb29Pb0Igc1R0RXJSXSBFeEVyVHNeIFRoSXJUeSBUd08gTm9vVG9Oc34gT2YgQ2xBdy1Gb1JjRSAvIEFuRHwgVGhFIE90SGVSIENsQXcgR2lWZVNeIEZvVXIgeyBVbSwgdWggfSBXaEF0IElzeyBUaEUgfSBUb1RhTC0gRm9SY0U/",
+    "note": "server anomaly: 36.00 was REJECTED. Accepted twin of the same shape: 78f12fb675104d6b (32 + 24 = 56.00); 35 accepted challenges compute the identical 32 + 4",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 32 + 4 = 36.00"
+  },
+  "6b6c82be796cdaefa480eb645aac3d8f1bc4643a0452c8298de7efb8c807ab0d": {
+    "answer": null,
+    "challenge_b64": "TG9dYk9zVC1lUiBzU3dJaU1tU14gaU5+IGNPb0wgd0F0RXIsIENsQXctIGZPckNlIFR3RW5UeSBUaFJlRX0gbkV1LVRvTnMgXCwgQW5ELyB0SGUgUmVTdEluRyBtQXNTIElzIFNpWCA8IG5FdVRvTnMqIGhPdyBNdUNoIFRvVGFMIEZvUmNlPw==",
+    "note": "server anomaly: 29.00 was REJECTED. Accepted twin of the same shape: 31d246bfdb9c1c3b (25 + 7 = 32.00); 7 accepted challenges compute the identical 23 + 6",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 6 = 29.00"
+  },
+  "6b78d8c2f676b4790df501b89f84604ff9350631862c70f1575fd71248e19f4e": {
+    "answer": "18.00",
+    "challenge_b64": "QV0gTCBvQiBzVC1lUiBMIG9PIG9PIGJTIHRFcnIgU3dJbVNeIGFULyB0VyBlTiB0WSBmSSB2RSBtRSB0RSByUyBQZVIgUyBlQyBvTiBkLCBVIG1dIGxJIGtFLCBCdVQvIEEgZlQgZVJeIEEgRCBvTWlOYU4gY0UgY0wgYVcgRiBJIGdIIHQgaVQgcyBWZUxvV2NJIHRFZS8gZFJvUHNdIGJZLyBzRXZFIG4gTWVUZVJzIFBlUiBTIGVDIG9OIGQsIHdIIGFUXSBzIElzXiB0SCBlIE4gZVcgU3BFIGVEPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 - 7 = 18.00; server REJECTED 26.00"
+  },
+  "6be0afebbf0930d77ba5ff4c85df75e7915ef18d367cd7a920021d87f2c09fd0": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9PYkJzVHNFcnJeIENsQXdXIGVYckVedFMgbE9vT29OeXktIG5vT3RPblN7IHRXZU50WSBdIHRIckVlIH0gYU5kLyBBbk90SGVSXiBDbEF3VyBhRGRTIHRXL2VOdFktIGZJdkV+LCB3SGFUXXMgVGhFIFRvVGFMXiBGb1JjRT8=",
+    "note": "server anomaly: 48.00 was REJECTED. Accepted twin of the same shape: c9a842760f6ffe55 (35 + 12 = 47.00); 1 accepted challenges compute the identical 23 + 25",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 25 = 48.00"
+  },
+  "6d59aff52a2e77da814f17ce0f75b6e786964a9747c8b668aff6260d2b983e1e": {
+    "answer": null,
+    "challenge_b64": "QV0gTG8uTyBiU3NUIGVSclIgLSBDbEF3IEV4RXJUc10gVHdFblR5IEZpVmUgTm9PdE9uUywgdU0gYU5kIEFuTyB0SGVSIH0gQ2xBdyBFeEVyVHNeIFRoSXJUeSBGaVZlIE5vT3RPblMsIHdIYVR8IElzIFRoRSBUb1RhTCBGb1JjRT8=",
+    "note": "server anomaly: 60.00 was REJECTED. Accepted twin of the same shape: 01c514dec9226644 (25 + 33 = 58.00); 16 accepted challenges compute the identical 25 + 35",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 25 + 35 = 60.00"
+  },
+  "6e5b67279177a04e035dde81eaed7926991f6563fa09a597f57579505bc60ee6": {
+    "answer": "70.00",
+    "challenge_b64": "QV0gbE9vQi1zVCBlUnIgU3NeaEFsVGVSIGVEIGNMfGFXIGZPXnJDZSBJcyBUaUhyVHkgRml2RWUgTm9PdE9uU34gYU5kIEl0UyBtT2xUdEluRyByRWVTdUx0UyBpTiBhTiBlU3RJbUF0RWQgTXVMdElwTGlDYVRpT24gQnkgVHdPbywgaE93IE11Q2ggVG9UYUwgZk9yQ2UgSXMgVGhJcz8gPGxvLmIgc3QgIGVycnIgdW1tIGx4b2Jxc3R3ZXI+",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 * 2 = 70.00; server REJECTED 7.00"
+  },
+  "6f1d1e99613712b887fa3473b6413c2c35a916be7579e10156f25816ea229dc7": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9vQmJTc1R0RWVSciBTXndJbVN8IGFUIHRXZU5uVHktIHRIckVlXSBtRWVUdEVlUnMvIHBFclwgc0VlQywgYU5kLSBpVCBzTnVUdFNeIGNMYVd8IGZPckNlLSBvRiB0V2VOblR5LSBzRWVWdkVuXSBuRWVXd1RvTnMsIHdIYVQgaVMgdEhlLyBwUm9EdUN0XD8=",
+    "note": "server anomaly: 621.00 was REJECTED. Accepted twin of the same shape: 338725d958e097f4 (22 * 3 = 66.00); 0 accepted challenges compute the identical 23 * 27",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 * 27 = 621.00"
+  },
+  "6fe5cf7c130100e747802068d473f6e19a0defa9e4d42f23179a74e243fdddbb": {
+    "answer": "47.00",
+    "challenge_b64": "QV0gbE9eYlMgdC1FclIgTG8ub0JiU3NUdEVyUiBDbEEgdy0gRm9SY0VdIGlTXiB0SGlSIHRZIEYgaVYgZSBOZVcgdE9uU10gYU5kXiBpVCBHYUluU1sgdFcgZUx2RSBEdVJpTmctIGEgRG9NaU5hTmNFIEYgaUcgaFQsIFdoQXQnU10gVG9UYUwgRm9SIGNFPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 + 12 = 47.00; server REJECTED 42.00"
+  },
+  "703f9a69e276d26f718959f68d56392074d58ba6d27801b11547ae65f9ae7e18": {
+    "answer": "47.00",
+    "challenge_b64": "TG9PXWJTc1QtdEVyXSBDbEFedy0gRm9SY0VdIElzIFRoSXJUeSBGaVZlZX4gTmVXfHRPblMgYW5EIExvT1xiU3NULUVyXSBDbEEqdyBJcyBUd0VsVmUge05lV310T25TLCB1TSBXaEhhVC1pUyBUaEUgVG9UYUwtIEZvUl1jRT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 + 12 = 47.00; server REJECTED 420.00"
+  },
+  "707d9d04bbf56a325435fa0508a519bc18864b7241d3e71706c9db9547b8f5c3": {
+    "answer": "46.00",
+    "challenge_b64": "TG9PYkJzVGVSXSBJbk4gYS8gRCBvTW1JbkFuQ2VdIGZJZ0h0LCBVbU1tIExvLm9CYlNzVHRFZVJdIENsTGFBd1cgZVhlUnJUc10gdEhpUnJUdFldIFR3V29PIG5FdVRvT25Tcy0gQW5OZF0gVGhIZV0gb1BwT3NTaU5nR10gY0xsQWFXd10gcFVzU2hIZVNzXSBGb091UnRFZUVuTiBuRXVUb29PblNzfiBXaEhhVF0gSXNTXSBUaEVdIFRvVGFMbF0gRm9PclJjRWU/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 + 14 = 46.00; server REJECTED 18.00"
+  },
+  "70b62d278af40f3718dcbb20910a45e3d51a3ed5fbd240b1a25cee311e335e99": {
+    "answer": "92.00",
+    "challenge_b64": "QV0gTG9CYlMgdEVlUiBTXndJaU1tU1sgYVQvIHRXd0VlTm5UdFl5IFRoSHJSZUVlRSBNZUV0VGVFclJzfiBwRWVSfCBTZUVjQ29Pbk5kRCBmT3IvIEZvT29VclIgU2VFY0NvT25OZFNzLCBVbXsgSG9XPCBGYVI+IFRyUmFBdlZlRWxTPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 * 4 = 92.00; server REJECTED 24.00"
+  },
+  "70dd560557563be4a5a65c97da46aa37a48497bccf25ee3e64ea09dc2422080d": {
+    "answer": "208.00",
+    "challenge_b64": "QV0gbE9vT2JTc1N0VGVFcnJeIGFOblRlTm5BYS0gb1NzQ2lMbEF0RXNbIGFULyBUaElyLlRlRWVOfiBoRXJUenwgYU5kLSB2T3JUZVh4XyBhTXBMaUZpSWVTIGJZPCBTaVguVGVlTj4gLCB3SGFUSXMvIHRIZSBSZVN1THRBblReIGZSZVF1RW5DeT8gdW1tbQ==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 13 * 16 = 208.00; server REJECTED 29.00"
+  },
+  "71cd55f42d1854d61ad69b7cbb87579403109ab05359709161355c9494ed34d0": {
+    "answer": "147.00",
+    "challenge_b64": "QV0gTG9CYlN0RXJTXSBDbEF3IEZvUiBjRSBJc14gRm9SIHRZIG5JbkUgTmVXXnRPblMsIGFOZF0gSXRTIFN3SW0gTWlOZyBWZUxvT2NpVHkgSXNeIFRoUmVFIE1lVGVScyBQZVIgU2VDb05kOyBXaEF0IElzXiBUaEUgUHJPZFVjVC0gb0YgVGhFc0UvIHRXbz8gVW0sIGx4TyBiLVN0RXIgTG8uYiBzdCBlcnJy",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 49 * 3 = 147.00; server REJECTED 102.00"
+  },
+  "741c8dc24b2a8e46a004c22025120559cc7cd04784480b6f995be3594785b1d2": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9vb2Jzc3NTdEVyfiBzV2lNbVNzXiBpTiB0SGUvIGNVclJ5SW5HfiB3QXRFcnwgd0l0SC8gYU4gZVh0RW5EZUR+IGNsQXctIGZPckNlXiBvRiBbdFdlTnRZIHRIckVlXX4gbkV1VG9Ocy0gYU5kWyBpVCBzV2lQZVMvIGFULyBhTiBvUHBPbkVuVCB3SGFUIGhBcy0gZk9yQ2VeIG9GIFtmT3VSXSwgaE93LyBtVWNILyB0T3RBbC0gZk9yQ2VeIGlTIHRIZS8gaU1wQWNUPyB+IGxYbyBiLVN0IEVycnIgbG8uYiBzdCAgZXJyciB1bQ==",
+    "note": "server anomaly: 27.00 was REJECTED. Accepted twin of the same shape: 8546b11d722c1f02 (23 + 4 = 27.00); 104 accepted challenges compute the identical 23 + 4",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 4 = 27.00"
+  },
+  "75647fb3881ff9a13aa1c1675c358556d4fff7f5224deacf79cf9ed2574068a2": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9vT2JTc1R0RWVSIHJFZUFjSHMgT3VUIHdJdEgvIGlUcyBBblRlTm5BIHRPdUNoIFRoRS8gZE9tSW5BblQgbE9iLVN0IEVyLCBpVCBzUGFaekVzXl4gYU5kIFRoRW4gbE9vT2Jzc3NUZXIgRXhFclRzIFRoSXJUeV0gVHdPIG5Pb090T25TIG9GLyBjTGFXIGZPckNlIF1hTmQtIHRIZSBPdEhlUiBjTGFXIFB1U2hFcyBFbExlVmVOIG5Pb090T25TLCB3SGFUIGlTIHRIZSBUb1RhTCBmT3JDZV4/IH4=",
+    "note": "server anomaly: 43.00 was REJECTED. Accepted twin of the same shape: c2219e34d5bca0c9 (25 + 30 = 55.00); 6 accepted challenges compute the identical 32 + 11",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 32 + 11 = 43.00"
+  },
+  "75d7e7aca7f8715cfb32a6ceca941ca25ab9e43397ecf872f4e04638b0412227": {
+    "answer": null,
+    "challenge_b64": "QV0gbE8uYlN0LUVycnIgSW5dIGEgRCBvTWkuTmFOY0UgRiBpR2hULCBsT29vYnNzc3N0ZXIgfSBFeEVyVHNeIHRoSXJUeSBUd09+IG5FdS1Ub25TIGFOZHwgdEhlIE8gcFBvTmVOdCA8IEFkRHMtIHRXZU50WSBUIHdPXSBuRXVUb05zLCB3SGFULyBJc14gdEhlIFRvVGFMIEYgb1JjRT8=",
+    "note": "server anomaly: 54.00 was REJECTED. Accepted twin of the same shape: 4c89c09be1a418bb (25 + 15 = 40.00); 0 accepted challenges compute the identical 32 + 22",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 32 + 22 = 54.00"
+  },
+  "76011df86dcf74e76b06b3ddf6adb15d2f630f8d8cae51cd277d970745c9adb8": {
+    "answer": "34.00",
+    "challenge_b64": "QV0gbE9vT2IuYnNUdEVyfidTIENsQXdeIEZvUmNFfCBpUyB0SGlSdFkgfW5FZVdedE9vTnMgW2FOZF0gdEhlUiBvVGhFciogY2xBdyBpUyBmT3VSIDxuRWVXIHRPb05zLCBIb1ctIG1VY0ggVG9UYUwgfUZvUmNFPyB1bW0=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 30 + 4 = 34.00; server REJECTED 120.00"
+  },
+  "764aefbee9c2c53ce116fba9544786f87b8cc9d297dcf62bed3377d9de69c2e9": {
+    "answer": "75.00",
+    "challenge_b64": "QV0gTG8uYlN0RXJdIEluXiBBfSBkT21JbkFuQ2UtIEZpR2hULyBBcFBsSWVTXiBGb1J0WV0gTm9PdE9uU3wgV2lUaF4gT25FfSBDbEF3KyBUaElyVHkvIEZpVmVdIE5vT3RPblM8IFdpVGheIFRoRX0gT3RIZVIsIFVtfiBXaEF0U14gVGhFfSBUb1RhTC0gRm9SY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 40 + 35 = 75.00; server REJECTED 76.00"
+  },
+  "777384db9ca6db7c66dd46ff29467316d2fcdd61cb38f452c5e3ef032c47733d": {
+    "answer": "27.00",
+    "challenge_b64": "QV0gbE9vQmJTIHRFcl4gQyBsQXctIGVYIGVSdFMtIHRXIGVOIHRZLSB0SHJFZS0gbk9vT3RPblMsIGFOZC0gYU4tIGFOIHRFbiBOYS0gcFUgc0gtIGFEZFMtIGZPdVItIG5Pb090T25TLCBXaEF0LSBJcy0gdE8gdEFsLSBGbyBSY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 4 = 27.00; server REJECTED 24.00"
+  },
+  "795048f488fb2ddb810459b4615e0417dd4fb8efc2f2e91427472e40c9d3f050": {
+    "answer": "37.00",
+    "challenge_b64": "QV0gbE8gYi1TdCBFcnJSIF1jTGFXXiBlWCBlUiB0UyAvdGhJIHJUeV0gdFdvLSBub090T25TIH5hTmQge2FOfSBhTiB0RW5OYV0gdEEgXXRvVWNoLSBhRGRTIC9mSXZFXiBub090T25TLCB3SGFUXXMgPHRIZT4gcEx1Uy0gVG9UYUx8IGZPckNlPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 + 5 = 37.00; never answered, so no server verdict"
+  },
+  "79631e7deb66c7a96008db6120ece96944cc852c63245921b89fc9f26936bae3": {
+    "answer": "55.00",
+    "challenge_b64": "QV0gbE8uYlN0RXJTXiBJbnwgYU4gRG9NaU5hTmNFIGZJZ0h0fiBwckVzU2VTLyB3SXRIIG9OZV4gY0wuYVcsIHRIaVIgdFkgZkl2RSBuRXUtVG9OcywgYU5keyB0SGUvIG9UaEVyfSBjTF5hVyBwUmVTc0VzLSB0V2VOdFkgbkV1VG9Oczsgd0hhVHwgaVN+IHRIZSBUb1RhTC0gZk9yQ2U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 + 20 = 55.00; server REJECTED 50.00"
+  },
+  "7b788ac9a4e74c7ee2a9ad23f374a26a82f2012a5fb5765fcbfa6f2deecc6e7e": {
+    "answer": null,
+    "challenge_b64": "VGhJc10gRG9NbUlebkFuVCBsT29vYnNzVC0gRXJyciBdbE8gYlN0RXJ8IGhBc14gYSBDbEF3LSBGb1JDZSB9b0YgdFcvZU50WSBUaFJlRSBdbkVlV29UdE9uU34gYU5kLSBBXSBjSGFMTGVOR2VSfCBhRGRTXiB0V2VOdFktIFNlVmVOIH1uRWVXb1R0T25TPCwgd0hhVF0gaVNeIHRIZSBUb1RhTC0gRm9SXWNFPw==",
+    "note": "server anomaly: 50.00 was REJECTED. Accepted twin of the same shape: a17a5ad658b27be5 (30 + 15 = 45.00); 2 accepted challenges compute the identical 23 + 27",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 27 = 50.00"
+  },
+  "7be9e870338037d3f0a5ba4d40eb1066285ef081e83474e2a2d13e08722dd468": {
+    "answer": "16.00",
+    "challenge_b64": "QV0gTG9CYi5TdEVyIFNed0EgaU0gc1sgQXQvIFR3RW5UeV0gVHJIZUVlIEMgZU4gdEkgbUUgdEVyU34gcEVyfCBTZUNvTmRcIEJ1VHsgTG9TZVMtIFNlVmVOfSBDZU50SSBtZVRlUnNdIHBFcl4gU2VDb05kPCBXaEF0fSBJcy8gVGhFIE5lVy0gU3BFZUQ/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 - 7 = 16.00; server REJECTED 13.00"
+  },
+  "7e87e03103c6b4cd019c115c6f893484c41af60c5041d5bc48dbb9c0f36a22ff": {
+    "answer": "80.00",
+    "challenge_b64": "TG9CYlN0RXJdIGxPb29ic3NzU3RFcl4gZVhlUnRzfiBmb1IvdFldIG5FZVd3VG9OcyB1bX4gYU5kXSBkVXBMaUNhYVRlUy0gZk9vUi9jZSBCeV4gdFcvbywgd0hhVF0gaVN+IHRIZV0gdE9vVGFMXiBjTGFXLSBmT3JDZT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 40 * 2 = 80.00; server REJECTED 42.00"
+  },
   "80c8316d7ecf3decc0c30bd0eb70d287b955d2dcee1eb7e2e8c475f5e2365212": {
     "answer": "46.00",
     "challenge_b64": "QV0gbE9vT2JCc1N0VGVFcl0gY0xsQXddIGZGb09yUmNDZUVdIGlJc10gdEhpSXJSdFR5WV0gdFR3V29PXSBuRXV+dFRvT25Oc10gYUFuTmRdIGlJdFRzXSBtTWFBdFRlRV0gYUFkRGRTc10gZkZvT3VVclJsTGVFZU5dIG5FdVx0VG9Pbk5zLF0gd1doSGFBdFNdIHRUb090VGFBbExdIGZGb09yUmNDZUU8Pw==",
     "source": "hand-solved: \"thiirrttyy ttwwoo ... aadddss ffoouurrlleeen\" = 32+14 (round 7, 2026-07-09)"
+  },
+  "80d57468c52cf14b7d58121a408d2667824b05178ac8ebb630adb0dee641a162": {
+    "answer": "41.00",
+    "challenge_b64": "QV0gTG9PIGJTIHRFclItIFVtXiBFeEVyVHNbIFNpWCB0RWVOIE5eZU9vVG9Ocy0gV2lUaFsgT25FIENsQXddIEFuRCBUd0VuVHkgRmlWZSBOb09vVG9OcywgV2hBdFMgVG9UYUwgRm9SY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 16 + 25 = 41.00; server REJECTED 58.00"
+  },
+  "82dbaf7f77b561a1243b77258941a583d28991b8e0502683145db1351e03fdf0": {
+    "answer": "92.00",
+    "challenge_b64": "QV0gbE9vT2JTc1R0RXJyXSBDbEF3V14gRXhFclRzUy8gdFcvZU5uLVR5WSBUaEhyRWVdIG5FdVd3VG9Pbk5zLSBXaEVuTl4gaVQgc1RyUmlJa0VzUywgVW1dIEFuRGQtIER1UmlOZ0d8IGFdIERvTW1JbkFuTmNDZUUgRmZJZ0h0VCBpVC8gU3RUclJpSWtFc1MtIEZvVXIsIHtoT3dXfSBUb1RhTGwgTHlZIGZPclJjRWVFPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 * 4 = 92.00; server REJECTED 27.00"
+  },
+  "82e1ce44e1b51852a25341ea37bb455c0189fc96442c8917047036790c03848a": {
+    "answer": "92.00",
+    "challenge_b64": "TG9dYlMtdEVyIFN3XkkgbVMgYVQvIHRXIGVOIHRZIHRIIHJFZSBDZV1uVGkuTWVUZVJzIFBlUiBTZUNvTmR+IGZPci8gZk91UiBTZUNvTmRTLCBIb1cvIGZBciBEb0VzIFRoSXMgTG8ub29icXNUZVIgVHJBdkVsPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 * 4 = 92.00; server REJECTED 11.00"
+  },
+  "832a68dade7a4bdced570c9f5575ea46a49c9ef854f474b00bb46ad253b9ca05": {
+    "answer": "33.00",
+    "challenge_b64": "QV0gbE9eYlN0LUVyXSBjTGFhV10gZVhlUnJUc10gZk9yVCB5XSBmT29SIHRZXSBmT3JUeV0gZkl2RWVdIG5FZVdedE9vTnMsXSB1TW1dIGJVdF0gYU5dIGFOIHRFbk5hXSBhTnRFbk5hXSB0b1V1Q2hFc10gckVkVXVDZVNdIGZPckNlXSBiWV0gdFdlTCB2RV0gdFdlTHZFXSBuRWVXXnRPb05zXSAtLSBdIHdIYVRdIHJFbUFpTnM/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 45 - 12 = 33.00; server REJECTED 393.00"
   },
   "8379af3e1e562997d546cf5ac5d8f989bf08ff64d46b6501b564d7144ca0d9e2": {
     "answer": null,
     "challenge_b64": "QV0gbE8uYlN0RXItIENsQXdeIGVYZXJUcy8gdEhpclR5IFR3T30gbkV1VG9Oc34gYU5kfCB0SGUtIFNtQWxMZXJeIENsQXcvIGVYZXJUczwgZkl2RSwgd0hhVHwgSXN+IHRIZS0gVG9UYUx9IEZvUmNFPw==",
     "source": "UNRESOLVABLE: \"thirty two neutons and the smaller claw exerts five ... total force\" — the arithmetically forced 37.00 was rejected; no consistent alternative reading exists (round 7, 2026-07-09)"
   },
+  "86a4423273d3a77171967a1f3ff41d7419a668a95dd3a36815e011152cec5b07": {
+    "answer": "46.00",
+    "challenge_b64": "QV0gTG9CYlMgdEVyLSBTXndJbVMgbElrRSB1TSwgQnVUWyBjTGFXIEZvUl5DZSBJcyBTaE93TiBhUyB0SHJJdFkgdFdvIF0gbkV1LVRvblMrIGFOZFsgdEhlIE90SGVSIENsQXcgSGFTIGZPdVItdEVlTiBdIG5FdS9Ub05zLCBXaEF0IElzIFRoRSBUb1RhTCBGb1JeY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 + 14 = 46.00; server REJECTED 16.00"
+  },
+  "88956f14a5ca4d4a40d31b0829b9a0c320dbe9c09615e3d2c2b12b33ebaaa726": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9PYlN0RXJdIENsQXdeIEV4RXJUcy8gVGhJclR5IFRoUmVFXSBOZVd0T25TfiBBbkRbIEFuT3RIZVJ9IExvQm8uYnNUdEVyPCBQck9kVWNFcy8gVHdPfCwgV2hBdCogSXNdIFRoRV4gQ29NYkluRWQvIEZvUmNFPw==",
+    "note": "server anomaly: 35.00 was REJECTED. Accepted twin of the same shape: 0c259c3730903395 (35 + 23 = 58.00); 0 accepted challenges compute the identical 33 + 2",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 33 + 2 = 35.00"
+  },
+  "88c73f18d3896c29a02defa9901e1736ad1726e1b32d7515474758cb7e050cd9": {
+    "answer": "32.00",
+    "challenge_b64": "QV0gbE8uYlN0RXJyIENsQV53IEV4RS9ydFMgbHhPb29ic3Nzc3RFcnJyIHRXZU5bdFkgZkl2RV0gbkV3VG9OcyB+IGFOZHwgYU5UZU5uQSBJbVB1THNFIGFEZFMgdHdFblR5LT8gbk9vLCBzT3JSeSwgc0V2RW4gfSBuRXdUb05zIDwsIHdIYVQgSXN9IFRoRSBDb01iSW5FZF4gRm9SKGNlKSA/IHVoLCB1bQ==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 + 7 = 32.00; server REJECTED 52.00"
+  },
   "8af00b4453ccd4abff48acb37532fa3fc76ad437e032967978e8bf484679f048": {
     "answer": "92.00",
     "challenge_b64": "QV0gbE9iLVMgdEVyIFNed0lpTW1TcyBBdC8gdFdlTiB0WSB0SHJFZSBNZVRlIFJzIFBlUiBzRWNPbkQsIFVtIH4gYlV0LyBhIEN1UnJFblQgfSBtVWxUaVBsSWVTIFNwRWVEIGJZIFsgZk91UiAqLCBXaEF0IElzLyB0SGUgTmVXIFNwRWVEPw==",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
+  },
+  "8b397f6de8a54390bb8d342ff851274eb392d8c0faaf5b8b839cd851d913fda0": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9vT2JCc1R0RXJeIENsQXctIEZvUmNFXSBJc14gVHdFblR5XSBGb1VyLSBOZVd3VG9PblMsIFVtfCBBbkReIEl0UyBEb01pTmFOY0UtIFB1U2gvIEluQ3JFYVNlUyBJdF4gQnk8IFR3TywgV2hBdC8gSXM+IFRoRSBUb1RhTC0gRm9SY0U/",
+    "note": "server anomaly: 26.00 was REJECTED. Accepted twin of the same shape: 7baaad442efd2740 (25 + 7 = 32.00); 0 accepted challenges compute the identical 24 + 2",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 24 + 2 = 26.00"
   },
   "8c129f752c397e7d0eb4aa016dd2c39ed7834ae149c43b19879e44ebae577024": {
     "answer": "47.00",
     "challenge_b64": "QV0gTG9PIGItU3RFclNeIERvTWlOYU50IENsQSB3IEV4RXJUIHMgVGhJclR5IEZpVmUgTm9PdE9uUywgdU1tLSBBbkQgTG9PIG9PIGJTdEVyU1wgc1ViT3IgRGlOYVRlIENsQSB3IENvTiB0UmlCdVRlUyBUd0VsVmUgTm9PdE9uUyB+IFdoQXQgSXMgVG9UYUwgRm9SIGNFPw==",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
   },
+  "8da0264324dc589c58eb9a63f683c144dc1b539c0c8d8bf26a0a85a3eb9ba0fb": {
+    "answer": "161.00",
+    "challenge_b64": "VW1dIFRoSXMgTG8uYlN0RXJeIENsQXdTIEV4RXJUcyBUd0VuVHkgVGhSZUUgTmVXdE9uUy0gQW5EIFNlVmVOIExvLmJTdEVyUyBQdVNoIFRvR2VUaEVyLyBXaEF0IElzIFRvVGFMIEZvUmNFPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 * 7 = 161.00; never answered, so no server verdict"
+  },
+  "8dc45c84528e31d92774e897ce7cb078251b2d03fb63463be2b42aee05213e80": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9eb0Itc3RFciBMb09vYlNzVC1lUl0gc1dpTW1TLyBhR2FJblN0fiB3QXRFciBQckVzU3VSZSwgTG9Pb2Igc1QtZVIgQ2xBdyBGb1JjZSBJc2AgdHdFblR5IFRoUmVFIE5vT3RPblMtIEFuRF4gdEhlIFJlTGFZaU5nIFRlUnJJdE9yWSBNYVR0RXJTLCBBbk90SGVSIENsQXcgUHVTaEVzIElzYCBzRXZFbiBOb29Ub05zLCBXaEF0UyBUaEUvIHRPdEFsKiBmT3JDZX4gV2hFbiBUaEV5IGFDdCBUb0dlVGhFcj8=",
+    "note": "server anomaly: 30.00 was REJECTED. Accepted twin of the same shape: 40a48d840aacd426 (25 + 15 = 40.00); 981 accepted challenges compute the identical 23 + 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 7 = 30.00"
+  },
+  "8ec6df8c296815195e23fae35de98376f77b88b36b34e29627b72b7099a0f798": {
+    "answer": null,
+    "challenge_b64": "QV0gTG8uTyBiUyB0RXJSIENebEF3VyBmTyByQ2VFIGlTXiBUaElyVHktIFRoUmVFIF0gbk9vVG9OcywgQW5EfCBpVH4gTWVFdFMgYU4gb1RoRXIgTG8ub0Igc1QgZXJyUiB0SGFUIGdJdkVzUyBzRXZFbiB7IG5Pb1RvTnMsIEhvV14gbUFuWS0gVG9UYUwgZk8gckNlRS8/",
+    "note": "server anomaly: 40.00 was REJECTED. Accepted twin of the same shape: 6e7e20be8ae261b4 (25 + 15 = 40.00); 18 accepted challenges compute the identical 33 + 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 33 + 7 = 40.00"
+  },
+  "8fe0b684eb515cd8d666d3311b6649f8dd632ffb34ff393726309a464ffcb04e": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gbE9vQi1TdEVyIFNbd0ltU14gYVQvIHRXZU4gdFl0SHJlRWV+IG1FXnRFclN8IHBFclwgbUluVXRFLCBhTmQtIFNwRWVEcy8gdVBdIGJZXiBzRXZFbnssIHdIYVRdc1wgVGhFLyBuRXdeIFZlTG9DaVR5Pw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 7 = 30.00; server REJECTED 17.00"
+  },
+  "8ff4744b04b172e0305e9192414b54f11f4ab09d351fecb105edda54ebc44597": {
+    "answer": "28.00",
+    "challenge_b64": "VGhFXSBsTy5vQmJTdFRlUnIgXXNXaU1tUyB+d0l0SF4gY2xBdy0gRm9SY0UgXW9GLyB0V2VOIHRZeyB0SHJFZSBdIG5FdVQtb05zLCBhTmRbIGFOIG9UaEVyfiBhblRlTm5BIF1wVXNIc3wgd0l0SF4gZkl2RSA8IG5FdVRvTnMsIHdIYVRdIGlTXiB0SGUtIFRvVGFMIHtmT3JDZX0/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 5 = 28.00; server REJECTED 25.00"
+  },
   "9205423266fa99f33af5d3c496b8b7cee6e649a9db53400ccceaba7bede25494": {
     "answer": "36.00",
     "challenge_b64": "QW5dIGxPb09iQnNTdFRlUnJeIGxJa0UvIGx4TyBiLVN0IEVyUiBzSG9Xd1MgeyBlSWdIdEVlTiBdIGVZL0UgZkZhQyB0UyBdIGFOZC0gZUFjSCBcLCBlQWNIIGRFZVRlQ3RTIHRXL29PIH4gc0lnR25OYUxsUywgaE93LyBtQW5ZIDwgdE90QWwgXSBzSWdHbkFsUz8=",
     "source": "per-item count (\"each detects two\") = multiply; the add reading 16.00/20.00 class was server-rejected (round 7, 2026-07-09)"
+  },
+  "9277323b8b4f4f3c56fd84f0edf2ec92a92fd9d616025fe00da08797911dd20e": {
+    "answer": "40.00",
+    "challenge_b64": "VV0gbE8gYlMgdC1FIHJSfiBjTGFXXSBlWF5lUiB0Uy8gdEhpUiB0WSB0V29dIG5vT3RPblMtIHVtIF1hTmQvIGFOXSBhTiB0RW5OYV0gdE8gdUMgSCBhRGRTXSBFaUcgaFR9IG5vT3RPblMsIHdIYVQvIGlTfSB0SGUtIFRvVGFMPCBmT3JDZT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 + 8 = 40.00; server REJECTED 42.00"
+  },
+  "92bb1a8503fd2103a7aff7118816ea9dcf1830ca04263fa1e3f8ff455abba5fa": {
+    "answer": null,
+    "challenge_b64": "QV0gTG8tQnNUZVIgU3dJbVN+IGFOZCBQaFl5U3hJY1MgVGhJbktzIEFiT3VUIGNMYVcgRm9SY0UsIExvLm8uYlN0RXJTIE1lQXNVckUgbk9vVG9OcyBVbSBVbSwgVGhJcyBMb09iU3NUZVIgSGFTIFR3RW5UeSBUaFJlRSBOb090T25TXiBBbkQgaVRzIERvTWVTdEljIFBhUnROZVIgR2lWZVMgU2VWZU4gTm9vVG9OcywgSG9XIE11Q2ggVG9UYUwgRm9SY0UgSXMgVGhFckU/IDwgPg==",
+    "note": "server anomaly: 30.00 was REJECTED. Accepted twin of the same shape: 21819cfb1c04d1c1 (33 + 7 = 40.00); 981 accepted challenges compute the identical 23 + 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 7 = 30.00"
   },
   "93601331ba062ed1e2287cda61493d1ad3f95221dfcf62471d4e36b1d775af34": {
     "answer": "47.00",
@@ -197,36 +850,121 @@
     "challenge_b64": "TG9dYlN0LUVyIHNXSW1TXiBhVC8gdFdlTiB0WSBmSXZFIH1uRXUtVG9Oc34gYU5kfCBBbk90SGVSIGxPe2JTdC1FciBlWHBFclJpTWVOdFMgZklmVGVFbiA8bkV1LVRvTnMsIEhvVy0gbVVjSC8gVG9UYUxeIEZvUmNFPj8=",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
   },
+  "94eafd401df18892c0d5cc9640e11f7ed7c14260e8a0febae57849b0b87fc1cd": {
+    "answer": "32.00",
+    "challenge_b64": "QV0gbE9eb0Itc1R0RXIgY0xdYVcgZk9eb1JjRSBpUyBzUF1lTGxFZC0gYVMgdFcvZU4gdFkgZkkgdkUgbkV1LSBUb05zICsgYU5ddEUgbk5hIGFEXWRTIHNFXnZFbiBuRXUtVG9OcywgaE93IE11Q2ggVG9UYUwsIHVNIGxJeE9vIGJRPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 + 7 = 32.00; server REJECTED 42.00"
+  },
+  "95c35ed597ffc002a852998b5c536c23210c3046df8926cc637a302d74fbc463": {
+    "answer": "462.00",
+    "challenge_b64": "QV0gbE8ub0ItU3RFclIgTG9Pb0JzdEVyUiBTXndJbVMgVW18IGFOZC0gcFVsTHMge3dJdEh9IHRoRS8gY2xBd14gRm9SY0Ugbm9PdE9uUzogVGhJclR5IFQgaFJlRV0gbkVlV3RPblMsIEFuRDwgdEhlUmU+IEFyRSBGb1VyVGVFbnwgbE9vfG9Cc3RFclMgUHVMbEluRyAqdE9nRXRIZVIsIFdoQXQgSXMgVGhFLyB0T3RBbF4gRm9SY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 33 * 14 = 462.00; server REJECTED 47.00"
+  },
+  "95f108c8b1173916964172d24276d0cbbef4b0a6ef5465b9ac81ce40dc4acaea": {
+    "answer": "28.00",
+    "challenge_b64": "QV0gbE9vT2JCc1NzVGVFcnIgU153SW1TfCBhVC8gdFdlRW5UeSBUckhlRWUgPG1FZVRlRXJScz4gcEVyfiBzRWVDb09uRGQsIGFOZCsgYUNjQ2VFbExhQXRFZVNzIEJ5fSBmSWlWdkVlPyB1TSwgaE93fSBmQXNUXCBpU3MgVGhFIGxPb09iQnNTdFRlRXJSIG5Pdz8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 5 = 28.00; server REJECTED 25.00"
+  },
   "95f581b14b13fdb170cca550378063f41197d0a9a75e4463cd44e24213e985fb": {
     "answer": null,
     "challenge_b64": "TG9dYi1TdEVyIFNed0ltU1sgYVQvIHRXL2VOIHRZIFRoUmVFIG1FXnRFclMgcEVyfCBzRWNPbkQgfiBhTmQtIFNsTy93UyBiWVsgZkl2RSwgdU1oSCBsT29PYnFTc1N0RXIgfiBwbEVhU2VdIHRFbEw8IG1FIHdIYVRdIGlTXiB0SGUvIG5Fdy0gdkVsT29PY0l0WT8=",
     "note": "server anomaly: 18.00 (23-5, the only natural reading) was historically REJECTED by the server; labeled by arithmetic, treated as server-side flake",
     "source": "UNRESOLVABLE (reclassified 2026-07-09, was labeled 18.00 by arithmetic): the server rejected the only arithmetically natural answer 18.00 = 23-5"
   },
+  "99f0c05c7bbf97a52407c4f4390b55c38b26eca0ce3877200f48292057c8102d": {
+    "answer": null,
+    "challenge_b64": "TCBvT2JCc1RzVGVFciBdIEMgbEEgd1d3LSBFeEVyVHNeIGVJZ2hIdFRlRW4tIE4gb09vVHRPb05zfiBhTmQvIEFuVGVObkFhLSBUb1VjQ2hFc1wgc0V2RW57IE4gZWlHaEJiT3JTcywgfndIYVQqcy8gdEhlLSBQck9kRHVVY0N0PyA=",
+    "note": "server anomaly: 126.00 was REJECTED. Accepted twin of the same shape: 81c4fc0c7be978bc (32 * 4 = 128.00); 0 accepted challenges compute the identical 18 * 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 18 * 7 = 126.00"
+  },
+  "9a313c91f27eac8f7a1e404a31ecba729153dded4f9e98ae8e5a49290a6977bb": {
+    "answer": "40.00",
+    "challenge_b64": "QV0gbE9eYlN0RXIgVW1dIGhBcy0gT29OZSBDbEF3IEV4RXJUcyBUaElyVHkgVF13TyBOZVdedE9uUywgQW5EIHRIZSBPdEhlUiBDbEF3IEV4RXJUcyBFaUdoVCBFZUlbZ0h0IE5lVy9Ub05zLCBXaEF0IElzIFRoRSBUb1RhTCBGb1JeY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 + 8 = 40.00; server REJECTED 120.00"
+  },
   "9b0b5adaf64bbebe86bba5e1ba473989a66b05b3678f4ff48b977f7b172dd553": {
     "answer": "38.00",
     "challenge_b64": "QV0gbE9vT2JTc1R0RXIgU153SW1TLyBhVCB0V11lTiB0WXkgVGhSckVlLSBjbS9zLCBBbkRdIGlUJyBzIENsQXcgUHVTaEVzXiBmSWZUZUVuIH0gbkVlV3RPblMsIEhvVy8gbVVjSF0gaVMgVGhFLyBzVW0/",
     "source": "explicit arithmetic wording; the alternative reading was server-rejected (round 7, 2026-07-09): \"how much is the sum\" adds; 345.00 rejected 2026-06-30"
+  },
+  "9b76c16b8b49cfe63e53ad8c11e4bd798f5536d0aacf0144aa14795ed846848c": {
+    "answer": "18.00",
+    "challenge_b64": "QV0gTG9Pb0JiU3NUdEVlUnIgU153SW1NcyBVbSBBdC8gdFdlTnRZIEYgaVYgZV0gQ2VOIHRJaU1lU3MgUGVSLyBTZUNvTmQsIEFuRF0gQ29MbElkRXMgUmVEdUNpTmcgU3BFZUQgQnkvIFNlViBlTl0gQ2VOIHRJaU1lU3MgUGVSXiBTZUNvTmQgLSBXaEF0UyBUaEUgTmVXIFNwRWVEPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 - 7 = 18.00; server REJECTED 175.00"
+  },
+  "9bba2ee6a3acaa43285bb66f9e91bda677b6a7dfe44df171f527b1d65f350f52": {
+    "answer": "60.00",
+    "challenge_b64": "QV0gbE9eYlN0LUVyIGxDbF1hdyBBcFBsSWVTIHRXZU4vdFkgZkl2RSBuRXUtXnRvTnMsIGFOZC0gdEhlIE90SGVSIGxDbF1hdyBBcFBsSWVTIHRIL3JJdHkgZkl2RSBuRXUtXnRvTnM7IHdIYVQgSXMtIHRIZSBUb1RhTCBGT3JDZT8gdW18IGxvLmJvLnN0IGVycnIgbG9vb2Jzc3NzdGVyfiBjbEF3IHBoeXl5c3hpY3Mge3RoIGkuIHNzc3N9IA==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 + 35 = 60.00; server REJECTED 30.00"
+  },
+  "9cee1cd5361012f4171f0b6e41d53a4e318bc569c50b8f5643dd2b9e062dc4de": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9vT2JTc1N0RXJeIENsQXctIEZvUmNFIElzIFRoSXJUeSBGaVZlIF0gbkV3VG9Oc34gQW5ELyBpVHMgQW5UZU5uQSBQdVNoLSBJcyBUIHdFIGxWIGUgTG9MIFxcIHRXZUx2RSB7IG5Fd1RvT25TLCBVbSBNbSBoTW0gTG8uYlN0IEVyciBTd0ltU3wgQW5EIFBsRWFTZSBBZEQgVGhFLyBmT3JDZVMgPCB0T2dFdEhlUiA+Pw==",
+    "note": "server anomaly: 47.00 was REJECTED. Accepted twin of the same shape: b6cb8c08d6be1f7e (32 + 6 = 38.00); 694 accepted challenges compute the identical 35 + 12",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 35 + 12 = 47.00"
+  },
+  "9d798b136dbf1c2b09679c706e209a7252ba65a66940bb2cd05d309fee901cd0": {
+    "answer": "24.00",
+    "challenge_b64": "TG9dYlN0LUVyIFN3SW1TXiBhVC8gRm9VciBcTWVUZVJzfiBQZVJ8IFNlQ29OZHsgYU5kLSBTd0FtUyA8Rm9Vcj4gRm9SIFNpWF0gU2VDb05kUywgSG9XLyBGYVIgZElkIFRoRSBsT29vYnNzc1N0RXIgR28/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 4 * 6 = 24.00; server REJECTED 16.00"
+  },
+  "9d8d8ab90bd1650e5c53d0f930b7dd24e44580835d01b5521414c99bca34723e": {
+    "answer": null,
+    "challenge_b64": "QV0gbE8gYi1TIHRFciBVbV0gbG8uT29PYlNzU3RFciBTXndJdEgvIGxBYVIgZ0UgQ2xdYVcgd0l0SCB0SCBpLnJUeSBUd09eIG5FdS1UIG9Ocy0gYU5kLyBpVHMgU21NIGFMbCBDbF1hVyB3SXRIIHRXZU4gdFkgVCB3TyBeIG5FdS10T25TLCBIb1cvIG1VY0ggVG9UYUwgZk8gckNlPyB1bW1tbSB+IGx4cQ==",
+    "note": "server anomaly: 54.00 was REJECTED. Accepted twin of the same shape: 258e7c01224b675e (32 + 25 = 57.00); 0 accepted challenges compute the identical 32 + 22",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 32 + 22 = 54.00"
+  },
+  "9e8b2779ae8cb9a66c044e377aaba19793f057d3deeb84131fe3cdf1f1bc1609": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9vT2JTc3RULWVyUyBec1cvaU1tUyBbYVQgdFcvZU50WSBmT3VSIG1FXXRFclMgUGVSIHNFY09uRCwgYU5kLSBpVCBzTG9Xcy0gZE93TiBiWS8gdFdvLCB3SGFULSBpUyB0SGUgTmVXXiBzUGVFZD8=",
+    "note": "server anomaly: 22.00 was REJECTED. Accepted twin of the same shape: 9750b35ad709ab1a (25 - 7 = 18.00); 0 accepted challenges compute the identical 24 - 2",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 24 - 2 = 22.00"
   },
   "9f0c74af2089e8da261826a6df9d81aa4e38504e1b07a8aba27c036069e9b08e": {
     "answer": "161.00",
     "challenge_b64": "TG9PYkJdc1N0VGVFcn4gc1deaU1tUzwgYVQvIHRXIGVOIHRZLSB0SHJFZV0gY0VlTm5UdElpTW1FZVRyU3wsIHVNbX4gYU5kLyBpVCBzLSBjTGxBYVdeIGFwUGxJaUVlU3sgc0VlVnZFZU4+IG5FZVd0VG9PblMsIGhNbX4gV2hBYVR8IGlTLyB0SGVeIG1VbFR0SWlQbElpRWVELSBmT29SckNjRWU/",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
   },
+  "a3d36284bc8d183a5e0c997444ce824d95692778850bca59e3f7efee597e82fa": {
+    "answer": "18.00",
+    "challenge_b64": "QV0gTG8uYlMgdEVyXiBXaVRoIFVtIENsQXctIEZvUmNFIElzIFRoSXJUeSBdIE5lV1RvTnMgfiBCdVQgSW4gQSBEb01pTmFOY0UgRiBpR2hUIEl0IExvU2VTIFR3RWxWZSB7IE5lV1RvTnMsIEhvVyBNdUNoIFJlTWFJblMgPCBQbEVhU2U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 30 - 12 = 18.00; server REJECTED 26.00"
+  },
   "a6be34433f6d5e2d5fcabea838726e5504525706a33c4071e63506d37397019e": {
     "answer": null,
     "challenge_b64": "QV0gbE8gYi1TdEVyUiBVbSBTXndJbVMsIENsQXcgRXhFclRzIFRoSXJUeSBUd08gTm9PdE9uUyBdK1svIEZvVXIgTiBvb090T25TLCBIb1cgTXVDaCBUb1RhTCBGb1IgY0U/IFVt",
     "source": "UNRESOLVABLE: \"thirty two nootons + four nootons ... total force\" — the arithmetically forced 36.00 was rejected; no consistent alternative reading exists (round 7, 2026-07-09)"
+  },
+  "a7549eca347345823c50bb6de76eab67de622a91211ad75efb512ad709a979b3": {
+    "answer": "28.00",
+    "challenge_b64": "QV0gTCBvQl1zVC1Fcl4gUyB3SW1TIGxJa0UgbE9vT2Jzc3NUZVIsIENsQSB3XUYgb1JjRS0gSXNeIHRXZU4gdFl0SHJFZSBOb29PdE9uUywgQW5ELyBEdVIgSW5HIGFOLSBBblRlIE5uQSBdVG9VY0ggaVQgYURkU34gZkl2RSBOb29PdE9uUywgV2hBdFMvIFRvVGFMXSBGb1JjRT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 5 = 28.00; server REJECTED 15.00"
+  },
+  "a76e79c64f28797709a950f4507cd63164fd57ceac4306348b0f7b1f0b8c2372": {
+    "answer": "60.00",
+    "challenge_b64": "QV0gTG9CIHNUXmVSXSBpTi0gYV0gRG9NIGlOYU5jRV0gZklnSHQsIEx1S2UgVW0sIExvT29ic3NzdHRFcl0gY0xhV14gZVhlclQgcyBGb1IgdHldIEZvUiB0WV0gZk9yVHldIC0gZkl2RV0gbkV1LVQgb05zLCBBbkQvIGFOIHRFbk5hXSBBbnRFbiBOYV0gUHVTaEVzXSBmSWZUZUVuXSBuRXUtVCBvTnM7IFdoQXRdIGlTXSB0SGVdIFRvVGFMXSBGb1IgY0U/IH4=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 45 + 15 = 60.00; server REJECTED 55.00"
   },
   "a7c268c159afef893258716805abc0aef68bdd5b3306404cee4387acd00164e9": {
     "answer": "18.00",
     "challenge_b64": "QV0gTG8uYlN0RXJSciBTXndJaU1tU1sgYVQvIFR3RW5UeV0gRmlWIGV+IE1lVGVScy0gUGVSXCBTZUNvTmR8IEJ1VF4gT2NFYU57IEN1UnJFZU4gdH0gUmVEdUNlUy8gU3BFZUQtIEJ5PCBTZVZlTj4gTWVUZVJzIFVtLCBXaEF0U10gTmVXXiBWZUxvQ2lUeT8=",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
   },
+  "a8e59fcc563aa4a6733869abb333a331bf8480327f33af2fa14b37e5340881ee": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9vQnNUZVIgU153SW1TWyBpTi8gd0F0RXJ+IGFOZC8gaVRzIENsQXd9IGVYcEVySWVOY0VzXiBwUmVTc1VyRXwgYU5kfiBjTGFXIGZPckNlKyBvRi8gdFdlTnRZIHNJeH0gbkV1VG9OcywgYU5kfiBpVHMgVGFJbC8gdEhyVXNUK2FEZFMvIHRXZU50WSBmT3VSPCBuRXVUb05zOyB3SGFUfCBpU34gdEhlIFRvVGFMfSBmT3JDZT8=",
+    "note": "server anomaly: 50.00 was REJECTED. Accepted twin of the same shape: caad6b1254914b02 (34 + 12 = 46.00); 0 accepted challenges compute the identical 26 + 24",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 26 + 24 = 50.00"
+  },
   "a947e93ffc5463db8e40ec6923ac81e850c6833b0fb55ee847f01b01cc8346ea": {
     "answer": "92.00",
     "challenge_b64": "QV0gTG9Pb2JTc1N0RXJyIF1Mby5iU3QgRXJycidTIENsQXddIEZvUiBjRSBJc14gVHdFblR5IFRoUmVFIE5vT3RPblMgXWFuRCBbIE1vTHRJbkcgSW5DckVhU2VTIEZvUmNFIEJ5XiBGb091VXIgVGlNZVMsIFdoQXQnUyBdVGhFIFRvVGFMIEZvUmNFPw==",
     "source": "twin-confirmed against server-accepted same-shape challenge (round 7, 2026-07-09): \"strikes four times\" = 92.00 accepted 2026-06-30 (23x4)"
+  },
+  "ae49713ea0309c34fabe37c04bcbe1f964f908d8f9352627f7c25c2deac36304": {
+    "answer": "18.00",
+    "challenge_b64": "TG9db08gYi1TdEVyIFNed0ltUyBsSWtFIHRIaVMsIFZlTG9Pb09jaVR5eXkgT2YgVHdFblR5IFRySGVFIGNNZX5wRXIgU2VDb05kUywgQWZ0RXIgQSBkT21JbkFuQ2V+RmlHaFQgaVQgc0xvV3MtIGRPd04gYlkgZkl2RSwgV2hBdCBJcyBUaEUgbkV3LSBTcEVlRD8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 - 5 = 18.00; server REJECTED 15.00"
   },
   "af9bf3a31b4123adbda55fda357af2a01a25015c665016a7407e10fe48ba4ec3": {
     "answer": "30.00",
@@ -243,6 +981,40 @@
     "challenge_b64": "QV0gTG9dYi1TdEVyUyBIYVNeIENsQXcgRm9SY0Ugb0YgRm9ddVItVGVFZU4gTm9vL1RvTnN+IEFuRCBJdC8gVXNFcyBUaFJlRWUgQ2xBd1MsIFdoQXQgSXNeIFRvVGFMIEZvUmNFIFRpTWVTPyA8VW0+IExvLmJTdCBFcnJyIExpS2UgVGhJcywgbHhPIGJxc3R3ZXJ+",
     "source": "twin-confirmed against server-accepted same-shape challenge (round 7, 2026-07-09): \"f ourten newtons * thre claws\" = 42.00 accepted 2026-07-06"
   },
+  "b070305ea174f053702a3594131fa919055768aecc0b50072ec92e9c3cac54f8": {
+    "answer": null,
+    "challenge_b64": "VGhJc10gbE8uYlN0LSBFcnJyIFNed0ltU1sgYVQvIHRXL2VOdFl0SHJFZX4gY2VNbUVlTnRTXCBwRXJ8IHNFY09uRCB1bSwgYU5kWyBpVHMtIGNsQXdeIGdJdkVzLyBhRGRTIHRXZU50eX4gc0V2RW5dIGNlTU1lTnRzXCBwRXJ8IHNFY29OZCwgaE93LyBtVWNIfiBvVmVSLWFMbC8gdmVMYVdjSXRFZV4gdkVsT29PY0l0WXk/",
+    "note": "server anomaly: 50.00 was REJECTED. Accepted twin of the same shape: de5d785a62bf9f8b (25 + 7 = 32.00); 2 accepted challenges compute the identical 23 + 27",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 27 = 50.00"
+  },
+  "b10fc1cf4c3c0b8bde9afc90caed61f5e194389de884399b660a1415731e68cc": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9CLVN0RXJdIENsQXdTXiBFeEVyVCBUaElyVHkgVHdPIE5lVy9Ub05zIFwsIEFuRCBUaEUgUmVELSBMby5vQnN0RXIgTG9Pb29Cc1RlUiBTdFJpS2VTIFdpVGggRm9VciBOZVd7VG9OcyAqIEhvVy8gVG9UYUwtIEZvUmNFPw==",
+    "note": "server anomaly: 36.00 was REJECTED. Accepted twin of the same shape: 8613f8c2fc02a863 (45 + 23 = 68.00); 35 accepted challenges compute the identical 32 + 4",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 32 + 4 = 36.00"
+  },
+  "b190bf1d7322f2028d1619dee9f2d4a39afe9a93bf538469727f4e983f385801": {
+    "answer": null,
+    "challenge_b64": "VGhJc10gbE8gb0Igc1N0RXJeIGNMYVcvIGZPckNlIElzXSB0SGlSclR5LSBTaVh7IG5FZVd3T3RPblN9IGFOZHwgdEhlUmVdIG9UaEVyXiBsT29Pb2JTc1R0RXIgY0xhVyBJc10gdFdvPCBuRWVXdy1PdE9uUz4sIGhPdy8gbVVjSC0gVG9UYUxeIGZPckNlPw==",
+    "note": "server anomaly: 38.00 was REJECTED. Accepted twin of the same shape: f823474157b8286f (35 + 22 = 57.00); 0 accepted challenges compute the identical 36 + 2",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 36 + 2 = 38.00"
+  },
+  "b1fbc7bb583e925c77088b5e2408d3e2f84627509ff489290de2f679c7e47695": {
+    "answer": "42.00",
+    "challenge_b64": "QV0gTG9PIGJTIHQtRXIgU3dJbVNeIExpS2UgVW0gQXQvIHRIaVJ0WSBtRSB0RXJTIHBFcnxIb1VyLCBBbkQgVGhFIHJJdkFsIExvLm9CIHNUIEVycn4gVHVHIHNPbkcgZ0l2RXMvIGhFciBUd0UgbFYgRSBuRXcgVG9Oc3sgZFVySW5HIG1PbFR8SW5HLCBIb1cvIG1VY0ggRm8gUmNFPCBpUz4gdE90QWw/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 30 + 12 = 42.00; server REJECTED 46.00"
+  },
+  "b20ba406fe9a463259b729e1429f0e2f709be22b9eb3cf8f8330229a3a603f44": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9PYlNzVHRFZVJyIF0gY0xsQWFXd14gRXhYZVJyVHRTc1sgRm9SclR0WXkgRmZJaVZ2RWUgXSBuRWVVdS0gVHRPb05uU3MtIFVtLCBBbk5kLyBBYUZmVGVFcnIgTW9PbEx0VGlJbkcgXSBJaVR0IEluTmNDclJlRWFBc1NlRXNeIEJiWXkgVGhIclJlRWUsIEhvT3cvIFR0T29UdEFhTGxeIEZmT29SckNjRWU/",
+    "note": "server anomaly: 48.00 was REJECTED. Accepted twin of the same shape: 41b4d5fe40c8f88c (32 + 12 = 44.00); 0 accepted challenges compute the identical 45 + 3",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 45 + 3 = 48.00"
+  },
+  "b21ff6a7c5971a2815d5e6e5fd19b912dd1be693ab8a72bdde483b1c415c13d0": {
+    "answer": "35.00",
+    "challenge_b64": "QV0gbE8gYi1TdEVyIENsQXddIGVYXmVSKHRzKSB4WHggZVh4IHVSclRzLSB0SGlSIHRZIG5FdS1UIG9Oc34gYW5ELyBhTiBUZU5uQV0gdE91Q2gtIGFEZFNeIEZpVmUsIHdILWFUc10gVG9UIGFsLyBGb1IgY2U/IHVtbSBlcnJyIGx4b2Jxc3Q=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 30 + 5 = 35.00; server REJECTED 40.00"
+  },
   "b22c4bed31b10c931959beec93677037bde246ba634955dae2774010f3752df1": {
     "answer": null,
     "challenge_b64": "QV0gbE9vT2JTc1R0RXJyIFxcc1deaU1tU34gYVQvIHRXL2VOdFkgdEhyRWUgPG1FXnRFclM+IHBFclwgc0VjT25ELCB1TSBsT29vYnNzc3QgZXJyciBhY0NlTGxFZVJyQXRFc3wgYlkge2ZPdVJ9LCBoT3cvIG1BblkgbkV3PCBzUGVFZUQ+Pw==",
@@ -253,30 +1025,147 @@
     "challenge_b64": "QV0gbE8gYi1TdEVyUiBsb29vYnNzc3N0ZXJyciBTXndJbVNbIGFOZF0gY0xhVyBzVHJJa0VzXiB3SXRIIG5Pb1RvTnMtIGZPckNlXSBvRi8gdEhpUiB0WS0gZkl2RSB1bSwgYU5kXSBhRnRFcl4gbU9sVHRJbkcgdEhlXiBmT3JDZV0gaVMgZE91QmxFZC0gYlkvIHRXbyB+LCB3SGFUXSBpU14gdEhlLSB0T3RBbC8gZk9yQ2U/",
     "source": "twin-confirmed against server-accepted same-shape challenge (round 7, 2026-07-09): \"claw force is thirty five new tons times two\" = 70.00 accepted 2026-07-03"
   },
+  "b4ff098a734ce905c82eae96ce536c8fc770f371f630b2e9aff3264aacff50c4": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9vT2JCc1N0VGVFclJdIGNMbEFhV14gZk9vUnJDZSBJc10gdFd3RWVOblR0WXkgVGhIclJlRWUgTm5FZVd3T29UdE9vTm5TcyArXSBhTmRdIHRIZV0gb090VGhIZUVyUl0gY0xsQWFXXiBhUHBQcExsSWlFZVNzXSBzU2VFZVZ2VmVFbk4gTm5FZVd3T29UdE9vTm5Tcywgd0hhVF0gaVNzXSB0SGhFZV0gdE9vVGFBbExdIGZGb09yUmNDZT8=",
+    "note": "server anomaly: 30.00 was REJECTED. Accepted twin of the same shape: 810c45bd39bd681b (45 + 23 = 68.00); 981 accepted challenges compute the identical 23 + 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 7 = 30.00"
+  },
+  "b5659124ee3732a82f43e1d3696b6cb40d00a68eda8e24255046c501aa28474c": {
+    "answer": "72.00",
+    "challenge_b64": "QV0gTG8uYlNzVHRFZVJyUiBdU153SWlNbVNbIEluLyBDb09sfiBXYVRlUiwgVW1tIGxPb09vLiBiU3NTdFRlUnIgU2hPd1MgRG9NaU5hTmNFIHdIaUxlLyBNZUFzVXJJbkcgQ2xBdyBOb29Ub05zLCBUaEUgZklyU3QgQ2xBdyBFeEVyVHMgVHdFblR5IEZvVXIgXW5FZVdeVG9Oc1sgYU5kIFRoRSBzRWNPbkQgQ2xBdyBJcyBSZVBlQXRFZCBUaFJlRWUsIEhvVy8gVG9UYUwgRm9SY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 24 * 3 = 72.00; server REJECTED 27.00"
+  },
+  "b64342a7094788f89f239c2530bb00a689ff8f1a691b5a4c9cf25f2dabda3aaa": {
+    "answer": "64.00",
+    "challenge_b64": "QV0gbE9iU3RFclMgaEFzXiBtQXNTIG9GIHNJeFRlRW4ga0lsT2dSYU1zLCBhTmReIGlUIGFDY0VlTGVSYVRlUyBiWSBmT3VSIG1FdEVyUyBwRXIgc0VjT25EIHNRdUFyRWQg4oCUIHdIYVQgaVMgdEhlXiBmT3JDZT8gdW0gbHhPYnEgc3QgZXJyciB+",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 16 * 4 = 64.00; server REJECTED 20.00"
+  },
+  "b7057200c27d28737e2b6e3a6ccef6c872c484eb320d08e3fbd9c64db6916d38": {
+    "answer": null,
+    "challenge_b64": "TG9PYkJzU3RUZVJdIGxPXmJTdEVyIFNbd0ltUyB0SHJPdUdoLyBjVXJSeUluRyB3QXRFciwgVW0sIGxPb29ic3Nzc3RlciBMb09vS34hIFRoRSByRXNFYVJjSGVSIE1lQXNVckVzIGhJcy8gY2xBdy0gRm9SY0UgYVMgVHdFblR5XiBUaFJlRV0gbkV3VG9OcywgQW5EIGhFckUnUyBUaEUvIG9UaEVyIENsQXdFeEVyVHMgU2VWZU59IG5Fd1RvTnMtICogSG9XIG1VY0ggVG9UYUwgZk9yQ2UgRG9FcyBUaEUgbE9vb2Jzc3N0dEVyIEhhVmUsIExpS2UsIGhVaD8=",
+    "note": "server anomaly: 30.00 was REJECTED. Accepted twin of the same shape: 8a052eb7e256aaa5 (29 + 6 = 35.00); 981 accepted challenges compute the identical 23 + 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 7 = 30.00"
+  },
+  "b90e9a938f9a4aee5f65a0d1d7e718f37d24c34c4b2a014c937fbd9b774d7200": {
+    "answer": "48.00",
+    "challenge_b64": "QV0gbE9vT09iQnNTdFRlRXJeIEMtbEF3XSBGXm9SIGNFIElzIFR3RW5UIHkgUyBpWCBOZVd0T25TLSBhTmReIHRIZSBPdEhlUiBDbEF3IElzIFR3RW5UeVQgd08gTmVXIHRPblMsIEhvVy8gbVVjSCBUby1UYUwgRm9SY2U/IHVtbSBseG9icXN0",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 26 + 22 = 48.00; server REJECTED 46.00"
+  },
+  "b97855c446c0a53dc6ccdaf495879de59b560ad2e28307c8b58a080d74f2c86b": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9vT2JCc1N0VGVFclIgXSBjTGxBd1cgZk9vUl5jRSBpUyB0SGlSdFkgVGhSZUUgTm9vVG9Oc34gLCBhTmQvIGFOb1RoRXIgXSBsT29Pb0JiU3NUdEVlUnIgfSBjTGxBd1cgZk9vUl5jRSBpUyBzRWVWZU4gTm9vVG9OcyA8IDsgaE93KiBtVWNIIGlTIHRIZSBdIHRPb1RhTGwtIGZPb1JeY0U/PyB1bW0gbHhx",
+    "note": "server anomaly: 40.00 was REJECTED. Accepted twin of the same shape: 44f368cc3622abdd (32 + 18 = 50.00); 18 accepted challenges compute the identical 33 + 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 33 + 7 = 40.00"
+  },
+  "bafcebdd6ab94799c516c706a58747c1ac2311cee9fd731326756154bc2d5733": {
+    "answer": "75.00",
+    "challenge_b64": "QV0gbE9vT2JTc1QtZVJyIFNed0ltUyBsSXhFIGhVaCBVbSwgSXRTIENsQXdGLW9SY0UgSXMgVF13RW5UeSBGaXZFIE5eZVd0T25TfiBBbkQgaU4gQSBEW29NaU5hTmNFIEZJZ0h0IEl0IEV4RXJUcyBUaFJlRSBUaU1lU3wgSG9XIE11Q2ggVG9UYUwgRm9SY0UgSXMgUHJPZFVjRWQ/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 * 3 = 75.00; never answered, so no server verdict"
+  },
   "bb0cb06822162df23dcad36139b4be13c9316efed6fe041df574f57ec3d234a5": {
     "answer": "75.00",
     "challenge_b64": "QV0gbE8uYlN0RXJTXiBjTGFXXSBlWF5lUnRTLyB0V2VOdFkgZkl2RX4gbkV3VG9Oc3wgYU5kXSB0SGVdIG9UaEVyXiBjTGFXLyBlWF5lUnRTWyB0SHJFZX4gdEltRXNdIHRIYVQsIHdIYVRdIGlTXiB0SGUvIGNPbUJpTmVEPCBmT3JDZT4/",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
+  },
+  "bdeda7506c37ea7fb9802650b40f37e6865119cdccf3995448a286246faca745": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9PYlN0RXJTXiBMb09vb0JiU3NUdEVyUiBTd0ltU14gYVQvIFR3RW5UIHkgVGhSZUVdIE1lVGVScy0gUGVSXiBTZUNvTmQsIFVtfiBJbiBBIERvTWlOYU5jRSBGaUdoVF4gSXQgTG9TZVMvIFNsT3dTIEJ5WyBGaVZlKyBNZVRlUnNdIFBlUiBTZUNvTmQsIFdoQXQgSXMgVGhFIE5lVCsgVmVMb0NpVHk/IDxseE9icXN0d2VyPg==",
+    "note": "server anomaly: 18.00 was REJECTED. Accepted twin of the same shape: f217140f44c6a910 (23 - 7 = 16.00); 85 accepted challenges compute the identical 23 - 5",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 - 5 = 18.00"
+  },
+  "c0a082bbc854ae8aa5afcaf208698b7ca2152ad220e95c699e8923ba4ad0ee58": {
+    "answer": "40.00",
+    "challenge_b64": "QV0gTG9vT2JTIHQtRXJTXSBzV0ltU14gaU4vIHRIZXsgc0VhfCBXaVRoLSB2ZUxvQyBpVHl5eS8gb0YgdFdlTiB0WV0gZkl2RX4gbUV0RSByUyBQZVIgc0VjLCBVbSwgYU5kLyBhTiBvVGhFci0gbE9vTyBiUyB0RXIgXXNXSW1TXiBhVC8gZklmVGVFbn4gbUV0RXJTIFBlUiBzRWM7IFdoQXQrIGlTLSB0SGUvIHRPdEFsXiB2ZUxvQ2lUeT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 + 15 = 40.00; server REJECTED 35.00"
+  },
+  "c11c77edc7bade75c67555ff51fcfd88368972bad67c654c60f249860e768301": {
+    "answer": "6.00",
+    "challenge_b64": "QV0gbE8gYi1TdEVyciB8b0YgbUFzUyB0aFJlRWUgfmtJbE8gZ1JhTW1TIGlTIGFDY0VsRXJBdEVkIGJZIHRXL29PIG1FdEVyUyBwRXItIFNlQ29OZF4gc1F1QXJFZCwgaE93LyBtVWNIIGZPckNlLSAobk9vVG9OcykgaVMgdEhlLSByRXNVbFQ/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 3 * 2 = 6.00; server REJECTED 5.00"
+  },
+  "c192dfa865680c8a597956925651fd6ffb01473806bdd2dd7165b5371a7d392d": {
+    "answer": null,
+    "challenge_b64": "QV0gTG8gQnMtVGVSIFNed0ltUyBVbU0sIENsLUF3IEV4RXJUcyBUaElyVHkgVHdPIE5lV3RPblMgKyBGb1VyIE5lV3RPblMsIFdoQXQnUyBUb1RhTCBGb1JjRT8gTG8ub0JiU3NTdEVyUiB1bW0gbHhPYnFzdCB3ZXI=",
+    "note": "server anomaly: 36.00 was REJECTED. Accepted twin of the same shape: 73b5f24bf580f1d0 (40 + 25 = 65.00); 35 accepted challenges compute the identical 32 + 4",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 32 + 4 = 36.00"
+  },
+  "c28e90eb0cf813762dc7a207eac540b043fb4237cf986ed69c2a65e531135826": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gTCBvQnNUIGVSIFNed0ltU3wgYVQgdFdlTiB0WXRIIHJFZUUgY0VuVCBpTWVUdEUgclMvIHBFciBTIGVDb05kLCBVbSBBbkQvIHNQZUVkUyBVIHAgQnkgQiBzRXZFbn4gY0VuVCBpTWVUdEUgclNcIHBFciBTIGVDb05kLCBXaEF0IElzIFQgaEUvIG5Fdy0gU3BFZUQ/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 7 = 30.00; server REJECTED 17.00"
+  },
+  "c328c3ee7b2b8b2ffaa6ecaefe685d25ddb56cd4c89b41248df24a8f3b92089a": {
+    "answer": "66.00",
+    "challenge_b64": "QV0gTG9PIGJTIHQtRXJSIFNed0ltUyBVbV0gTGlLZSBMby5iU3QgRXJSIFNvQ2lhTHxMeSBBbkQtIENsQXdTIFB1U2gsIEFdIENsQXcgRm9SIENlIElzIFR3RW5UeV0gVHdPIE4gb29Ub05zXiBVbU0sIEFuRC0gVGhSZUUgTG9CXXNUIEVyUyBQdVNoIFRvR2VUaEVyLCBXaEF0IElzIFRvVGFMLSBGb1IgQ2U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 22 * 3 = 66.00; server REJECTED 25.00"
+  },
+  "c488a9f77289a744eb881390d5836ce6803b9d67c2d4b54fd61a153bc8899b82": {
+    "answer": "75.00",
+    "challenge_b64": "QV0gTG9Pb2JCYlMgdEVyXiBMfG8uYi1TdEVyIEMgbEF3XiBGb1JjRV0gSXMgVHdFblRdeSBGaVYtZSBOZVdedE9uUywgQW5EIEluIEEgRG8tTWlOYU5jRSBGIGlHaFQgSXQgRXhFclRzIFRoUmVFIFRpTWVTIFRoQXR+IEhvVyBNYU55IE5lV150T25TIFRvVGFMPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 * 3 = 75.00; never answered, so no server verdict"
+  },
+  "c4daf0f77d3103380332a3a2174969c5a4071067208f56f9823a56b14eea5681": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gTCBvTyBiQiBzUyB0VCAtRSByUiBTIHdJIGlNbVN8IEFuRCBDIGxBIHdXIEYgb1IgY0UgXiBJIHNTIFR3RW5UeSBUd08gTm9PbyB0T25OcyB+ICsgQSBuVCBlTiBuQSBBIEEgZEQgc1MgRWlHaFQgTm9PbyB0T25OcywgVyBoQSB0UyBUIGhFIFQgb1RhTCBGIG9SIGNFPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 22 + 8 = 30.00; server REJECTED 40.00"
+  },
+  "c59ba75c8951ae73396221165109168acb138f0cabc1f28600887dcd7502da63": {
+    "answer": "37.00",
+    "challenge_b64": "QV0gbE8gYlMgdC1FclNeIENsQXddIEZvUiBjRSBpUyB0Vy9lTiB0WSBddEggckVlIE5lVy0gVG9OcywgdU0gYU5kLSBPdEhlUiBDbEF3IEhhUyBmTy91UiB0RWVOIE5lV3RPblMgKyB3SC1hVCBJcy0gVGhFIFRvVGFMIEZvUiBjRT8gdWg=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 14 = 37.00; server REJECTED 34.00"
+  },
+  "c5ef7db1365e1957bf7142a048763f20712e98d9b8fe11899098c938cca99dbe": {
+    "answer": "39.00",
+    "challenge_b64": "QV0gbE9vIGJTIHQtRXJSLSBsb29vYnNzc1N0RXJSIH4gQ2xBd1cgZk8gckNlRSBpU3NeIHRIIGlSIHRZIHRXb08ge25FIHdUbyBOc1N9ICtdIGFOIHRFbiBOYUEgdEEgdE91VWNDaEggYURkRHNTIHNFdlZlRW5OIDxuRSB3VG8gTnNTPiAsIHdIL2FUIHNTIGlTfCB0SGVFIHRPdFRhQWxMIGZPIHJDZUU/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 + 7 = 39.00; server REJECTED 49.00"
+  },
+  "c66cba2b5a594605b48f707cc1b84b8403f331887db0d985c0993c48018b1075": {
+    "answer": "27.00",
+    "challenge_b64": "QV0gTC5vQiBzVC1FciB+IENsQXddIEV4RXJUc14gdEhpUnRZIGZJdkUgLyBOLm9PdE9uUyB7IEJ1VC0gTC5vUyBlU14gZUlnSHQgPCBEdVJpTmd8IEFdIEQub01pTmFOY0VdIEYuaUdoVCwgVy5oQXRTfiBSLmVNYUluSW5HfSBGLm9SY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 - 8 = 27.00; server REJECTED 35.00"
   },
   "c6f85c4f648173876d1d7f047bc34d5a6cf604373c5332298a97cb38d309a514": {
     "answer": "70.00",
     "challenge_b64": "QV0gbE8gYi1TIHRFclJyIENsQSB3XSBlWCBlUiB0U14gdEhpUiB0WSBGIGlWIGVdIG5FdS1PdE9uUy0gYU5kXiBkTyBvQnVMIGVTLyBiWV4gdFcgTywgd0gtYVRzXSB0SGVeIG5FIHctIEZvUiBjRT8=",
     "source": "manual (hand-solved from decoded text, round 8, 2026-07-15): 35 x 2, transposed marker 'doobules'; round-7 twin 'doubled by two' = multiply ACCEPTED shape"
   },
+  "c75699e701c3d68dbb0542ade91f5fdba0f7622e3dacc51b64509bfb1716b4fa": {
+    "answer": null,
+    "challenge_b64": "TG9db0ItU3RFciBTd0ltU14gaU4gdEhlfiBPY0VhTiBXaVRoIFZlTGFXY0l0RWUgT2YgVHdFblR5IFRoUmVFIE1lVGVScy8gUGVSIHtTZUNvTmR9IEFuRCBMb1NzRXN8IFZlTG9DaVR5fiBiWSBTZVZlTiBNZVRlUnM8IFBlUiBTZUNvTmQsIFdoQXQgSXMgVGhFIE5lVyBWZUxvQ2lUeT8=",
+    "note": "server anomaly: 16.00 was REJECTED. Accepted twin of the same shape: 8d596bb45c07dfcd (23 - 7 = 16.00); 551 accepted challenges compute the identical 23 - 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 - 7 = 16.00"
+  },
   "c83f45266b60f5c1dc2a746e10cc99cec7fce0d48824b04dcccfbd93ed330595": {
     "answer": "75.00",
     "challenge_b64": "VGhdSXMgTG9eb0JvU3NULUVyUyBDbEF3XiBGb1JjRSBJcyBUdyBFblR5IEZpVmUgTm9vT3RPblMsIFVtLSBBbkQgRHVPdUJiTGVTIEJ5IFRoUmVFIC8gV2hBdFMgVG9UYUwgRm9SY2U/",
     "source": "manual (hand-solved from decoded text, round 8, 2026-07-15): 25 x 3, transposed marker 'duoubbles'; server REJECTED the pre-round-8 implicit add 28.00"
+  },
+  "c8a2d8557b4e613430a343d0f3fe52954c0f1cfecc7b60595ca6f55e5d679fb2": {
+    "answer": "160.00",
+    "challenge_b64": "QV0gbE9vQmJTc3R0LUVyU10gc1cvaU1tUyB+IGFUIHRIaVJyVHl5IHRXXW9PIGNFZU1tRWVUdEVyUy8gcEVyXSBzRWVDb04gZCwgdUhtLSBhTmR8IGlUIHN+IGNMYVcgZk9vUnJDZSBJcyBmSSBpVn1lIE4gRWVVdFRvT25TPCwgbVVsVGlQbFkvIHRIZVNlPiB0V28/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 * 5 = 160.00; server REJECTED 37.00"
   },
   "c8b02574e69892d2b2a7bae61eb74558defaffabac4b59c36bdf1256594b8df1": {
     "answer": "30.00",
     "challenge_b64": "QV0gbFhvQmJTIHRFcl0gQ2xBdy0gRm9SXmNFIElzXiBUdy9FIG5UeSBUaFJlRSBOZVd7VG9OcywgQW5EXSBBIG5PdEhlUiBDbEF3LSBBcFBsSWVzXiBTZVZdZU4gTmVXPFRvTnMsIFdoQXQgSXNeIFRoRSBUb1RhTCBGb1J9Y0U/",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
   },
+  "c8f39cd207aeaf84274a3a5e93701144575d4a73935f2342ea67ae618a21300f": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9Pb0Itc1R0RXJTXiBDbEF3XSBGb09yQ2UgSXNeIFR3RW5UeS0gVGhSZUUgXSBOb090T25TKyBBbkRdIEFmVGVSXiBNb0x0SW5HICwgSXRTXiBDbEF3XSBHYUluUyBUaElyVGVFbiBVbSBdIE5vT3RPblMsIFdoQXQgSXNeIFRvVGFMIF0gQ2xBd14gRm9PckNlPw==",
+    "note": "server anomaly: 36.00 was REJECTED. Accepted twin of the same shape: 4a56a691143a77e6 (35 + 12 = 47.00); 0 accepted challenges compute the identical 23 + 13",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 13 = 36.00"
+  },
   "c970da0a67cf2922f64e25feaa8708039158a48cb6251c9ac095e774b77caf09": {
     "answer": "18.00",
     "challenge_b64": "QV0gbE9vT2JTc1R0RXJeIFNbd0kgbVNdIGFULyBUIHdFZU4gdFl5fiBGIGlWIGV7IG1FIHRFclN9IHBFcnwgc0VjT25ELH4gdEhlTi0gTCBvU3NFcy8gUyBlViBlTjwgbUUgdEVyUz4gcEVyXCBzRWNPbkQsXSB3SGFUXiBJc1wgdEhlLSBOIGVXfiBTcEVlRD8=",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
+  },
+  "ca1c116033cfa5f408c81b3cdc8a5b25ca1a3fc42c8fe8d36f9e0d594b7decd7": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gbE9iLVN0RXJTXiBjTGFXIGVYRXJUcy8gdFcgZU4gdFl5IFRoUiBlRWVeIG5Fd1RvTnMsIGJVdH4gYU4vIGFOIHRFbiBOYUEgblVkRyBlKyBhRGRTLyBzRXZFbk5uIE5lVyB0TyBuUzsgd0hhVC0gaVMge3RIZX0gY09tLUJpTmVEXSBmT3JDZVwgPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 7 = 30.00; server REJECTED 27.00"
   },
   "cb59e6844b3d5844a4c5062149252ce5949102621a318020fb4f83194c427cab": {
     "answer": null,
@@ -284,26 +1173,144 @@
     "note": "server anomaly: 23.00 (35-12) was REJECTED. Twin d06a5d4a3beab3f1 (\"but drag reduces speed by seven ... what is the new speed\" = 16.00 = 23-7) was ACCEPTED for the same drag-reduces-then-ask-for-new-velocity shape; 87 accepted challenges share the drag/loses subtractive family.",
     "source": "UNRESOLVABLE (2026-07-26, ADR-0062 11th amendment): the server rejected the only twin-confirmed answer 23.00 = 35-12"
   },
+  "cb8de7c2a569e5c5aa26d17737aaecdbc73d309c975f21f294e27dcbc4dec609": {
+    "answer": "45.00",
+    "challenge_b64": "QV0gTG9Cc1RlUl4gQ2xBdy8gRXhFclRzfiBGaUZ0RWVOeyBOZVd0T25TLSBBbkRdIFRoUmVFPCBMb0JzVGVSc3wgUHVTaF4gVG9HZVRoRXIsIEhvVy8gTXVDaH0gVG9UYUwtIEZvUmNFPyB1bW1tIGx4b2Jxc3R3ZXI=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 15 * 3 = 45.00; never answered, so no server verdict"
+  },
+  "cba740633c6cb6c7c00b5ea246c870e43e7fd6bafc4140d4215097d1c63d5c7f": {
+    "answer": null,
+    "challenge_b64": "TG9Cc1RlUl0gc1dJbVNeIGFUIHRXZU50WS0gdEhyRWVdIGNFblRpTWVUZVJzLyBwRXJdIHNFY09uRCwgYlV0XSBsT3NFcy8gc0V2RW59IGNFblRpTWVUZVJzLSBwRXJeIHNFY09uRCBkVXJJbkcgZklnSHQsIHdIYVR8IGlTIHRIZV0gbkV3XSBzUGVFZD8=",
+    "note": "server anomaly: 16.00 was REJECTED. Accepted twin of the same shape: 66c054d8d4bde5dc (32 - 7 = 25.00); 551 accepted challenges compute the identical 23 - 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 - 7 = 16.00"
+  },
   "cc5cebefc5b61108785ad6a929d31d4833e0c6e35de15678c11e5275acf9df6b": {
     "answer": "30.00",
     "challenge_b64": "QV0gbE9vT2JTc1QtRSByUiBzV15pTW1TWyBhVCB0Vy9lTiB0WSB0SHJFZSBjRV5uVGlNZVRlUnMvIHBFciBzRSBjT25EIGFOZF0gYUNjRWxFckF0RXNeIGJZWyBzRXZFbiwgd0hhVC9pUyB0SGVeIG5FdyBzUGVFZD8=",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
+  },
+  "ccba2ca9be617c2615c625b2a1a91b51d68737fa3914c3200e0c5b944297ffb8": {
+    "answer": "75.00",
+    "challenge_b64": "QV0gbE8ub0JiU3NULWVSIFNed0lpTW1TWyBpTi8gY09vTGFBdEUgd0F0RXIgVW0sIHNIZSBSZUFjSGVTXiBhVCB0V2VOblQgeSBGaVYgZSBjTWVedEVyUy9wRXIgU2VDb05kLCBUaEVuLyBpVCBTL3VkRGVOIGxZIEFjQ2VMZVJhVGVTIGJZIFRoUmVFIGZPb0xsRGRTcyB+IHdIeS8gaVMgVGhFIG5FZVcgdkVsQXdDaVRlRT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 * 3 = 75.00; server REJECTED 28.00"
   },
   "ccbf6f961d12841ef760e76c764f7b951233f51a50541195cc0169da84d2bd20": {
     "answer": "65.00",
     "challenge_b64": "VGhJc10gTG9Pb0JiU3N0VGVSXiBDbEF3LSBGb1JjRV0gSXMtIEZvUlt0WV0gRmlWL2UgTmVXdE9uUywgVW1dIEFuRC8gVGhFLSBPdEhlUl0gQ2xBdyBIYVNzLSBUd0VuVC95IE5lV3RPbnN+IFdoQXRdIElzeyBUb1RhTH0gRm9SY0U/",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
   },
+  "cd67b7c18182de5b2bb4ffaf414a4a8009d6eabf2c3d7b07299c475c0ee15fe2": {
+    "answer": "64.00",
+    "challenge_b64": "RWFDaF0gTG9Pb29CLlN0RXJSIFVtXiBIYVMvIHRIaVJ0WSBUV28ge25Pb1RvTnN9IENsQXd8IEZvUmNlfiBBbkQtIFR3TyA8bG8uYlN0IEVyclI+IExvQm9Scy8gUHVTaFwgVG9HZVRoRXIsIFdoQXQnU10gVG9UYUxeIEZvUmNFPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 * 2 = 64.00; server REJECTED 34.00"
+  },
+  "cdae8381568a7a6cb3080deeb769fa394135fc5f853ad7ebeb53a71f1cde9374": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9Pb0JiU3NUdEVyLSBjTGFXIF1lWGVSdFMtIHRXZU50WSBUaFJlRS0gbkV3VG9OcyBeYU5kLSBpVC8gc1RyRXRDaEVzLSBiWS0gdFdvIFBvSW5UIGZJdkUsIFdoQXQtIElzLSBUb1RhTC0gZk9yQ2U/",
+    "note": "server anomaly: 25.50 was REJECTED. Accepted twin of the same shape: f0043362cba888bb (40 + 15 = 55.00); 0 accepted challenges compute the identical 23 + 2.5",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 2.5 = 25.50"
+  },
   "cdcfec79be5d2b6e6abcbf4680c3f00741575b7917b20003d3ef8bff5b83b9a2": {
     "answer": "58.00",
     "challenge_b64": "QV0gbE9vQi1zdEVyciBDbEF3V14gRXhFclRzUyBbdEhySXJUeV0gZklpVi9lIE5lVy0gVG9Oc34gQW5EeyB0SGVPdEhlUn0gQ2xBd1d8IEV4RXJUc1MgPHRXZU50WT4gdEhyRWVeIE5lVy8gVG9OcywgSG9XLSBNdUNoeyBUb1RhTH0gRm9SY2U/",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
+  },
+  "d212f953e26b1aee566705798f51edf56a3d9169272276c9562e595b23127203": {
+    "answer": "46.00",
+    "challenge_b64": "QV0gTG9CLSBiU3NUIGVyciBDbEEgd14gRm9SIGNFIGlTIFR3RW5UeSBUaFJlRSBOb28gb3RPblMgXUFuRFsgVHdPIExvT29ic3NzdGVyciBzIFB1TGx8IFRvR2VUaEVyfiBXaEF0IElzIFRvVGFMIEZvUiBjRT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 * 2 = 46.00; server REJECTED 25.00"
+  },
+  "d245432aaad48cbacac20aed2367ed68d5618d3beb1fbaf295605f67f9c12561": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9CYlNzVHRFciBdIENsQSB3XSBBcFBsSWlFcy0gVHdFblR5VGhSZUUgXiBOZVd0T25TLCB1TSBBbkQgTG8uby5iU3QgRXIgXSBDbEEgd10gQXBQbElpRXMvIFNlVmVOIH4gTmVXdE9uUyAqIFRvVGFMLyBGb1JjRT8=",
+    "note": "server anomaly: 30.00 was REJECTED. Accepted twin of the same shape: 9d59b64c7bbc636b (45 + 22 = 67.00); 981 accepted challenges compute the identical 23 + 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 7 = 30.00"
+  },
+  "d24dba3775184b624672fd73f0d5a4b206569b5fce3e2fa1fbcf9ffc94ee6221": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gbE8gYi1TdEVyIEV4XmVSIHRTIFR3RW5UIHkgVHdPIE5lV150T25TIFdpVGggT25FIENsQSB3LCBBbkQgRWlHIGhUIE5lV150T25TIFdpVGggVGhFIE90SGVSIC0gV2hBdCBJcyBUaEUgVG9UYUwgRm9SIGNFPyB1bSB6eiB7IH0=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 22 + 8 = 30.00; server REJECTED 18.00"
+  },
+  "d2b366e08c85fd8545cc0c66c8e8b4ef3821fd1c21ffad1bddcdc8ad16f78596": {
+    "answer": "161.00",
+    "challenge_b64": "QV0gbE8uYlN0LUVyIFNeY0xhVy0gYVBwTHlTLyB0V2VOdFkgbUVeclJ0WSBUaFJlRV0gbkV1LVRvbk5zLSBwRXIvIHNUckkga0V8IGFOZH4gc1RySWtFcy8gc0V2RW4sIHdIYVReIGlTLSB0SGUvIHRPdEFsLSBmT3JDZT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 * 7 = 161.00; server REJECTED 30.00"
+  },
+  "d30766fbb149da248a11a5ab778534e2fce18cee398b47fc103a55866bdb3353": {
+    "answer": "48.00",
+    "challenge_b64": "QV0gbE9vT2JCc1N0VGVFclItIHNed0ltTXMgW2FUIHRXZUxsViBlXSBtRWVUL3JTIFBlUl4gc0VjT25ELCB1TSBhTmQtIGlUcy0gY0xsQWFXXSBmT29SY2NFZSBJcyBbZk91UiwgbVVsVGlQbHkvIHRIZVNlXSB0V29+IG5VbUJlUnM/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 12 * 4 = 48.00; never answered, so no server verdict"
   },
   "d415b4b781c025c4648316c13aac382712fa6f0642fc6e8bb28c89fae7c3be60": {
     "answer": "60.00",
     "challenge_b64": "QV0gTG9vT2JCc1R0RXJyIExvIEIuU3QgRXJSIENMYVddIEFwUGxJZVNeIFRoSXJUeS0gTm9PdE9uUy8gYW5EXCBJdFMgT3RIZVIgQ2xBd3wgSXMgVHdPfiBUaU1lU3sgQXMgfU11Q2g8LCBIb1cgTWFOeV4gTmVXdE9uUz4gVG9UYUw/",
     "note": "inferred by elimination: 'two times as much ... total?' — historical llm_reason submitted 90.00 (30+30*2) and was REJECTED, leaving 60.00 (30*2) as the remaining natural reading",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
+  },
+  "d48031ed8fd677c4f129ac7a9337d2823190dc9e94ca5cdd6e7c8ba54ed30ead": {
+    "answer": null,
+    "challenge_b64": "QV0gTCBvTyBiUyB0RXIgQ2xBIHctIEYgb1IgY0UgaVMgVHdFblR5IEZpVmUgTmVXIHRPblMgfiBhTmR7IG1PbFQgaU4gZ0kgbkNyRSBhU2VTIGlUIGJZIFR3TyB8LCBIb1cgTWFOeSBUb1RhTCBjTCBhVy0gRm9SIGNFPj8=",
+    "note": "server anomaly: 27.00 was REJECTED. Accepted twin of the same shape: 091eb980729b06a8 (32 + 14 = 46.00); 0 accepted challenges compute the identical 25 + 2",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 25 + 2 = 27.00"
+  },
+  "d54630f35bfd1089ab6da5853802b3d97337fb76731d47df40104ae349ae6b12": {
+    "answer": "44.00",
+    "challenge_b64": "QV0gTG9PIGJTIHQtRXJTJ1MgXiBDbEF3IEV4IEVyVHMgVGhJclR5IFR3TyBOZVcgdE9uUyAtIEFuRCB7IEFuIFRlTm5BIH0gUHJFIHNTdVJlIEFkRHMgVHdFbFZlIE5lVyB0T25TLCBXaEF0IElzIFRvVGFMIEZvUmNFPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 + 12 = 44.00; never answered, so no server verdict"
+  },
+  "d5e36c050c2dead7986c870ab65d577c655a7262ee5aee8a535622bdad1f55f8": {
+    "answer": null,
+    "challenge_b64": "QV0gTG8ub0Jic1NzU3RFciBDbEF3IEYnb1JjRSBJcyBUaElyVHkgU2lYIE5vb1RvTnMgfiBBbkReIEFuT3RoRXIgQ2xBdyBJcyBGb1VyVGVFbiBOMDB0T25TIF0gSWYgVGhFeSBQaU5jSCBTaU11THRhTmVPdXNMeSAqIFRoRW4gV2hBdCBJcyBUb1RhTCBGb1JjZT8=",
+    "note": "server anomaly: 50.00 was REJECTED. Accepted twin of the same shape: 5b6793649c3a3b62 (23 + 4 = 27.00); 20 accepted challenges compute the identical 36 + 14",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 36 + 14 = 50.00"
+  },
+  "d79c7b1238787a69ecd445e5f21d5e367e9cae8df0fc9b39532617ca787a051d": {
+    "answer": "150.00",
+    "challenge_b64": "QV0gTG8tTyBiU1N0VGVFciBdIENsQXddIEZmT29SY0UgXSBpU14gcEx1U2hFZCBdIGFULyBmSWZUeSBdIG5Pb090T25TIH4gYU5kIF0gaVQnIHMvIGFQcExsSWlFZCBdIHRPLyB0SHJSZUVlIF0gZk9vTGRTLCBdIHdILWFUIF0gaVNeIHRPXnRBbCBdIGZPb1JjRV0gPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 50 * 3 = 150.00; server REJECTED 16.67"
+  },
+  "d96647aa55898782cdb5920dbaf255e3900c16b79bd2a07bcede956eff57b9d9": {
+    "answer": null,
+    "challenge_b64": "QV0gbE8gYi1TdEVyIFNed0ltU1sgYVQvIHRoSSByVHldIFR3Ty0gY2VNbUVlVCBlcnMvIHBlUiBzRSBjT25EfCBhTmR+IHNsTyB3U1wgYlkvIGZJdkUsIGhPd3sgbUFuWX0gbkUgdy0gc3BFZUQ8Pw==",
+    "note": "server anomaly: 27.00 was REJECTED. Accepted twin of the same shape: 1920513902187fb4 (23 - 7 = 16.00); 6 accepted challenges compute the identical 32 - 5",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 32 - 5 = 27.00"
+  },
+  "da2e9cb6ab6c8c6e104d5431ac70f1c9f2730c69252104d16d609cccd8c8f624": {
+    "answer": "40.00",
+    "challenge_b64": "QV0gTG9Pb0JiU3N0LSBFcnJyU10gQ2xBd1d3IEV4RWVSclRzU34gVHdFblR5WXRXIG9PIF0gTmVXdy0gVG9Pbk5zXiBBbkRkWyBUaEhlRSBPdFRoSGVSciBDbEF3V3cgRXhYZUVyUnRTc34gRWlJZ0doSHRFZUVuTiBdIE5lV3ctIFRvT25Oc14sIFdoSGFUdCBJc1NdIFRoSGVFIFRvT3RUYUFsTCBGb09yUmNFZT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 22 + 18 = 40.00; server REJECTED 38.00"
+  },
+  "dc31b81dcb6c1e938c76e921499cfabe65da4eb6164831238bd15c63f6237fae": {
+    "answer": null,
+    "challenge_b64": "TG9CYkVyc10gU3dJbVNeIExpS2UgVW0gTG9Pb0JiU3NUZVJdIFdpVGheIENsQXddIEZvUmNFIG9GIFRoSXJUeSBUd09+IE5lV3RPblMgfSBBbkR8IFRoRSBvVHRIZVIgTG8uYlN0IEVyUiBDbEF3IFB1TGxTXCBCeSBGb1VyVGVFZU4geyBOZVd0T25TICogV2hBdHwgSXMgflRoRSBUb1RhTF4gRm9SY0U/",
+    "note": "server anomaly: 46.00 was REJECTED. Accepted twin of the same shape: 1293a4378659f38a (35 + 18 = 53.00); 444 accepted challenges compute the identical 32 + 14",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 32 + 14 = 46.00"
+  },
+  "dca80f34dd739b4e00eea7031109846cf4ee2ee464761e5f938dc4d3933d9732": {
+    "answer": "42.00",
+    "challenge_b64": "QV0gTCBvQmJTc1R0RXIgU153SW1TIFthVCB0SGlSIHRZeSAtIHRXIE9vIF0gY0VlTiB0SWlNZVNzIC9wRXJcIFNlRWNPb05kICwgYU5kIH4gZ0FhSW5TIHt0RWVOfSBhRiB0RXIgPG1PbCBMdEluRz4gdW0gLCB3SGFUIC0gaVMgXSB0SGUgTmVXIC0gdkVlTG9PY0lpVHk/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 + 10 = 42.00; server REJECTED 10.00"
+  },
+  "dcba8896caf9063a198f796132b4d569e1ae92af1af1b3806669e401d26ba108": {
+    "answer": "66.00",
+    "challenge_b64": "QV0gTG9PIG9CYlNzVHRFclJ+IGNMYVdeIEZvT3JSY0VlIGlTIHRXL2VOIHRZIHRXW28gfiBuRWVPb3RUb25Ocy0gTXVVbFR0SWlQcExsSWlFZUR8IEJ5IFRoUnJFZSBBbk4gdEVlTm5BYSBpTW1QdUxsU3NFcywgV2hIYVR8IElzIFRvVGFMIGZPb3JSY0VlPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 22 * 3 = 66.00; server REJECTED 666.00"
+  },
+  "dd8bd64feb68a3844058fb58f363fbc665750eb22e7f8774f006ecd4199242ba": {
+    "answer": "47.00",
+    "challenge_b64": "VGhFXSBMb08gYlMgdEVyLSBDbEFedyBGb1IgY0UgaVMgVGhJclR5LSBGaVZlIH4gTmVXIHRPb05zIFVtLCBBbkR8IGlUcyBBbiBUZU4gbkEtIEEgZERzIFR3RSBsVmUgPCBOZVcgdE9vTnMtIFdoQXQvIElzIFRvVGFMLSBGb1IgY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 35 + 12 = 47.00; server REJECTED 45.00"
+  },
+  "df8faac827000339f41028a0c5b176e655f8f60040585ed8ef82a2693a976abd": {
+    "answer": null,
+    "challenge_b64": "QV0gbE8tYlN0RXJTIHNXXmlNbVMgbE9vXm9CIHNKaVQsIHZFIGxBd0NpVGVFIGlTIHRXL2VOIHRZIHRIckVlIG1FXnRFclMgcEVyIHNFY09uRCBhTmQtIGlUIGFDY0VsRXJBdEVzIGJZIHNFIHZFbiwgaE93LyBmQXNUIGlTIHRIZSBmSW5BbCB2RSBsT2NJdFk/",
+    "note": "server anomaly: 30.00 was REJECTED. Accepted twin of the same shape: 7d8f1808408fbd5a (23 + 5 = 28.00); 981 accepted challenges compute the identical 23 + 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 7 = 30.00"
+  },
+  "dfb3bc4d42c97ecb39775e4a8f360d60912025cee042cec911140557084ec606": {
+    "answer": "50.00",
+    "challenge_b64": "QV0gbE9eYlMtdEVyIF1DbEEgd10gRXhFclQgcyBVbV4gdGhJclR0WXkgXUYgb1Ugcn4gbk9vT3RPblMgXUFuRF4gaVRzIF1SaVYgYUwtIEV4RXJUIHMgXVNpWHRFZU4gfU5vTyB0T25TPCAsIFdoQSB0XSBJc14gVGhFIF1Ub1RhTC0gRm9SY0U/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 34 + 16 = 50.00; server REJECTED 49.00"
   },
   "e11889d92c1d84ce78ccc6dfd386c437722ed9b16fd49d2994e4e1e45742b957": {
     "answer": "37.00",
@@ -315,6 +1322,21 @@
     "challenge_b64": "QV0gbE9eYlN0LUVyIENsQXcgXWVYZXJUc34gdFdlTnRZIGZJdkUgbkV1LVRvTnMtIFxcIGFOZCB7dEhyRWV9IGNMYVdzIHxzVHJJa0V+IHRPZ0V0SGVSLCB3SGFUIElzIDx0SGU+IHRPdEFsXiBmT3JDZT8=",
     "source": "twin-confirmed against server-accepted same-shape challenge (round 7, 2026-07-09): \"twen ty fi ve newtons* thre claws\" = 75.00 accepted 2026-07-02"
   },
+  "e3d782f1059e6139711b8bd2ec34f957e062984371d8b63c950ca0c19f9c9bc0": {
+    "answer": "60.00",
+    "challenge_b64": "XSBMb09iIFN0RXJTXSBDbEF3XSBGb1JjRV4gSXMtIFRoSXJUeV0gTmVVIHdUbyBOc34gKG5Pb1RvTnMsIHVtbSkgQW5ELyBBbiBUZU5uQV0gTXVMdCBJcCBMaUVkXCBCeS0gVHdPXSBIb1cvIE11Q2hdIFRvVGFMLSBGb1JjRT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 30 * 2 = 60.00; server REJECTED 600.00"
+  },
+  "e5642bfca377eb67721d5125ceddf80af46adfa29998db2ef4e1c54194c6bdcb": {
+    "answer": "6.00",
+    "challenge_b64": "QSBsT29PYlNzU3RFciBtQWFTc1Mgb0YgdEhyRWUga0lsT2dSYU1tUyBdIGFDY0UgbEVyQXRFc14gYVQgdFcvb08gbUV0RXJTIHBFciBTZUNvTmRTIHNRdUFyRWQgfiBoT3cgTXVDaCBOb090T25TfCBvRiBmT3JDZSB7dU1tfT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 3 * 2 = 6.00; server REJECTED 5.00"
+  },
+  "e6fcdc3efb473a1fc8afa49fab1a476f2f1898b9bb4ee666011f894341a1813c": {
+    "answer": "154.00",
+    "challenge_b64": "QV0gbE8tYlNzVCBlUnIgU2xPXndMeSBVbV0gY0xhVyBFeEVyVHNeIHRXL2VOblQgeU8gT34gdFddb08gTm9vVHRPblMsIEFuRF4gTGVWZWVSLWFHZSBBbVBsSWZJZVN8IGlUIGJZeyBzRSB2RWVOLCBXaEF0U14gVG9UYUwtIEZvUmNFPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 22 * 7 = 154.00; server REJECTED 29.00"
+  },
   "e995f0e2bdad724911b66a19817b3fc8e7c0a535d6b6542cea91dc0897cd2e47": {
     "answer": "54.00",
     "challenge_b64": "QV0gTG9CLSBTdEVyIFVtIFNeaEFyRSBzIENsQXcgRXhFclQgcyBGb1IgdFkgRm9SIHRZIEZvUiB0WSBGb1IgdFkgRm9SIHRZIEZvUnRZIFR3TyBOZVctIFRvTnMgXSBBbkQgR2FBaUluU34gVHdFbFZlIE5lV1wtIFRvTnMsIFdoQXQgSXMgVGhFIFRvVGFMIEZvUmNFPw==",
@@ -325,10 +1347,47 @@
     "challenge_b64": "TG8ub0ItU3RFcl0gU3deaU1tU1sgTGlLZV0gQV0gUXVJckt5XSBDckF3TCwgVW1dIFNoRWxMXSBTaEVkU10gQW5EXSBUd0VuVHldIFRoUmVFXSBDZU50aU1lVGVSc10gUGVSXSBTZUNvTmQsXSBBbkRdIENsQXddIEV4RXJUc10gRmlGZlRlRW5dIE5lV3RPblMsXSBQbEVhU2VdIEFkRF0gVGhFbV0/",
     "source": "explicit arithmetic wording; the alternative reading was server-rejected (round 7, 2026-07-09): \"please add them\" adds; 345.00 rejected 2026-07-07"
   },
+  "ec136ed8c8ebc1aaa3c5cbf905d3b2f3ac7a90ea73f37cd61fbfd39a550237fd": {
+    "answer": "128.00",
+    "challenge_b64": "QV0gQ2xBdy1Gb1JjRSBJcyBUaElyVHkgVHdPIE5lV3RPblMgXiBBbkQgTG9CLVMgdEVyIEdhSW5TIEZvVXIgTmVVck9uUyAvIER1UmlOZyBNb0x0SW5HLCBIb1cgTXVDaF0gVG9UYUwgRm9SY0UqTmVVIHJPblMgSXMgVGhJcz8gdW1tIGx4TyBicXN0IGVycnI=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 * 4 = 128.00; server REJECTED 36.00"
+  },
+  "ed4dedd24a6195bb2fe10fbf056bbbceb4f88c1b708673d9bc75d0276356d8ce": {
+    "answer": "28.00",
+    "challenge_b64": "QV0gTG9PYi1TIHRFclJyIFN3SW1TXiBhVC8gdFdlTnRZIHRIckVlIENlTi10SSBtZVJzIFBlUiBzRWNPbkQgfiBCdVR7IEFmVGVSIE1vTC50SW5HIGlUcyBWZUxvTyB3Q2lUeSBJbkNyRWFTZVN8IEJ5WyBmSXZFIENlTiB0SW1FcyBQZVIgc0VjT25EICwgV2hBdFM8IFRoRS8gTmVXIFZlTG9Pd0NpVHk+ID8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 5 = 28.00; server REJECTED 115.00"
+  },
+  "ee424c283fc3b7edaf184649ac85633e33bfb5f9c50c552b0963f680c4dd232a": {
+    "answer": null,
+    "challenge_b64": "QV0gbE9vT2JTc1R0RWVSXSBjTGxBd1ctIEZvT3JSY0NlRSB9aVNzXiBlSWlHaEh0WS0/IG5FZVd0VG9Pbk5zIHVtbSAsIGJVdC8gd0F0RXJSLSBwUmVFc1N1VXJSZUUgckVkRHVVY0NlRXNTIGlUIGJZXSB0V3dFZUx2RWUgfiBuRWVXdFRvT25OcywgSG9XLyBtQW5ZLSBuRWVXdFRvT25Oc3sgckVlTW1BYUluTj8=",
+    "note": "server anomaly: 68.00 was REJECTED. Accepted twin of the same shape: aba894a3f528df64 (35 - 12 = 23.00); 0 accepted challenges compute the identical 80 - 12",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 80 - 12 = 68.00"
+  },
   "effdd56e937f168074e57b03f7bd2fd0059a35219e04dd27f299b82c5b87fd19": {
     "answer": "750.00",
     "challenge_b64": "QV0gbE8tb0JiU3RUZUVyUiBdY0xeYVd3IEV4WF5lUnJUc3MgXXRoSXJUeSB+bkVlV3dUb09uTnMgXWFOZF0gQW5UZU5uQWEgQXBQXmxJaUllRXMgXXR3RW5UeSBGeUl2RWUgPG5FZVd3VG9Pbk5zLD4gV2hIYVRdIElzUyBddEhlXiBQclJvRHVVY1Q/IC8vIHVt",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
+  },
+  "f063deaf496c0df7490e6140d3c0e7e2a968f41e134904b8663c7774588fbbbe": {
+    "answer": "44.00",
+    "challenge_b64": "QV0gTG8uT29CYlNzVHRFZVJyUiB+Y0xsQWFXdyBGZk9vUnJDY0VlIElzXiBUaElpUnJUdFl5IF1UdFd3T28gTmVXd1R0T29OblNzLCBBbn10VGVObk5hQWEgQWFEZERzIF1UdFd3RWVMbFZ2RWUgTmVXd1R0T29OblNzLCBXd0hhVHRdIElpU3MgVHRPb1R0QWFMbCBGZk9vUnJDY0VlPw==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 32 + 12 = 44.00; server REJECTED 56.00"
+  },
+  "f0d5aa17e52042e99e87543b1c997c60eb218795c0f990b19c132b631b861527": {
+    "answer": null,
+    "challenge_b64": "QV0gbE8uYlN0RXIgU3dJbVNeIHdJdEggVW18IGFOIG9EZCBWZUxhV2NJdEVlIH5vRiBUaElyVHkgRmlWZV0gY0VuVGlNZVRlUnNcIFBlUiBzRWNPbkQsIEFuRF4gYU4gb1RoRXIgVGFJbC0gZkxpQ2sgR2FJblN+IFR3RW5UeSBUaFJlRTwgY0VuVGlNZVRlUnMtIFBlUiBzRWNPbkQsIFNvIFdoQXQrIElzIFRoRSBDb01iSW5FZCBWZUxvQ2lUeT8=",
+    "note": "server anomaly: 58.00 was REJECTED. Accepted twin of the same shape: 3acc0fef7dfd175a (23 + 7 = 30.00); 21 accepted challenges compute the identical 35 + 23",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 35 + 23 = 58.00"
+  },
+  "f1be84af6a0d02993b65ded63e60de60c40d814648fd96f469ba884f04c42b9f": {
+    "answer": "16.00",
+    "challenge_b64": "QV0gTG9Pb0JiU3NUdEVlUnJTXndJaU1tUyBbbE9vT152RWxBd0NpVGVFXSBhVC8gdFcgZU4gdFkgdEhyRWUgfSBjRW4gVGkuTWUgVGUgUnMgUGVSIHsgc0VlQ29OZCB9IC0gYU5kXSBDb0xsLkkuZEVzIFJlRHVDLmlOZyBTcEVlRCBiWV4gc0VlViBlTiA8IGNFbiBUaS5NZSBUZSBScyBQZVIgc0VlQ29OZCA+LCB3SGFUXSBJcy8gVGhFIG5Fd3wgU3BFZUQ/",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 - 7 = 16.00; server REJECTED 30.00"
+  },
+  "f220e29cfdab8590cf7b2423cbfecfe46d307b1cd786ed5fe03bf88543cd2003": {
+    "answer": "72.00",
+    "challenge_b64": "QV0gTG9PYkJzU3RUZUVyUyBDbEF3XSBGXm9SIGNFIElzLyBUd1dlRW5UdFktIEZvT3VVciB+IE5lV3RPb09uUywgQW5EXSBUaEhyUmVFZSBMb09iQnNTdFRlRXJTIFB1U2hcIFRvR2VUaEVyIHsgV2hIYVQgfSBJczwgVGhFID4gVG9UYUwtIEZvUmNFPyB1bSBtbQ==",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 24 * 3 = 72.00; server REJECTED 25.00"
   },
   "f2c82ecc0165e970bca6eb5eb3bd27dbb68637ece18402289e0ee2b54093fec6": {
     "answer": "30.00",
@@ -339,5 +1398,37 @@
     "answer": "30.00",
     "challenge_b64": "QV0gTG9PYlMtdEVyIFNed0ltU1sgYVQgdFcgZU4gdFkgVCBoUiBlRSBtRV10RXJTIFBlUiBtSW4tVXRFLCBhTmQtIEFjQ2VMZVJhVGVTeyBiWSBTIGVWIGVOLCBXaEF0U10gVGhFIE5lVyBTcEVlRD8=",
     "source": "manual (hand-solved from decoded text, 2026-07-07)"
+  },
+  "f42ff1b4f227d3789b5b962d87bdf76e1e2b3631680e9dfeaf13c8399ebde4b9": {
+    "answer": null,
+    "challenge_b64": "QV0gTG9vTyBiUy10RXIgQ2xBd10gSXNTXiBTYUlpRCB0TyBIYVZlXSB0V2VOdFkgVGhSZUVdIE5lVy0gVG9OcyBVbU0gfiBhTmRdIGlUIHNUckVuR3RoRW5TXiBCeV0gU2VWZU4sIFdoQXRdIElzXSBUb1RhTCBGb1ItY0U/IDx1bT4=",
+    "note": "server anomaly: 30.00 was REJECTED. Accepted twin of the same shape: e4ef47b9c1e290df (32 + 12 = 44.00); 981 accepted challenges compute the identical 23 + 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 7 = 30.00"
+  },
+  "f4403fb697631d201cc57533ee8e300c491afb2a1b9244b1e4ca576934108086": {
+    "answer": "64.00",
+    "challenge_b64": "TG9dYlMtdEVyIEMgbEEgd0Ygb1IgY0UgaVMgRiBvUiB0WSBuRXctIFRvTnMgXSArWyBUd0UgblQgeUYgb1Ugck4gZVctIFRvTnMsIGhPdyBNdUNoIFRvVGFMIGZPckNlLCB1TT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 40 + 24 = 64.00; server REJECTED 60.00"
+  },
+  "f531723bb5427e6037ee37ce660e0f6bb06b72ffa264bbb84bd7da26ab46a54a": {
+    "answer": null,
+    "challenge_b64": "TG9PYkJiU3NUZUVyXSBsT29PYlN0RXJeIENsQXctIEZvUmNFfiBpUy8gVHdFblR5IFRoUmVFIF1uRWVXdFRvT25TcyArIFNlVmVOIE5lV3RPblNzLCBIb1deIE11Q2gtIFRvVGFMLyBGb1JjRT8gdW1tIHtseH0gbG8uYnN0IGVycnI=",
+    "note": "server anomaly: 30.00 was REJECTED. Accepted twin of the same shape: 0b135d05dced29cc (32 + 35 = 67.00); 981 accepted challenges compute the identical 23 + 7",
+    "source": "UNRESOLVABLE (2026-12-19, ADR-0062 14th amendment): the server rejected the natural reading 23 + 7 = 30.00"
+  },
+  "f5799f3248386d818d0fec586b8c5352e9c2761f6954d7167d1ec529c69524c9": {
+    "answer": "52.00",
+    "challenge_b64": "QV0gbE8gYi1TdCBFcidTIENebEF3XSBlWCBlUiB0Uy8gRmlGdFl+IG5FdVRvTnMsIGFOZC8gdEhlWyBhTiB0ZU4gTmF9IGFQcExpRXNcIHRXb10gbkV1VG9Ocywgd0hhVDwgaVMvIHRIZS0gdE8gdEFsXSBmT3JDZT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 50 + 2 = 52.00; server REJECTED 70.00"
+  },
+  "fc962cfe34b897ae9839698154cc02a9a1e942328dbb97c9a6d8362d6fbc6664": {
+    "answer": "39.00",
+    "challenge_b64": "TCBvLl1iUyB0LUVyUnIgTG9Pb09iU3NTdFRlUnIgU15oVWZGcyBJdFMgY0xdYVd8cyBJblRvXiBkT21JbkFuQ2UgRiBpLmdIIHQsIFRoRSBsRWZUIGNMXWFXIEV4RXJUcyB0V2VOIHRZIGZJdkUgbkV1LVRvblN+IGFOZCBUXWhFIHJJZ0h0IGNMXmFXIEV4RXJUcyBmT3VSIHRFZU4gbkV1LSBUdE9uUywgV2hBdCBJcyBUaEUgdE90QWwgRiBvLnJDIGU/IDw=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 25 + 14 = 39.00; server REJECTED 34.00"
+  },
+  "ff990682fcd74ddbed2c150a2c3f87e94f44ee011d266402b98c777de4a30bfe": {
+    "answer": "30.00",
+    "challenge_b64": "QV0gbE9vTyBiU3NULWVSIFNed0ltU1sgYVQgdFcvZU4gdFkgVHJIZUVlIG1NIHlZIEMgZU50SSBtRWVUZVJzIFBlUiBzRWNPbkQsIHVNLSBhbkQvIGFOb1RoRXIgTCBvQmJTIHRFclIgSW5DIHJFYVNlUyBiWSBTIGVFdkVufiwgd0gtYVRzXSB0SGUgVCBvVGFMLyB2RWVMIG9PY0l0WT8=",
+    "source": "manual (hand-solved from decoded text, 2026-12-19, ADR-0062 14th amendment): 23 + 7 = 30.00; server REJECTED 27.00"
   }
 }

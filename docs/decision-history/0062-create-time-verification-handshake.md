@@ -502,6 +502,48 @@ would move lines without moving that gate, and every move would have to be
 re-proved against it. Revisit only if a function in it crosses the 100-line
 trigger recorded in `verify.md` or the replay stops being the gate.
 
+Fourteenth amendment 2026-12-19: a tenth grammar round (RFC-0085; the
+2026-10-24 note above counts as the thirteenth). The ground-truth gate had
+been failing again, 137 wrong at 12,490 unique challenges, and the platform
+reissues challenges: six of them, 58 of the 429 records since
+2026-12-11T21:06Z, had never been answered correctly, so none of the content
+behind those records was verified.
+
+Every wrong was put in one of three classes, one by one (the list is in
+[the evidence README](../evidence/adr-0062-parser-rewrite/README.md)):
+
+| Class | Of the 137 | Of the six reissued | Treatment |
+|---|---|---|---|
+| a. the grammar misread it | 60 | 4 (41 records) | a grammar rule changed and the parser answers |
+| b. no single reading is left | 24 | 1 (9 records) | the parser abstains |
+| c. the server rejected the natural reading | 53 | 1 (8 records) | null label, with an accepted twin |
+
+The `80fda566` type of class b already abstained in the parser, so it is not
+one of the 137. Result on the same corpus: correct 9,979 → 10,563, wrong
+137 → 0, abstained 2,366 → 1,860, coverage 81.1% → 85.1%. Of the 525 abstains
+that became answers, 434 match an answer the server had accepted from the LLM
+path. No previously correct parse changed. The count gives back one: the
+hand label 54.00 of `453e7b97`, which the server had rejected a week before it
+was labeled, is now null.
+
+What changed in the grammar is listed under "Round 10" in the module
+docstring. Three choices were real trade-offs:
+
+- **A rule that abstained on "by N" after an unknown verb was tried and
+  dropped.** It silenced three class c wrongs and lost 11 accepted sums.
+- **`from one claw` is still read as a quantity**, although `with one claw` is
+  not. Dropping it would answer three more challenges, two of them confirmed
+  by the server. The third is the fixture that
+  `TestReasoningFallbackRegression` requires to stay unparsed, and changing
+  that test was outside the round's scope.
+- **Two equal steps ("X plus Y, it increases by Y") still fold**, because two
+  existing tests pin the fold. Both submitted folds were rejected, so the two
+  challenges carry null labels and the shape stays a known exposure.
+
+The answers to the four fixed types are not confirmed. They differ from what
+the server rejected and follow accepted twins of the same shape; the server
+judges them when it next issues those challenges.
+
 ## Date
 
 2026-06-26

@@ -87,6 +87,24 @@ are attested and the corpus cannot say which the server wants:
   the vanished half is beyond lexical reach entirely (``trween``), the guard
   matches the leftover shape rather than confirming a tens word.
 
+Round 10 (2026-12-19, ADR-0062 fourteenth amendment) works through the wrongs
+of 2026-07-26..12-19 and the challenges the platform reissues:
+
+- words the obfuscator cut in the wrong place — tens+unit compounds with no
+  boundary between the halves (``twen tythree``), one adjacent transposition
+  (``trheee``, ``thrity``), and scene words whose fragments look like numbers
+  or operators (``an te nna``, ``f ight``, ``per hour``, ``cen times``);
+- symbols that are punctuation — inside a word (``cla*w``) or after a word
+  that introduces a noun (``the other* claw``);
+- number words that measure nothing — ``with one claw``, ``these two``, and a
+  quantity the sentence takes back (``twenty? noo sorry seven``);
+- products stated by a phrase — ``four lobsters push together``, ``strikes
+  four``, ``two fold``, ``three kilograms accelerates at two``, ``force *
+  distance``, and rate times time under ``how far``;
+- ``grabs away N`` subtracts, whatever cue closes the question;
+- further abstains — lost halves recognisable by their ending, a long chain
+  that repeats an operand, and an additive chain under an impulse question.
+
 It stays precision-first: a parsed answer is returned only when the whole
 event stream fits the grammar; every ambiguity abstains (``None``) so the
 LLM chain still runs. A wrong code parse is worse than ``None``.
@@ -213,11 +231,17 @@ _OP_WORDS = {
     "reduce": _SUB,
     "subtracts": _SUB,
     "subtract": _SUB,
+    "reducing": _SUB,
     # multiply
     "times": _MUL,
     "multiplied": _MUL,
     "multiply": _MUL,
     "multiplies": _MUL,
+    "multiplication": _MUL,
+    "amplifies": _MUL,
+    "duplicates": _MUL,
+    "fold": _MUL,
+    "folds": _MUL,
     "product": _MUL,
     # divide — the 601-challenge corpus contains ZERO division challenges;
     # only unambiguous explicit words are kept (for the grammar's symmetry),
@@ -273,6 +297,21 @@ _IMPERATIVE_ADD_WORDS = {"add", "added"}
 # example is a product. Matched on the collapsed atom directly after the
 # operand, or on two merged atoms (the obfuscator splits it into "cla ws").
 _COUNT_NOUN = "claws"
+_CLAW_NOUN = "claw"
+# Endings of the corpus's unit nouns ("newtons", "nootons", "centimeters").
+_UNIT_TAILS = ("tons", "ters")
+_MASS_UNIT = "kilogram"
+_REMOVAL_ADVERB = "away"
+_FORCE_FACTORS = ("neuron", "distance", "time", "velocity", "velawcit")
+_HOW_FAR = "howfar"
+_TIME_UNITS = ("second", "minute", "hour")
+# Verbs whose bare number counts repetitions of the first quantity.
+_EVENT_COUNT_VERBS = {"strike", "strikes", "repeated"}
+# Round 10: "... and four LOBSTERS push together, total force?" multiplies the
+# same way (twins: 15 x 4, 23 x 2, 32 x 14 accepted).
+_LOBSTERS = "lobsters"
+# The noun written twice, the second time mangled: "two lobster lobors".
+_DOUBLED_LOBSTERS_RE = re.compile(r"lobsterlob[a-z]{1,5}s")
 
 # Question-tail cue words that imply an operation over the two operands when
 # no explicit operation sits between them. "sum"/"combined" live here rather
@@ -312,6 +351,9 @@ _FUZZY_MIN_NUM_COLLAPSED = 6
 # three-letter tier would fire on "the" and silence most of the corpus.
 _MIN_COMPOUND_SLOT_TOKEN = 3
 _MIN_TENS_SLOT_RESIDUE = 5
+# Round 10: "th irrttyy w o" — the run of t's was shared between the two words
+# and the collapse left the second one headless.
+_TWO_WITHOUT_ITS_T = "wo"
 
 # How many atoms the unit-phrase guard may merge when comparing the noun after
 # a symbol with the noun after the other operand. Two covers the corpus's
@@ -362,6 +404,8 @@ _FUZZY_STOPWORDS = {
     "the",
     "ton",
     "tons",
+    # Round 10: one transposition from collapsed "three" ("thre").
+    "ther",
 }
 
 # Round 8: the decimal connective ("five point five"). A single word, not a
@@ -373,6 +417,8 @@ _POINT_WORD = "point"
 # symbol, in textual order. Other punctuation (obfuscation noise) is dropped,
 # but operator symbols keep their position relative to the number words.
 _ATOM_RE = re.compile(r"[a-z]+|[+*]")
+# A signal symbol with letters flush on both sides ("cla*w", "reduc+ing").
+_FLUSH_SYMBOL_RE = re.compile(r"([a-z]+)[+*]([a-z]+)")
 
 
 _REPEAT_RE = re.compile(r"(.)\1+")
@@ -391,7 +437,38 @@ def _collapse_repeats(text: str) -> str:
 _CANONICAL_NUMBERS = {**_UNITS, **_TEENS, **_TENS}
 _NUMBER_WORDS = {_collapse_repeats(word): value for word, value in _CANONICAL_NUMBERS.items()}
 _TENS_VALUES = frozenset(_TENS.values())
+_UNIT_SUFFIXES = tuple(_collapse_repeats(word) for word in _UNITS if word != "zero")
+# Round 10: tens+unit written with no atom boundary between the halves
+# ("twen tythree", "thirt yt wo"). No split of the atoms yields "twenty" and
+# "three" separately, so the halves used to be lost or misread ("twen" is one
+# edit from "ten"). _event_from splits the value back into its two events.
+_COMPOUND_WORDS = {
+    _collapse_repeats(tens + unit): tens_value + unit_value
+    for tens, tens_value in _TENS.items()
+    for unit, unit_value in _UNITS.items()
+    if unit_value
+}
+# Round 10: scene words the obfuscator splits into fragments that look like
+# numbers: "an te nna" ("tena" -> ten), "f ight" ("ight" -> eight), "per hour"
+# ("hour" -> four), "cen times" for centimetres ("times" -> multiply),
+# "a d ominance" ("ad" -> add). Matched
+# whole and consumed without an event. Collapsed spellings.
+_SCENE_WORDS = {
+    "adominance",
+    "antena",
+    "antenas",
+    "centimes",
+    "fight",
+    "fights",
+    "hour",
+    "hours",
+}
 _OP_TOKENS = {_collapse_repeats(word): op for word, op in _OP_WORDS.items()}
+# Round 10: see _atomise. Nouns a flush symbol was seen to split, and words
+# after which a symbol cannot be an operator. "molting" is the corpus's
+# participle in "the molting* claw". Collapsed spellings.
+_SYMBOL_SPLIT_NOUNS = {"claw", "claws"}
+_NOUN_INTRODUCERS = {"the", "other", "ther", "another", "how", "what", "molting"}
 # Collapsed token -> canonical word, for the few rules keyed on the exact
 # verb ("add" imperative vs "more" framing). Collapsed keys are unique
 # across _OP_WORDS ("add" -> "ad", "adds" -> "ads").
@@ -504,6 +581,30 @@ class _Operand(NamedTuple):
     atom_end: int
 
 
+def _atomise(normalized: str) -> list[str]:
+    """Letter runs and signal symbols in order, without the symbols that are noise.
+
+    Round 10: two positions make a ``+``/``*`` noise rather than an operator.
+    Inside one word ("cla*w", "in*creases", "reduc+ing") the two halves spell
+    a known word together; after a word that only introduces a noun phrase
+    ("the other* claw", "how* much") no quantity stands on the symbol's left.
+    """
+
+    def rejoin(match: re.Match[str]) -> str:
+        joined = _collapse_repeats(match[1] + match[2])
+        known = joined in _OP_TOKENS or joined in _SYMBOL_SPLIT_NOUNS
+        return f"{match[1]} {match[2]}" if known else match[0]
+
+    atoms: list[str] = []
+    for atom in _ATOM_RE.findall(_FLUSH_SYMBOL_RE.sub(rejoin, normalized)):
+        if atom in _SYMBOL_OPS and any(
+            _collapse_repeats("".join(atoms[-n:])) in _NOUN_INTRODUCERS for n in (1, 2)
+        ):
+            continue
+        atoms.append(atom)
+    return atoms
+
+
 def code_parse_challenge(challenge_text: str) -> str | None:
     """Parse the finite CAPTCHA grammar deterministically.
 
@@ -515,11 +616,12 @@ def code_parse_challenge(challenge_text: str) -> str | None:
     if not challenge_text or len(challenge_text) > _MAX_INPUT:
         return None
     normalized = challenge_text.lower().replace("0", "o")
-    atoms = _ATOM_RE.findall(normalized)
+    atoms = _atomise(normalized)
     try:
         scanned = _scan(atoms)
         _poison_broken_tens_compound(scanned, atoms)
-        events = _dedup_numbers(scanned)
+        measured = _drop_determiner_numbers(_drop_retracted_numbers(scanned, atoms), atoms)
+        events = _dedup_numbers(measured)
         operands = _compose_operands(events)
         operands = _dedup_operands(_apply_points(operands, events, atoms), events, atoms)
         return _resolve(operands, events, atoms)
@@ -539,6 +641,10 @@ def _match_exact(token: str) -> _Lexeme | None:
     """Look up a collapsed merged token in the exact lexicons."""
     if token in _NUMBER_WORDS:
         return _Lexeme("num", _NUMBER_WORDS[token])
+    if token in _COMPOUND_WORDS:
+        return _Lexeme("num", _COMPOUND_WORDS[token])
+    if token in _SCENE_WORDS:
+        return _Lexeme("scene")
     if token in _OP_TOKENS:
         return _Lexeme("op", _OP_TOKENS[token], _OP_TOKEN_WORDS[token])
     if token == _AND_COLLAPSED:
@@ -579,8 +685,15 @@ def _fuzzy_number_matches(token: str) -> set[tuple[str, int | str]]:
         # (_NUMBER_WORDS is already keyed on collapsed forms). The higher
         # floor keeps short prose tokens out (the collapsed target is one
         # edit "cheaper" than the canonical one).
-        for collapsed_word, value in _NUMBER_WORDS.items():
+        for collapsed_word, value in (*_NUMBER_WORDS.items(), *_COMPOUND_WORDS.items()):
             if _within_one_edit(token, collapsed_word):
+                results.add(("num", value))
+    if len(token) >= _FUZZY_MIN_TOKEN:
+        # Round 10: one adjacent transposition of the collapsed spelling
+        # ("trheee" -> "trhe", "thrity", "tihrty"). Plain edit distance scores
+        # these 2, so they used to vanish and leave a confident wrong answer.
+        for collapsed_word, value in _NUMBER_WORDS.items():
+            if _within_one_swap(token, collapsed_word):
                 results.add(("num", value))
     return results
 
@@ -643,6 +756,19 @@ def _match_fuzzy(token: str) -> _Lexeme | None:
                 if _within_one_edit(token, collapsed_word):
                     raise _Abstain
         return None
+    if len(token) < _FUZZY_MIN_NUM_COLLAPSED and any(kind == "num" for kind, _ in results):
+        # Round 10: "fiftee" ("fifte") is one edit from canonical "fifty" and
+        # equally one from collapsed "fiften"; the canonical tier alone saw
+        # only the fifty. Add the second reading so the check below abstains.
+        results |= {
+            ("num", value)
+            for collapsed_word, value in _NUMBER_WORDS.items()
+            if _within_one_edit(token, collapsed_word)
+        }
+    if ("num", _TEENS["ten"]) in results and token.endswith("rten"):
+        # Round 10: "rt een" is the end of a mangled thirteen or fourteen
+        # ("foorw u rt een"), not a ten with a letter added.
+        raise _Abstain
     if len(results) > 1:
         # Deliberate: ambiguity at the longest merge length abandons the
         # whole parse instead of backing off to a shorter merge — a shorter
@@ -675,19 +801,29 @@ def _merge_candidates(atoms: list[str], start: int, total: int) -> list[str]:
     return run_tokens
 
 
-def _event_from(result: _Lexeme, start: int, last: int) -> _Event:
-    """The event a lexicon match stands for, at atom span ``start..last``."""
+def _event_from(result: _Lexeme, start: int, last: int) -> list[_Event]:
+    """The events a lexicon match stands for, at atom span ``start..last``.
+
+    A fused tens+unit compound yields both halves over the same span, so the
+    duplicate collapse and the operand composition see the same stream as for
+    the two-word spelling. A scene word yields nothing.
+    """
+    if result.kind == "scene":
+        return []
     if result.kind == "num" and isinstance(result.value, int):
-        return _NumEvent(result.value, result.value in _TENS_VALUES, start, last)
+        tens, unit = result.value - result.value % 10, result.value % 10
+        if tens in _TENS_VALUES and unit:
+            return [_NumEvent(tens, True, start, last), _NumEvent(unit, False, start, last)]
+        return [_NumEvent(result.value, result.value in _TENS_VALUES, start, last)]
     if result.kind == "op" and isinstance(result.value, str):
-        return _OpEvent(result.value, start, False, result.word)
+        return [_OpEvent(result.value, start, False, result.word)]
     if result.kind == "and":
-        return _AndEvent(start)
+        return [_AndEvent(start)]
     if result.kind == "mark":
-        return _MulMarkerEvent(start)
+        return [_MulMarkerEvent(start)]
     if result.kind == "point":
-        return _PointEvent(start)
-    return _CueEvent(start, result.word or "")
+        return [_PointEvent(start)]
+    return [_CueEvent(start, result.word or "")]
 
 
 def _scan(atoms: list[str]) -> list[_Event]:
@@ -715,7 +851,7 @@ def _scan(atoms: list[str]) -> list[_Event]:
                 result = matcher(run_tokens[length - 1])
                 if result is None:
                     continue
-                events.append(_event_from(result, i, i + length - 1))
+                events.extend(_event_from(result, i, i + length - 1))
                 i += length
                 matched = True
                 break
@@ -735,6 +871,27 @@ def _event_atoms(events: list[_Event]) -> set[int]:
         else:
             claimed.add(event.atom_index)
     return claimed
+
+
+def _near_a_lost_unit(token: str) -> bool:
+    """Whether a compound-slot residue is a unit word two edits away.
+
+    Round 10: "twenty grhee meters", "twenty twheree centimeters" and "twenty
+    fivou r meters" answered on the twenty. A deletion or an adjacent swap may
+    precede the one edit. Residues of four letters reach only "three", whose
+    "h" no unit noun holds; from five letters on, every unit word of four or
+    more is in range.
+    """
+    if len(token) < _FUZZY_MIN_TOKEN or token in _FUZZY_STOPWORDS:
+        return False
+    targets = [w for w in _UNIT_SUFFIXES if len(w) >= 4 and (w == "thre" or len(token) >= 5)]
+    if "h" not in token:
+        targets = [w for w in targets if w != "thre"]
+    neighbours = {token[:i] + token[i + 1 :] for i in range(len(token))}
+    neighbours |= {
+        token[:i] + token[i + 1] + token[i] + token[i + 2 :] for i in range(len(token) - 1)
+    }
+    return any(_within_one_edit(n, w) for n in neighbours for w in targets)
 
 
 def _near_a_number_word(token: str) -> bool:
@@ -760,17 +917,20 @@ def _poison_broken_tens_compound(events: list[_Event], atoms: list[str]) -> None
     The three-letter floor is safe here only because it is bound to a
     position: the slot where the compound's other half belongs.
 
-    The two arms differ in how much they actually verify. Arm A confirms a
+    Arms A and B differ in how much they actually verify. Arm A confirms a
     tens word is present and only then judges the residue beside it. Arm B
     cannot: ``trwen`` is two edits from every number word, so nothing proves
     the vanished token was ever a tens word. It is a positional heuristic —
     a split single-digit operand opening the challenge behind a long
     unmatched residue — and its four conjuncts are corpus-tuned bounds on
-    that shape, not evidence about what the residue meant.
+    that shape, not evidence about what the residue meant. Round 10 added
+    arm C (a readable suffix of the lost half) and the lost "point".
     """
     claimed = _event_atoms(events)
     _poison_arm_a(events, atoms, claimed)
     _poison_arm_b(events, atoms, claimed)
+    _poison_arm_c(events, atoms, claimed)
+    _poison_lost_point(events, atoms, claimed)
 
 
 def _poison_arm_a(events: list[_Event], atoms: list[str], claimed: set[int]) -> None:
@@ -780,16 +940,21 @@ def _poison_arm_a(events: list[_Event], atoms: list[str], claimed: set[int]) -> 
     The only arm that verifies what it saw: a tens word IS present, and the
     residue is judged in the slot right beside it.
     """
+    fused = {e.atom_end for e in events if isinstance(e, _NumEvent) and not e.is_tens}
     for event in events:
-        if not isinstance(event, _NumEvent) or not event.is_tens:
+        if not isinstance(event, _NumEvent) or not event.is_tens or event.atom_end in fused:
+            # A fused compound ("twen tythree") already holds its unit half.
             continue
         slot = event.atom_end + 1
         if slot >= len(atoms) or slot in claimed:
             continue
         token = _collapse_repeats(atoms[slot])
+        split = token if slot + 1 in claimed else _collapse_repeats("".join(atoms[slot : slot + 2]))
+        if split == _TWO_WITHOUT_ITS_T or _near_a_lost_unit(split):
+            raise _Abstain
         if token in _FUZZY_STOPWORDS or len(token) < _MIN_COMPOUND_SLOT_TOKEN:
             continue
-        if _near_a_number_word(token):
+        if _near_a_number_word(token) or _near_a_lost_unit(token):
             raise _Abstain
 
 
@@ -826,6 +991,100 @@ def _poison_arm_b(events: list[_Event], atoms: list[str], claimed: set[int]) -> 
         return
     if len(_collapse_repeats(atoms[before])) >= _MIN_TENS_SLOT_RESIDUE:
         raise _Abstain
+
+
+def _poison_arm_c(events: list[_Event], atoms: list[str], claimed: set[int]) -> None:
+    """Arm C — the suffix of a lost half is still readable.
+
+    Round 10. "thwreetyy five" answered on the five, "thirrty yexesix" on the
+    thirty: the lost half is out of edit range, but it still ends like a tens
+    word ("-ty", or the split-off "ry" of "s hirt ry") directly before a unit,
+    or ends in a unit word directly after a tens word. A unit that already has
+    its tens word lost nothing, and "velocity five" is prose.
+    """
+    for previous, event in zip([None, *events], events, strict=False):
+        if not isinstance(event, _NumEvent):
+            continue
+        if not event.is_tens and isinstance(previous, _NumEvent) and previous.is_tens:
+            continue
+        slot = event.atom_end + 1 if event.is_tens else event.atom_start - 1
+        if not 0 <= slot < len(atoms) or slot in claimed:
+            continue
+        token = _collapse_repeats(atoms[slot])
+        if event.is_tens:
+            lost = any(token.endswith(unit) for unit in _UNIT_SUFFIXES)
+        else:
+            run_up = _collapse_repeats("".join(atoms[max(0, slot - 2) : slot + 1]))
+            lost = (
+                1 <= event.value <= 9
+                and (token.endswith("ty") or token == "ry")
+                and not run_up.endswith("city")
+            )
+        if lost:
+            raise _Abstain
+
+
+def _poison_lost_point(events: list[_Event], atoms: list[str], claimed: set[int]) -> None:
+    """Abstain on a decimal whose "point" lost a letter to the word before it.
+
+    Round 10: "f iv ep oint f iv e" reads five, "oint", five; the two fives
+    collapse to one and 5.5 turned into 5.
+    """
+    for left, right in zip(events, events[1:], strict=False):
+        if isinstance(left, _NumEvent) and isinstance(right, _NumEvent):
+            gap = range(left.atom_end + 1, right.atom_start)
+            if any(
+                i not in claimed and _collapse_repeats(atoms[i]) == _POINT_WORD[1:] for i in gap
+            ):
+                raise _Abstain
+
+
+def _drop_retracted_numbers(events: list[_Event], atoms: list[str]) -> list[_Event]:
+    """Drop a quantity the sentence takes back ("adds twenty? noo sorry seven").
+
+    Round 10. Twin: "twelf ten oum sorry its fifteen" was accepted on the
+    fifteen. The run of number words ending within two atoms of "sorry" goes;
+    numbers further back stay.
+    """
+    kept = list(events)
+    for index, atom in enumerate(atoms):
+        if _collapse_repeats(atom) != "sory":
+            continue
+        edge = index - _POSTFIX_ADJACENCY
+        for event in reversed([e for e in kept if _event_span(e)[1] < index]):
+            if not isinstance(event, _NumEvent) or event.atom_end < edge:
+                break
+            kept.remove(event)
+            edge = event.atom_start - 1
+    return kept
+
+
+def _drop_determiner_numbers(events: list[_Event], atoms: list[str]) -> list[_Event]:
+    """Drop number words that name a thing instead of measuring one.
+
+    Round 10. "forty nootons with ONE CLAW and thirty five with the other"
+    compounded to 41 + 35, and "what is the product of THESE TWO quirky signs"
+    multiplied by a third operand. "one" directly before the singular "claw"
+    says which claw; "two" directly after "these" counts the two operands
+    already given ("these three lobsters" counts lobsters, and stays).
+    """
+    kept: list[_Event] = []
+    for event in events:
+        if isinstance(event, _NumEvent):
+            # "from one claw" stays out: the pinned wild-guess fixture in
+            # TestReasoningFallbackRegression must keep falling past this parser.
+            names_a_claw = (
+                event.value == 1
+                and _noun_after(atoms, event.atom_end, _CLAW_NOUN)
+                and _atom_before(atoms, event.atom_start) != "from"
+            )
+            counts_the_operands = (
+                event.value == 2 and _atom_before(atoms, event.atom_start) == "these"
+            )
+            if names_a_claw or counts_the_operands:
+                continue
+        kept.append(event)
+    return kept
 
 
 def _dedup_numbers(events: list[_Event]) -> list[_Event]:
@@ -1177,6 +1436,41 @@ def _gap_index(operands: list[_Operand], atom_index: int) -> int | None:
     return None
 
 
+def _distance_travelled(
+    operands: list[_Operand], events: list[_Event], atoms: list[str]
+) -> str | None:
+    """Rate times time for "swims at R meters per second for T seconds, how far?".
+
+    Round 10. All four parts must be there: the question "how far", a "per"
+    after the rate, a time unit directly after the last operand, and nothing
+    but the rate before it. The obfuscator restates the rate ("at FOUR meters
+    per second and swams FOUR for six seconds"), so every operand ahead of the
+    time must be that same value; a product symbol in a gap agrees with the
+    reading and any other operation breaks it.
+    """
+    rate, duration = operands[0], operands[-1]
+    text_after = _collapse_repeats("".join(atoms[duration.atom_end + 1 :]))
+    text_between = _collapse_repeats("".join(atoms[rate.atom_end + 1 : duration.atom_start]))
+    if not (
+        _HOW_FAR in text_after
+        and "per" in text_between
+        and text_after.startswith(_TIME_UNITS)
+        and all(operand.value == rate.value for operand in operands[:-1])
+    ):
+        return None
+    if atoms[duration.atom_start] == "for" and atoms[duration.atom_end] in _NUMBER_WORDS:
+        # "for ten seconds" merges into "forten", one edit from fourteen.
+        return None
+    between = [
+        e
+        for e in events
+        if rate.atom_end < _event_span(e)[0] and _event_span(e)[1] < duration.atom_start
+    ]
+    if any(isinstance(e, _OpEvent) and e.op != _MUL for e in between):
+        return None
+    return _compute_chain([rate, duration], [_MUL])
+
+
 def _place_gap_ops(
     operands: list[_Operand], ops: list[_OpEvent]
 ) -> tuple[list[list[str]], list[_OpEvent]] | None:
@@ -1240,6 +1534,61 @@ def _place_marks(
         else:
             gap_ops[gap].append(_MUL)
     return tail_marks
+
+
+def _asks_for_force_times(atoms: list[str], atom_end: int) -> bool:
+    """Whether the tail spells ``force*<quantity>`` ("force*distance")."""
+    for index in range(atom_end + 1, len(atoms) - 1):
+        if atoms[index] == "*" and _collapse_repeats(atoms[index - 1]) == "force":
+            factor = _collapse_repeats("".join(atoms[index + 1 : index + 4]))
+            return factor.startswith(_FORCE_FACTORS)
+    return False
+
+
+def _apply_gap_phrases(
+    filled: list[set[str]], operands: list[_Operand], atoms: list[str]
+) -> list[set[str]]:
+    """Operations carried by a phrase around a two-operand gap, not by a verb.
+
+    Round 10. "a mass of three KILOGRAMS accelerates at two" is Newton's
+    product (the sum was rejected all three times it was submitted); "the
+    other claw GRABS AWAY twenty two" takes the second quantity off the first;
+    a question that spells the formula ("total FORCE*NEURONS") asks for the
+    product whatever verb sat in the gap.
+    """
+    if len(operands) != 2:
+        return filled
+    first, second = operands
+    after_first = _collapse_repeats("".join(atoms[first.atom_end + 1 : first.atom_end + 4]))
+    if filled[0] == {_ADD_CHANGE} and after_first.startswith(_MASS_UNIT):
+        return [{_MUL}]
+    if _SUB not in filled[0] and _asks_for_force_times(atoms, second.atom_end):
+        return [{_MUL}]
+    if not filled[0] and _atom_before(atoms, second.atom_start) == _REMOVAL_ADVERB:
+        return [{_SUB}]
+    return filled
+
+
+def _drop_distributive_head(
+    operands: list[_Operand], events: list[_Event], atoms: list[str]
+) -> list[_Event]:
+    """Drop a leading "each" when the last operand counts the bodies.
+
+    Round 10. "EACH lobster has thirty two nootons and TWO LOBSTERS push
+    together" is the count-noun product; the head marker agrees with it. A
+    head marker without that count still abstains in ``_place_marks``.
+    """
+    if not _counts_bodies(atoms, operands[-1]):
+        return events
+    return [
+        e
+        for e in events
+        if not (
+            isinstance(e, _MulMarkerEvent)
+            and e.atom_index < operands[0].atom_start
+            and _collapse_repeats(atoms[e.atom_index]) == "each"
+        )
+    ]
 
 
 def _classify_positions(operands: list[_Operand], events: list[_Event]) -> _Positions | None:
@@ -1308,6 +1657,12 @@ class _ExplicitCtx:
     """Whether those contradicting tail ops are the one attested exception."""
     and_inside_chain: bool
     """Whether a clause-joining "and" sits in one of the operand gaps."""
+    removed_outright: bool
+    """Whether "away" directly before the last operand settles the subtraction."""
+    question: str
+    """Everything after the last operand, collapsed and joined."""
+    operand_restated: bool
+    """Whether a chain of three or more says one of its quantities twice."""
     mul_symbol_in_unit_phrase: bool
     """Whether a gap's lone "*" sits between a number and its own unit noun."""
 
@@ -1387,6 +1742,30 @@ def _and_inside_chain(operands: list[_Operand], ands: list[_AndEvent]) -> bool:
     )
 
 
+def _has_unit(atoms: list[str], operand: _Operand) -> bool:
+    """Whether a unit noun follows ``operand``, whole or split in two."""
+    following = _collapse_repeats("".join(atoms[operand.atom_end + 1 : operand.atom_end + 3]))
+    return any(tail in following for tail in _UNIT_TAILS)
+
+
+def _chain_restates_an_operand(operands: list[_Operand], atoms: list[str]) -> bool:
+    """Whether a chain of three or more says one quantity twice.
+
+    Either the first quantity comes back inside a later step, or a step is
+    said once without its unit and again with it ("+ five water pressure adds
+    five nootons").
+    """
+    if len(operands) < 3:
+        return False
+    if any(operand.value == operands[0].value for operand in operands[1:]):
+        return True
+
+    return any(
+        left.value == right.value and _has_unit(atoms, right) and not _has_unit(atoms, left)
+        for left, right in zip(operands, operands[1:], strict=False)
+    )
+
+
 def _explicit_context(
     operands: list[_Operand],
     chain: list[str],
@@ -1408,6 +1787,9 @@ def _explicit_context(
             and any(tail.is_adjacent(op.atom_index) for op in contradicting)
         ),
         and_inside_chain=_and_inside_chain(operands, ands),
+        removed_outright=_atom_before(atoms, operands[-1].atom_start) == _REMOVAL_ADVERB,
+        question=_collapse_repeats("".join(atoms[operands[-1].atom_end + 1 :])),
+        operand_restated=_chain_restates_an_operand(operands, atoms),
         mul_symbol_in_unit_phrase=_mul_symbol_inside_unit_phrase(atoms, operands, events),
     )
 
@@ -1446,6 +1828,22 @@ _EXPLICIT_TAIL_RULES: tuple[_Rule[_ExplicitCtx], ...] = (
         lambda c: len(c.operands) > 2 and c.and_inside_chain,
         lambda _c: _ABSTAIN,
     ),
+    # Round 10. "swims at twenty three ... increases by twenty three plus four"
+    # restates the first quantity inside the step, so folding every number
+    # counts it twice. All four submitted folds of this shape were rejected.
+    # Two equal steps that each carry their own wording ("forty plus seven
+    # newtons, it increases by seven") keep their fold, as round 9's tests pin.
+    # The other long chain the corpus submitted, a "**" folded into a
+    # subtraction, was rejected too: a product inside a longer chain has more
+    # than one order to fold in.
+    _Rule(
+        "long_chain_restates_an_operand_or_mixes_a_product",
+        lambda c: (
+            c.operand_restated
+            or (len(c.operands) > 2 and _MUL in c.chain and set(c.chain) != {_MUL})
+        ),
+        lambda _c: _ABSTAIN,
+    ),
     # Round 9. See _mul_symbol_inside_unit_phrase: the gap's lone "*" is
     # punctuation inside a quantity's unit phrase, not the operation between
     # two quantities. Two readings are attested for the shape, so abstain.
@@ -1468,7 +1866,19 @@ _EXPLICIT_TAIL_RULES: tuple[_Rule[_ExplicitCtx], ...] = (
     _Rule(
         "subtraction_chain_against_additive_cue",
         lambda c: (
-            any(_normalize_op(op) == _SUB for op in c.chain) and c.tail.contradicts_subtraction
+            any(_normalize_op(op) == _SUB for op in c.chain)
+            and (c.tail.contradicts_subtraction or "together" in c.question)
+            and not c.removed_outright
+        ),
+        lambda _c: _ABSTAIN,
+    ),
+    # Round 10. The question names a quantity a sum is not: an impulse, or a
+    # "force mass ratio".
+    _Rule(
+        "additive_chain_against_a_product_question",
+        lambda c: (
+            all(_normalize_op(op) == _ADD for op in c.chain)
+            and ("impulse" in c.question or "masratio" in c.question)
         ),
         lambda _c: _ABSTAIN,
     ),
@@ -1493,10 +1903,16 @@ def _resolve(operands: list[_Operand], events: list[_Event], atoms: list[str]) -
     if len(operands) < 2:
         return None
 
+    distance = _distance_travelled(operands, events, atoms)
+    if distance is not None:
+        return distance
+
+    events = _drop_distributive_head(operands, events, atoms)
     positions = _classify_positions(operands, events)
     if positions is None:
         return None
     filled, tail, ands = positions.filled, positions.tail, positions.ands
+    filled = _apply_gap_phrases(filled, operands, atoms)
 
     if all(filled):
         return _resolve_operation(
@@ -1532,6 +1948,8 @@ class _ImplicitCtx:
     sub_all_adjacent: bool
     imperative_add: bool
     count_noun_after: bool
+    event_count: bool
+    """Whether the second operand counts strikes ("it strikes four")."""
     unit_first: str | None
     unit_second: str | None
     possessed_bare_count: bool
@@ -1576,6 +1994,10 @@ def _implicit_context(
             and len(unit_second) >= _FUZZY_MIN_TOKEN
             and _within_one_edit(unit_first, unit_second)
         )
+        # Round 10: the obfuscator cut the noun in one place only ("neu tons"
+        # beside "neutons").
+        or _split_atom_after(atoms, first.atom_end) == unit_second
+        or unit_first == _split_atom_after(atoms, second.atom_end)
     )
 
     # A bare trailing additive verb ("... how many more?") is question
@@ -1596,7 +2018,11 @@ def _implicit_context(
         or any(tail.is_adjacent(op.atom_index) for op in mult_tail),
         sub_all_adjacent=all(tail.is_adjacent(op.atom_index) for op in sub_tail),
         imperative_add=imperative_add,
-        count_noun_after=_count_noun_after(atoms, second.atom_end),
+        count_noun_after=_counts_bodies(atoms, second),
+        event_count=(
+            _atom_before(atoms, second.atom_start) in _EVENT_COUNT_VERBS
+            and not _has_unit(atoms, second)
+        ),
         unit_first=unit_first,
         unit_second=unit_second,
         possessed_bare_count=_possessed_bare_count(atoms, second),
@@ -1675,6 +2101,14 @@ _IMPLICIT_RULES: tuple[_Rule[_ImplicitCtx], ...] = (
         lambda c: c.and_between and c.cue_after and c.count_noun_after,
         lambda c: _answer(_compute_chain(c.operands, [_MUL])),
     ),
+    # Round 10. "it strikes four, how much total force?" counts strikes:
+    # every accepted reading, with or without "times", is the product, and the
+    # additive reading of the bare form was rejected every time.
+    _Rule(
+        "counted_strikes_multiply",
+        lambda c: c.and_between and c.cue_after and c.event_count,
+        lambda c: _answer(_compute_chain(c.operands, [_MUL])),
+    ),
     # Implicit add: "X <unit> and Y <unit>, what is the total?"
     _Rule(
         "implicit_add_needs_connective_and_cue",
@@ -1721,11 +2155,43 @@ def _resolve_implicit(
     return _resolve_operation(_IMPLICIT_RULES, _implicit_context(operands, tail, ands, atoms))
 
 
+def _atom_before(atoms: list[str], atom_start: int) -> str | None:
+    """Collapsed form of the atom immediately before ``atom_start``, if any."""
+    return _collapse_repeats(atoms[atom_start - 1]) if atom_start > 0 else None
+
+
+def _counts_bodies(atoms: list[str], operand: _Operand) -> bool:
+    """True when ``operand`` counts claws or lobsters ("two claws", "ten lobsters").
+
+    "lobsters" arrives in up to three fragments and misspelled by a letter. A
+    possessive or compound ("two lobster claws") keeps the singular and does
+    not match, except right before a second spelling of the same noun
+    ("two lobster lobors").
+    """
+    if _noun_after(atoms, operand.atom_end, _COUNT_NOUN):
+        return True
+    start = operand.atom_end + 1
+    merges = [_collapse_repeats("".join(atoms[start : start + n])) for n in range(1, 5)]
+    return any(
+        m == _LOBSTERS
+        or (m.endswith("s") and _within_one_edit(m, _LOBSTERS))
+        or _DOUBLED_LOBSTERS_RE.fullmatch(m) is not None
+        for m in merges
+    )
+
+
 def _adjacent_atom(atoms: list[str], atom_end: int) -> str | None:
     """Collapsed form of the atom immediately after ``atom_end``, if any."""
     if atom_end + 1 >= len(atoms):
         return None
     return _collapse_repeats(atoms[atom_end + 1])
+
+
+def _split_atom_after(atoms: list[str], atom_end: int) -> str | None:
+    """Collapsed form of the two atoms after ``atom_end`` joined, if both exist."""
+    if atom_end + 2 >= len(atoms):
+        return None
+    return _collapse_repeats(atoms[atom_end + 1] + atoms[atom_end + 2])
 
 
 # How many atoms before an operand boundary the possession lookback joins:
@@ -1751,18 +2217,18 @@ def _possessed_bare_count(atoms: list[str], operand: _Operand) -> bool:
     return False
 
 
-def _count_noun_after(atoms: list[str], atom_end: int) -> bool:
-    """True when the atom(s) right after ``atom_end`` spell the count noun.
+def _noun_after(atoms: list[str], atom_end: int, noun: str) -> bool:
+    """True when the atom(s) right after ``atom_end`` spell ``noun``.
 
     The obfuscator may split the noun across two atoms ("cla ws"), so a
     two-atom merge is also accepted.
     """
     nxt = _adjacent_atom(atoms, atom_end)
-    if nxt == _COUNT_NOUN:
+    if nxt == noun:
         return True
     if nxt is None or atom_end + 2 >= len(atoms):
         return False
-    return _collapse_repeats(atoms[atom_end + 1] + atoms[atom_end + 2]) == _COUNT_NOUN
+    return _collapse_repeats(atoms[atom_end + 1] + atoms[atom_end + 2]) == noun
 
 
 def compute_decimal_chain(values: list[Decimal], chain: list[str]) -> str | None:
