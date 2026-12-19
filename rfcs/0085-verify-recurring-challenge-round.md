@@ -20,6 +20,7 @@ the outcome.
 
 The proposal is an ADR-0062 amendment round on the post-2026-12-11 failure corpus, with the same procedure as the
 eleventh amendment:
+
 - Run `replay_parser.py`. It is expected to report WRONG ≥ 1, because `code_parse` produced a server-rejected 161.00.
 - Run `differential_replay.py` before each grammar step.
 - Classify each recurring text as a grammar misread (fix or abstain) or a server-inconsistent rejection (label
