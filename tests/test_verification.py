@@ -1757,6 +1757,70 @@ class TestCodeParse:
         assert code_parse_challenge(challenge) is None
 
     @pytest.mark.parametrize(
+        "duration",
+        [
+            "for ten",
+            "for t en",
+            "f or te n",
+            "foorr tteenn",
+            "for tw enty",
+            "fo r tw enty",
+            "for tw enty five",
+            "foorr ttww eennttyy ffiivvee",
+        ],
+    )
+    @pytest.mark.parametrize(
+        "template",
+        [
+            "a lobsters claw force is sixty newtons um its grips {} seconds what is the"
+            " impulse force * time ?",
+            "a lobster exerts sixty newtons {} seconds multiply these two",
+            "a lobster swims at sixty meters per second {} seconds, how far does it go?",
+        ],
+        ids=["force-times-time", "multiply-these-two", "how-far"],
+    )
+    def test_a_number_that_swallowed_for_is_not_answered(self, template, duration):
+        """ "for ten" merges into fourteen and "for tw(enty)" into forty, on every path."""
+        assert code_parse_challenge(template.format(duration)) is None
+
+    @pytest.mark.parametrize(
+        ("number", "product"),
+        [
+            ("fourteen", "98.00"),
+            ("fo ur teen", "98.00"),
+            ("foorteen", "98.00"),
+            ("f oo rteen", "98.00"),
+            ("forteen", "98.00"),
+            ("forty", "280.00"),
+            ("for ty", "280.00"),
+            ("f or ty", "280.00"),
+            ("foorr ttyy", "280.00"),
+            ("for t y", "280.00"),
+            ("for ty forty", "280.00"),
+            ("for ty two", "294.00"),
+            ("for fif teen", "105.00"),
+            ("for six", "42.00"),
+        ],
+    )
+    def test_a_real_fourteen_or_forty_is_still_read(self, number, product):
+        challenge = (
+            f"a claw force of seven newtons acts over {number} seconds, what is the"
+            " impulse force * time?"
+        )
+        assert code_parse_challenge(challenge) == product
+
+    @pytest.mark.parametrize(
+        ("number", "total"),
+        [("f or teen", "21.00"), ("foorrtteen", "21.00"), ("for ty", "47.00")],
+    )
+    def test_a_split_fourteen_newtons_is_still_read(self, number, total):
+        challenge = (
+            f"a claw exerts {number} newtons and another claw exerts seven newtons, what is"
+            " the total force?"
+        )
+        assert code_parse_challenge(challenge) == total
+
+    @pytest.mark.parametrize(
         "challenge",
         [
             # A subtract chain under any additive cue, not just "combined".

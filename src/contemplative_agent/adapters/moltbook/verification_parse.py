@@ -362,6 +362,11 @@ _RATE_PER_RE = re.compile(r"[a-z]{0,12}?" + _RATE_UNIT)
 # A number the collapse joined over other words ("five meters, then at five").
 _REPEATED_NUMBER_RE = re.compile(r"(.{3,}).*\1$|then|and")
 _LONGEST_PLAIN_NUMBER = 14
+# What follows a "for" that a number word swallowed: ten, two, twelve, twenty,
+# three, thirty or a lone "t". "ty" and "thy" are the rest of forty.
+_NUMBER_AFTER_FOR_RE = re.compile(r"te|tw|to|th(?!y)|t$")
+_TEEN_RE = re.compile(r"teen+")
+_FOURTEEN_WITHOUT_U_RE = re.compile(r"foo?rteen+")
 # The noun written twice, the second time mangled: "two lobster lobors".
 _DOUBLED_LOBSTERS_RE = re.compile(r"lobsterlob[a-z]{1,5}s")
 
@@ -2083,6 +2088,32 @@ _EXPLICIT_TAIL_RULES: tuple[_Rule[_ExplicitCtx], ...] = (
 )
 
 
+def _swallowed_a_preposition(operand: _Operand, atoms: list[str]) -> bool:
+    """Whether the operand reads "for" plus a smaller number as one number word.
+
+    "for ten" is one edit from fourteen and "for tw(enty)" one from forty, so
+    the merge passes the lexicon. The atoms tell them apart: here a fragment
+    ends right after "for" and the rest opens a number of its own, while
+    "for ty", "for teen" and "foo rteen" spell forty and fourteen. Before a
+    time unit "for" is expected, so there "teen" may be a doubled "ten" too.
+    """
+    span = atoms[operand.atom_start : operand.atom_end + 1]
+    cut = next(
+        (n for n in range(1, len(span)) if _collapse_repeats("".join(span[:n])) == "for"), None
+    )
+    raw = "".join(span)
+    times = _collapse_repeats("".join(atoms[operand.atom_end + 1 : operand.atom_end + 5]))
+    if times.startswith(_TIME_UNITS) and _collapse_repeats(raw) == "forten":
+        return cut is not None or _FOURTEEN_WITHOUT_U_RE.fullmatch(raw) is None
+    if cut is None:
+        return False
+    rest = "".join(span[cut:])
+    return (
+        _NUMBER_AFTER_FOR_RE.match(_collapse_repeats(rest)) is not None
+        and _TEEN_RE.fullmatch(rest) is None
+    )
+
+
 def _resolve(operands: list[_Operand], events: list[_Event], atoms: list[str]) -> str | None:
     """Fit ops/cues around the operands and compute, or abstain.
 
@@ -2094,6 +2125,9 @@ def _resolve(operands: list[_Operand], events: list[_Event], atoms: list[str]) -
     operator).
     """
     if len(operands) < 2:
+        return None
+
+    if any(_swallowed_a_preposition(operand, atoms) for operand in operands):
         return None
 
     distance = _distance_travelled(operands, events, atoms)
