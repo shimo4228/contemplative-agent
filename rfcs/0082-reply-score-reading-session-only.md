@@ -72,3 +72,7 @@ S73（返信の score4 の読みを session をまたいで覚える）を main 
 - 採らない optional 2 件: note の失敗の直後に返信が context 予算超過になると持ち越しになる（次に note が通った cycle で落ち着く）/ 生成が毎回例外になる候補は上限なしで持ち越される（後ろの候補は止まらない。同じ `comment_id` の `not_reached_fail_closed` が何 cycle も続くのが見えたら上限を検討する）
 - store は 14 日で約 2.3 MB になる見込みで、module の Review-when の「~1 MB」を超える。合成データの書き込みは中央値 13 ms。線を引き直すかは digest で聞く
 - 境目 R37 は proposed。取り込み後の最初の定時 session で `cached_judged_at` の付いた行が出た時刻で確定する
+
+## 2026-12-19 著者回答
+
+保存ファイルの見直しラインを約 1 MB から約 3 MB に上げることを承認（triage digest 2026-12-19）。`relevance_cache.py` の Review-when を直した。

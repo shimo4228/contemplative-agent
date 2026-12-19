@@ -164,3 +164,7 @@ verdict: dead-band
 verdict: ask-owner
 
 次の packet の候補は P2-05.9（公開 comment-report の各行に、その発話へ注入した skill の名前を出す）。止めていた理由の P1-06 凍結窓と、依存の P2-05.3 / .4 は片付いている。公開面に新しい欄が増えるので、開始の OK を digest で聞く。
+
+## 2026-12-19 著者回答
+
+P2-05.9 の開始を承認（triage digest 2026-12-19、推奨どおり。公開面に skill 名の欄を足し、過去分は手元の記録から補う）。S75 として Agent build に出した。

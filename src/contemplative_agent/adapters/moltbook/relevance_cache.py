@@ -101,10 +101,10 @@ PIN_VERSION = 3
 # more and remembered again. At ~85 new posts a day the feed's section holds
 # ~1,200 entries; at ~220 new comments a day (RFC-0082, 2026-11-28..12-15) the
 # reply section holds ~3,100. An entry is ~0.5 KB, so that is ~0.65 MB for the
-# feed alone and ~2.3 MB for both, past the ~1 MB below: a write of it took a
+# feed alone and ~2.3 MB for both: a write of it took a
 # median 13 ms (synthetic store, the M1 host, 2026-12-19).
 # Review-when: a post is seen re-judged after 14 days (two rows for one post_id + content_sha256 more than TTL_DAYS apart), or
-# the store passes ~1 MB.
+# the store passes ~3 MB (raised from ~1 MB on 2026-12-19, owner, RFC-0082).
 TTL_DAYS = 14
 _HEX_DIGEST_LEN = 64
 

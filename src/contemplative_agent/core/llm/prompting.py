@@ -343,7 +343,11 @@ def estimate_input_tokens(text: str) -> int:
     Conservative upper bound in BOTH char classes, so the skip guard never
     under-counts: ASCII at ~3 chars/tok (dense markdown/code/URLs tokenize
     denser than prose's ~4 — ~0.33 tok/char ≥ real ~0.25); non-ASCII/CJK at
-    2 tok/char (measured on Qwen3.5 as ~1.5-2, not re-measured for gemma4:e4b; 2 stays the conservative upper bound). Counting CJK
+    2 tok/char (measured on Qwen3.5 as ~1.5-2). Against gemma4:e4b's own
+    prompt counts (llm-calls, 2026-10-07..12-19, seven callers with >= 1,000
+    rows) the estimate runs 1.57-1.83x the real count in the median; the short
+    digit-heavy verify_solve prompts run 1.07x, minimum 0.97x, so a lower
+    coefficient would under-count there (RFC-0073, kept as is). Counting CJK
     at 1 tok/char would UNDER-estimate by 33-50% and let a CJK-heavy prompt
     slip past the guard into Ollama front-truncation — the exact failure the
     guard prevents. The project ships only

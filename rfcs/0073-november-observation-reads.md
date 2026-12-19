@@ -2,8 +2,8 @@
 title: 挙動を変えた後の 11 月の読みと ADR-0080 追補（2026-11）
 state: accepted
 state_since: 2026-11-28
-decide_by: 2026-12-19
-next_check: 2026-12-19
+decide_by: 2026-12-26
+next_check: 2026-12-26
 review-when: 次の identity 採用から 7 日と、2026-11-06 / 11-13 の本番週次 2 回が出た
 admitted-by: shimo4228 2026-10-31
 origin: roadmap
@@ -178,3 +178,11 @@ P1-07.10 PR2 の条件を読んだ: P1-15.2 の第 3 の読みは済み（12-12�
 既定の案は「係数は変えない。`src/contemplative_agent/core/llm/prompting.py:346` と `adapters/moltbook/feed_seeder.py:59` の Qwen 期のコメントを上の実測に合わせる docs だけの変更で P1-07.10 を閉じる」。
 
 追補（2026-12）は ADR-0080 の 2026-10-31 追補が予告した 2 点で、決定はどちらも 2026-10-24 に済み、本文に載せるだけが残っている: 研究問い Q4 の採用（D-P3-01-1 = B）と、判断役が取り込んでよい範囲（D-P1-13-1 = C、`docs/GOVERNANCE.md:19`）。草稿の開始を digest で聞く。両方が取り込まれたらこの RFC は done。
+
+## 2026-12-19 著者回答
+
+triage digest 2026-12-19 を推奨どおり承認。
+
+- P1-07.10: 係数は変えない。`prompting.py` の `estimate_input_tokens` と `feed_seeder.py` のコメントを実測に合わせた。この行は閉じた
+- P1-03.8 の後半: ADR-0080 追補（2026-12）の草稿を書く。取り込みには別に OK をもらう
+- decide_by / next_check を 2026-12-26 に進めた

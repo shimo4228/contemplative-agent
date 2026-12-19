@@ -1,11 +1,14 @@
 ---
 id: T-VERIFY-RECURRING-CHALLENGE-ROUND
-state: draft
+state: accepted
 title: 同じ文面で繰り返し出る検証チャレンジ 7 種に答えられず、投稿が見えないまま残る — ADR-0062 の修正ラウンドを回す
 filed_by: weekly-2026-12-18-090005
 producer: src/contemplative_agent/adapters/moltbook/verification.py:295
 state_since: 2026-12-19
 origin: gate
+alignment: repair
+admitted-by: shimo4228 2026-12-19
+review-when: S74 が取り込まれて 1 週ぶんの検証ログがたまったとき、または platform が使い回しの問題を入れ替えたとき
 ---
 
 ## タスク
@@ -57,3 +60,7 @@ verdict: ask-owner
 - `replay_parser.py` は今の corpus で HARD GATE: FAIL（読み違えかサーバー側の不整合かの仕分けはこのラウンドの仕事）
 
 使い回しが続く限り、6 種を直せば 14% がそのまま戻る。
+
+## 2026-12-19 著者回答
+
+着手を承認（triage digest 2026-12-19、推奨どおり）。S74 として Agent build に出した。
