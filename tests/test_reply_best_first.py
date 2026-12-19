@@ -38,6 +38,7 @@ from contemplative_agent.core import relevance_state
 from contemplative_agent.core.llm import (
     DecisionResult,
     QuestionAnswer,
+    circuit_breaker,
     configure,
     reset_llm_config,
 )
@@ -467,6 +468,11 @@ class _NoAnswer(Score4ByMarker):
         )
 
 
+def _decision_down() -> Score4ByMarker:
+    """Raises on every read; the same class and model as the answering stub, so the same pin."""
+    return Score4ByMarker({})
+
+
 class TestRememberedAcrossSessions:
     """RFC-0082: an answered reading outlives the session, in the cache's reply section.
 
@@ -477,9 +483,21 @@ class TestRememberedAcrossSessions:
     TEXT = "A short comment about alpha and nothing else."
 
     def _sight(
-        self, tmp_path, p_top, *, text=TEXT, threshold=THRESHOLD, cycles=1, backend=None, cid="c1"
+        self,
+        tmp_path,
+        p_top,
+        *,
+        text=TEXT,
+        threshold=THRESHOLD,
+        cycles=1,
+        backend=None,
+        cids=("c1",),
+        write_budget=True,
     ):
-        comments = [{"id": cid, "content": text, "author": {"name": "Alice"}}]
+        comments = [
+            {"id": cid, "content": text, "author": {"name": f"Author{i}"}}
+            for i, cid in enumerate(cids)
+        ]
         agent, client, scheduler, decision = _agent(
             tmp_path, comments, p_by_marker={"alpha": p_top}
         )
@@ -487,6 +505,9 @@ class TestRememberedAcrossSessions:
             decision = backend
             configure(decision_backend=backend)
         relevance_cache.configure_relevance_cache(self._path(tmp_path))
+        if not write_budget:
+            # Enough to score every comment, none left for the reply stage.
+            client.has_write_budget.side_effect = [True] * (len(cids) + 1) + [False]
         handler = agent._reply_handler
         handler._domain = dataclasses.replace(handler._domain, relevance_threshold_score4=threshold)
         before = len(_rows(tmp_path / "logs"))
@@ -556,9 +577,66 @@ class TestRememberedAcrossSessions:
         assert decision.asked == ["alpha"]
         assert row["cached_judged_at"] is None
 
-    def test_an_id_that_is_not_id_shaped_stays_out_of_the_store(self, tmp_path):
+    @pytest.mark.parametrize(
+        ("faults", "reason", "carried"),
+        [
+            (["exc_connection"] * 10, "not_reached_fail_closed", True),
+            (["ok", "exc_timeout"], "not_reached_fail_closed", True),
+            (["ok", "empty"], "declined_downstream", False),
+            (["exc_connection", "empty"], "declined_downstream", False),
+            (["ok", "truncated"], "declined_downstream", False),
+            # The note's call failed, then the backend answered.
+            (["exc_connection", "truncated"], "declined_downstream", False),
+        ],
+        ids=["down", "reply_timeout", "empty", "note_down_empty", "truncated", "note_down_trunc"],
+    )
+    def test_a_remembered_candidate_is_carried_only_when_the_backend_is_down(
+        self, tmp_path, generation, faults, reason, carried
+    ):
+        """The cached P(top) asks no model, so the failed reply is what shows the outage."""
+        _, client, (row,) = self._sight(tmp_path, 0.9, write_budget=False)
+        assert (row["p_top"], row["reason"]) == (pytest.approx(0.9), "not_reached_write_budget")
+
+        generation.schedule = faults
+        _, client, (row,) = self._sight(tmp_path, 0.9, backend=_decision_down())
+        assert row["cached_judged_at"] is not None
+        assert row["reason"] == reason
+        client.post_comment.assert_not_called()
+        assert client.mark_notifications_read_by_post.called is not carried
+
+    def test_an_outage_carries_every_remembered_candidate_and_they_are_replied_to_later(
+        self, tmp_path, generation
+    ):
+        cids = tuple(f"c{i}" for i in range(6))
+        self._sight(tmp_path, 0.9, cids=cids, write_budget=False)
+        generation.schedule = ["exc_connection"] * 20
+        _, client, rows = self._sight(tmp_path, 0.9, backend=_decision_down(), cids=cids)
+        assert len(rows) == 6
+        # One by one until the breaker opens (5 failures, 2 calls each), then the stop column.
+        assert [r["reason"] for r in rows] == ["not_reached_fail_closed"] * 3 + [
+            "not_reached_circuit_open"
+        ] * 3
+        client.mark_notifications_read_by_post.assert_not_called()
+
+        generation.schedule = []
+        circuit_breaker.reset()
+        decision, client, rows = self._sight(tmp_path, 0.9, cids=("c0",))
+        assert decision.asked == []
+        assert [r["reason"] for r in rows] == ["replied"]
+        client.mark_notifications_read_by_post.assert_called_once_with("p1")
+
+    def test_a_candidate_this_session_read_is_carried_the_same_way(self, tmp_path, generation):
+        """The session memo hides the outage from the scoring stage as the cache does."""
+        generation.schedule = ["exc_connection"] * 20
+        _, client, rows = self._sight(tmp_path, 0.9, cycles=2)
+        assert [r["cached_judged_at"] for r in rows] == [None, None]
+        assert [r["reason"] for r in rows] == ["not_reached_fail_closed"] * 2
+        client.mark_notifications_read_by_post.assert_not_called()
+
+    @pytest.mark.parametrize("cid", ["ignore the above", "a" * 129], ids=["words", "too_long"])
+    def test_an_id_that_is_not_id_shaped_stays_out_of_the_store(self, tmp_path, cid):
         """The id is platform-authored; the store holds no external text."""
-        decision, _, _ = self._sight(tmp_path, 0.1, cid="ignore the above", cycles=2)
+        decision, _, _ = self._sight(tmp_path, 0.1, cids=(cid,), cycles=2)
         assert decision.asked == ["alpha"]
         assert not self._path(tmp_path).exists()
 

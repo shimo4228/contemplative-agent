@@ -981,12 +981,12 @@ def _generate_via_backend(
             think=request.think,
         )
     except OllamaRequestError as exc:  # the built-in backend: logged at the raise site
-        circuit_breaker.record_failure()
+        circuit_breaker.record_failure(raised=True)
         tel["error_kind"] = exc.error_kind
         return None
     except Exception as exc:  # backend may raise on unexpected failure
         logger.error("Backend generate() raised: %s", exc)
-        circuit_breaker.record_failure()
+        circuit_breaker.record_failure(raised=True)
         tel["error_kind"] = "backend_exception"
         return None
     if result is None or not result.text.strip():

@@ -38,7 +38,7 @@ from typing import Any
 
 from ...core._io import log_safe_identifier
 from ...core.comment_outcomes import ObservedComment, record_comment_outcomes
-from ...core.config import VALID_ID_PATTERN
+from ...core.config import VALID_ID_PATTERN, is_valid_id
 from ...core.domain import DomainConfig
 from ...core.llm import circuit_reading
 from ...core.scheduler import Scheduler
@@ -84,22 +84,23 @@ logger = logging.getLogger(__name__)
 THREAD_REPLY_CAP_24H = 2
 
 # What ``_process_reply`` came to. Closed; the reply stage maps the first to
-# ``replied`` and the other two to ``declined_downstream``, and only the last
-# leaves the candidate for a later cycle (RFC-0075 S60).
+# ``replied``, the next two to ``declined_downstream`` and the last to
+# ``not_reached_fail_closed``; only the last two leave the candidate for a later
+# cycle (RFC-0075 S60, RFC-0082).
 #
 # Two words for "may be replied to later", kept apart here and used as defined:
 # - *carried*: the reply stage holds the candidate over to the next cycle and
-#   the /home route leaves its post unread. Two sources: of ``_process_reply``'s
-#   outcomes only ``_REPLY_RETRYABLE`` (``_ReplyCycle.retry``), and the stage's
-#   own ``reply_order.CARRY_OVER_REASONS`` (not reached, fail-closed, aborted).
+#   the /home route leaves its post unread. Two sources: ``_REPLY_RETRYABLE``
+#   (``_ReplyCycle.retry``), and ``reply_order.CARRY_OVER_REASONS`` (not
+#   reached, fail-closed, aborted), which ``_REPLY_BACKEND_DOWN`` maps into.
 # - *open key*: the reply key is not written to the dedup ledger
 #   (``commented_posts`` / ``has_commented_on``), so a later gather that reaches
 #   the same comment again admits it. Every ``_REPLY_DECLINED`` /
-#   ``_REPLY_RETRYABLE`` exit leaves the key open except ``parent_rejected``
+#   ``_REPLY_RETRYABLE`` / ``_REPLY_BACKEND_DOWN`` exit leaves the key open except ``parent_rejected``
 #   (``_reply_failed``), ``unverified`` included.
 _REPLY_PUBLISHED = "published"
 # Nothing was published, or a write may have reached the platform: the
-# generation came back empty, the approval was declined, the target is
+# generation came back empty from a serving backend, the approval was declined, the target is
 # promotional, the reply went unverified, or the publish failed in any way but
 # a 429 (transport, 5xx, other 4xx, ``parent_rejected`` — that one also retires
 # the target). Not carried, and marked read as before S60. An unverified reply
@@ -116,6 +117,20 @@ _REPLY_DECLINED = "declined"
 # looks the same as a write the server accepted — so a 429 is the one failure
 # that is carried; the others only leave the key open.
 _REPLY_RETRYABLE = "retryable"
+# Nothing was generated because the backend was not serving
+# (``CircuitReading.backend_down``): carried, nothing was written. Before the
+# cross-session cache the scoring stage's failed read stopped such a cycle; a
+# remembered P(top) asks no model, so the reply is the first call to find out.
+# The stage goes on to the next candidate: in an outage each one is carried the
+# same way until the breaker opens and the stop column carries the rest, and
+# one text whose call fails every time does not hold back the others.
+_REPLY_BACKEND_DOWN = "backend_down"
+_REASON_BY_OUTCOME: dict[str, str] = {
+    _REPLY_PUBLISHED: reply_order.REASON_REPLIED,
+    _REPLY_DECLINED: reply_order.REASON_DECLINED_DOWNSTREAM,
+    _REPLY_RETRYABLE: reply_order.REASON_DECLINED_DOWNSTREAM,
+    _REPLY_BACKEND_DOWN: reply_order.REASON_NOT_REACHED_FAIL_CLOSED,
+}
 
 # Where a notification names the comment it is about. The first non-empty one
 # that is a valid id wins; a notification without one (a mention in a post
@@ -528,9 +543,7 @@ class ReplyHandler:
             )
         # The id is platform-authored and becomes a key of the store, which
         # holds no external text: one that is not id-shaped stays session-only.
-        pin = (
-            relevance_cache.relevance_pin() if VALID_ID_PATTERN.match(candidate.target_id) else None
-        )
+        pin = relevance_cache.relevance_pin() if is_valid_id(candidate.target_id) else None
         cached = relevance_cache.lookup(candidate.target_id, content_sha, pin, source=SOURCE_REPLY)
         if cached is not None:
             reading = RecordedReading(
@@ -610,10 +623,7 @@ class ReplyHandler:
                 comment_id=candidate.comment_id,
                 relevance_p_top=cycle.p_tops[index],
             )
-            if result == _REPLY_PUBLISHED:
-                cycle.reasons[index] = reply_order.REASON_REPLIED
-                continue
-            cycle.reasons[index] = reply_order.REASON_DECLINED_DOWNSTREAM
+            cycle.reasons[index] = _REASON_BY_OUTCOME[result]
             if result == _REPLY_RETRYABLE:
                 cycle.retry.add(index)
 
@@ -941,7 +951,8 @@ class ReplyHandler:
         Returns ``_REPLY_PUBLISHED`` only when the reply was published and
         verified — the reply stage's ``replied``, counted against the session
         quota; ``_REPLY_RETRYABLE`` only when the platform refused the write
-        with a 429; ``_REPLY_DECLINED`` for every other exit, unverified
+        with a 429; ``_REPLY_BACKEND_DOWN`` when no reply was generated because
+        the backend was not serving; ``_REPLY_DECLINED`` for every other exit, unverified
         included (the reply exists on the platform, unseen; its key is left
         open, so a later gather that reaches the comment may reply again —
         RFC-0083 (b)).
@@ -986,6 +997,11 @@ class ReplyHandler:
         )
         reply = generated.text
         if reply is None:
+            # An answer without text, a truncated one or a text over the context
+            # budget is the text's own outcome and would repeat every session.
+            if circuit_reading().backend_down:
+                logger.info("Reply on %s carried: the backend is not serving", post_id[:12])
+                return _REPLY_BACKEND_DOWN
             return _REPLY_DECLINED
         # RFC-0028: the selection this reply was generated under. Recorded at
         # every exit below, so "never published" is a reason code rather than

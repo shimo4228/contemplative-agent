@@ -32,6 +32,7 @@ from contemplative_agent.core.llm import (
     THINKING_FALLBACK_REASONS,
     LLMBackend,
     circuit_breaker,
+    circuit_reading,
     configure,
     generate,
     generate_for_api,
@@ -46,6 +47,7 @@ from tests.chaos import (
     COUNT_NONE,
     COUNT_OK,
     COUNT_ZERO,
+    EMPTY,
     EXC_CONNECTION,
     EXC_TIMEOUT,
     NONE,
@@ -65,6 +67,7 @@ from tests.chaos import (
     TokenCountingChaosBackend,
     add_generate_429,
     add_generate_timeout,
+    ollama_url,
     real_token_count,
 )
 from tests.test_llm import PRE_20260801_CLAMP_FLOOR
@@ -144,6 +147,37 @@ class TestReadTimeoutF1:
 
         assert generate("ping", system="s") is None
         assert _read_records(telemetry_dir)[0]["error_kind"] == "connection"
+
+
+class TestCircuitReadingTellsAnOutageFromAnEmptyAnswer:
+    """RFC-0082: both count as one failure; only a call that raised says the backend is down."""
+
+    @responses_lib.activate
+    def test_timeout_then_empty_answer_then_success(self, telemetry_dir, no_sleep):
+        add_generate_timeout(responses_lib.mock)
+        generate("ping", system="s")
+        assert circuit_reading().consecutive_failures == 1
+        assert circuit_reading().backend_down
+
+        responses_lib.replace(
+            responses_lib.POST, ollama_url("/api/generate"), json={"response": "  "}
+        )
+        generate("ping", system="s")
+        assert circuit_reading().consecutive_failures == 2
+        assert not circuit_reading().backend_down
+
+        responses_lib.replace(
+            responses_lib.POST, ollama_url("/api/generate"), json={"response": "pong"}
+        )
+        assert generate("ping", system="s") == "pong"
+        assert not circuit_reading().backend_down
+
+    def test_an_open_breaker_is_down_whatever_opened_it(self, telemetry_dir):
+        configure(backend=ChaosBackend(schedule=[EMPTY] * CIRCUIT_FAILURE_THRESHOLD))
+        for _ in range(CIRCUIT_FAILURE_THRESHOLD):
+            assert not circuit_reading().backend_down
+            generate("ping", system="s")
+        assert circuit_reading().backend_down
 
 
 class TestOllama429F4:

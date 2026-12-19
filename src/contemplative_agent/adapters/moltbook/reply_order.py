@@ -82,7 +82,10 @@ REASON_NOT_REACHED_COMMENT_LIMIT = "not_reached_comment_limit"
 REASON_NOT_REACHED_CIRCUIT_OPEN = "not_reached_circuit_open"
 # A gate with no answer ends the scoring stage: this one was never scored this
 # cycle, or it passed but the decision backend had stopped answering
-# (``enforce_backend_null``), so the reply stage did not run.
+# (``enforce_backend_null``), so the reply stage did not run; or it passed and
+# its reply came back empty because the generation backend was not serving
+# (RFC-0082: a P(top) from the cache asks no model, so the scoring stage cannot
+# see that outage).
 REASON_NOT_REACHED_FAIL_CLOSED = "not_reached_fail_closed"
 # Passed the gate, but this session had already published its share of the
 # day's engagement target (RFC-0075 S60, ``session_quota``): not replied. Asked

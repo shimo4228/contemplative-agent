@@ -545,6 +545,7 @@ class _CircuitBreaker:
     def __init__(self) -> None:
         self._consecutive_failures: int = 0
         self._opened_at: float = 0.0
+        self._last_call_raised: bool = False
         self._shield_depth: int = 0
 
     @property
@@ -557,9 +558,11 @@ class _CircuitBreaker:
             return False
         return True
 
-    def record_failure(self) -> None:
+    def record_failure(self, *, raised: bool = False) -> None:
+        """Count one failure. *raised*: the call raised, rather than answering with no text."""
         if self._shield_depth > 0:
             return
+        self._last_call_raised = raised
         self._consecutive_failures += 1
         if self._consecutive_failures >= CIRCUIT_FAILURE_THRESHOLD:
             self._opened_at = time.time()
@@ -576,11 +579,13 @@ class _CircuitBreaker:
             logger.info("Circuit breaker reset after successful request")
         self._consecutive_failures = 0
         self._opened_at = 0.0
+        self._last_call_raised = False
 
     def reset(self) -> None:
         """Reset circuit breaker state. Useful for testing."""
         self._consecutive_failures = 0
         self._opened_at = 0.0
+        self._last_call_raised = False
 
 
 circuit_breaker = _CircuitBreaker()
@@ -615,6 +620,17 @@ class CircuitReading:
 
     consecutive_failures: int
     is_open: bool
+    # The latest counted call raised (transport fault, HTTP error, unreadable
+    # body), as opposed to a backend that answered with no text: both count as
+    # a failure, only the first says the backend is not serving. False after a
+    # success. An injected backend that returns None for an outage instead of
+    # raising reads as "no text" until the breaker opens.
+    last_call_raised: bool = False
+
+    @property
+    def backend_down(self) -> bool:
+        """The backend is not serving, as far as the calls already made can say."""
+        return self.is_open or self.last_call_raised
 
 
 def circuit_reading() -> CircuitReading:
@@ -628,6 +644,7 @@ def circuit_reading() -> CircuitReading:
     return CircuitReading(
         consecutive_failures=circuit_breaker._consecutive_failures,
         is_open=circuit_breaker.is_open,
+        last_call_raised=circuit_breaker._last_call_raised,
     )
 
 
