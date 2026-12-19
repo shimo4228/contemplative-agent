@@ -1,9 +1,7 @@
 ---
 title: 挙動を変えた後の 11 月の読みと ADR-0080 追補（2026-11）
-state: accepted
-state_since: 2026-11-28
-decide_by: 2026-12-26
-next_check: 2026-12-26
+state: done
+state_since: 2026-12-19
 review-when: 次の identity 採用から 7 日と、2026-11-06 / 11-13 の本番週次 2 回が出た
 admitted-by: shimo4228 2026-10-31
 origin: roadmap
@@ -186,3 +184,10 @@ triage digest 2026-12-19 を推奨どおり承認。
 - P1-07.10: 係数は変えない。`prompting.py` の `estimate_input_tokens` と `feed_seeder.py` のコメントを実測に合わせた。この行は閉じた
 - P1-03.8 の後半: ADR-0080 追補（2026-12）の草稿を書く。取り込みには別に OK をもらう
 - decide_by / next_check を 2026-12-26 に進めた
+
+## 2026-12-19 検収 (by: judge)
+
+ADR-0080 追補（2026-12-19, governance）を main に取り込んだ（`699cd716`、著者の OK は同日）。Q4 を研究層に加え、判断役が取り込みと push をしてよい範囲を定めた。予告では D-P1-13-1 = C を載せる予定だったが、harness の規則が C と食い違っていたので、著者が A を選び直した。残る行は無いので done。
+
+- 取り込みの手違い: full verify が 1 件失敗（`tests/test_ai_disclosure.py`、README の開示文と `CITATION.cff`・`.zenodo.json` の不一致）していたのに、判断役が結果を読まずに push した。`d16cea34` で直し、CI は成功した
+- この RFC の外に残るもの: AAP の ADR-0005 / 0008 の例外節、harness の規則（`boundary.md`、skill `task-triage` §5）への範囲の記載。どちらもオーナーの承認が要る

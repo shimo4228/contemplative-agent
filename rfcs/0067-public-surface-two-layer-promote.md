@@ -168,3 +168,13 @@ verdict: ask-owner
 ## 2026-12-19 著者回答
 
 P2-05.9 の開始を承認（triage digest 2026-12-19、推奨どおり。公開面に skill 名の欄を足し、過去分は手元の記録から補う）。S75 として Agent build に出した。
+
+## 2026-12-19 検収 (by: judge)
+
+S75 を main に取り込んだ（[packet](../docs/plans/rfc-0067-s75-comment-report-skills.md)、本体 `c2290368`、先頭 `e58a9ce6`、ff-only、差し戻しなし）。
+
+- コメント・返信・自己投稿の記録に、その発話へ渡した skill の名前が `**Skills:**` の 1 行で出る。0 件、選択の失敗、記録が無い古い行の 3 つは区別できる。公開済みのレポートは書き換わらない
+- 過去分は `pipeline/instrument-logs/comment-skills.jsonl` で引く。2026-09-09 以降に公開したコメントと返信 6,470 件がすべて選択と結び付いた。それより前と自己投稿は、結ぶ記録が無いので引けない
+- 判断役の full verify は先頭で exit 0（6712 passed）。別 process の review は要修正 0 件。optional 1 件（skill が 1 本も無いときの文言）を採った
+- 残り: DATACARD block 7（`docs/evidence/regimes/datacard-patch.md`）の data repo への貼り付けはオーナーの手
+- P2-05.9 は閉じた。この RFC の残りは P2-05.1、P2-05.2（残り）、P3-05.8、P3-05.1、P0-03.6、P3-02.2
