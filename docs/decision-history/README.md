@@ -91,7 +91,7 @@ The table is generated from the record bodies by `python3 scripts/adr_index.py` 
 | [0077](0077-chaos-tdd-fault-injection.md) | Chaos-TDD Fault Injection — Seeded Fault Schedules as Test-First Specification (Pilot: distill) | 2026-07-13 | 2026-08-29 |  |
 | [0078](0078-otel-connection-via-vocabulary-and-offline-export.md) | OTel Connection via Vocabulary Mapping and Offline Export — Not Runtime Adoption | 2026-07-16 | 2026-07-16 |  |
 | [0079](0079-module-reorganization-package-splits.md) | Module Reorganization — Package Splits, Permanent Facades, and Documented Size-Cap Exceptions | 2026-07-18 | 2026-07-18 |  |
-| [0080](0080-north-star-layered-end-state.md) | North Star — Per-Layer End-State Definition, Not a Capability Target | 2026-07-20 | 2026-11-28 |  |
+| [0080](0080-north-star-layered-end-state.md) | North Star — Per-Layer End-State Definition, Not a Capability Target | 2026-07-20 | 2026-12-19 |  |
 | [0081](0081-skill-selection-two-pass-injection-enforcement.md) | Skill-Selection Two-Pass Injection Enforcement | 2026-07-24 | 2026-10-31 |  |
 | [0082](0082-retire-observed-epistemic-key.md) | Retire the `observed` Epistemic Key — Delete the Dead Field, Not the Warning About It | 2026-07-25 | 2026-07-25 |  |
 | [0083](0083-episode-logs-enter-the-weekly-prompt-as-hashes-only.md) | Episode Logs Enter the Weekly Prompt as Hashes Only | 2026-07-25 | 2026-07-25 |  |
@@ -126,7 +126,7 @@ The table is generated from the record bodies by `python3 scripts/adr_index.py` 
 | [0112](0112-decision-backend-seam-and-shadow-skill-decision.md) | A Decision Backend Seam — Typed Probabilistic Judgments Behind a Protocol, Observed in Shadow on Skill Selection `[AKC: Research]` | 2026-09-22 | 2026-10-31 |  |
 | [0113](0113-decision-faces-and-relevance-score4-shadow.md) | Decision Faces, and a 4-Level Score Shadow Beside the Relevance Gate `[AKC: Research]` | 2026-09-25 | 2026-12-19 |  |
 | [0114](0114-sync-data-as-a-managed-launchd-job.md) | The Public Research-Data Sync Is a Managed Launchd Job | 2026-10-24 | 2026-10-24 |  |
-| [0115](0115-judge-merge-authority-and-human-admission-and-push.md) | Where Authority Sits Between the Judge Role and the Owner — Merge Is the Judge's, Admission and Push Are the Owner's | 2026-10-24 | 2026-10-24 |  |
+| [0115](0115-judge-merge-authority-and-human-admission-and-push.md) | Where Authority Sits Between the Judge Role and the Owner — Merge Is the Judge's, Admission and Push Are the Owner's | 2026-10-24 | 2026-12-19 |  |
 | [0116](0116-approval-gate-records-as-acts-of-responsibility.md) | Approval-Gate Records as Acts of Responsibility `[AKC: Promote]` | 2026-10-24 | 2026-11-07 |  |
 | [0122](0122-skill-store-layer1-unattended-exit.md) | The Skill Store's Layer-1 Exit Runs Unattended — Deterministic, Reversible, Reported, With a Right of Return `[AKC: Curate]` | 2026-10-24 | 2026-10-31 |  |
 | [0123](0123-knowledge-live-pool-retention.md) | The Knowledge Live Pool Is Kept Whole — No Garbage Collection, a 50 MB Trigger, and an Age Reading `[AKC: Curate]` | 2026-10-24 | 2026-10-24 |  |

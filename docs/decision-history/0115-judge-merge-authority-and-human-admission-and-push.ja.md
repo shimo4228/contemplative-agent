@@ -8,6 +8,11 @@ accepted
 
 2026-10-24
 
+> **注記（2026-12-19）**: 下の配置は変わった。オーナーが task の着手を承認すると、判断役による取り込みと
+> `main` への push まで覆い、保護クラスの一覧は短くなった。現在の範囲と撤回条件は
+> [ADR-0080 の追補 (2026-12-19, governance)](./0080-north-star-layered-end-state.ja.md#追補-2026-12-19-governance--研究問い-q4-と判断役が取り込みと-push-をしてよい範囲) にある。
+> 採用の入口はオーナーのまま。以下は 2026-10-24 の決定時の記述である。
+
 ## Decided by
 
 proposed-by: session (roadmap P1-13)

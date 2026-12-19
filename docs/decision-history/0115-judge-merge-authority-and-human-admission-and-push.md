@@ -8,6 +8,12 @@ accepted
 
 2026-10-24
 
+> **Note (2026-12-19)**: the placement below has changed. The owner's approval to start a task now covers
+> its merge and its push to `main` by the judge, and the protected list is shorter. The current
+> range and its withdrawal conditions are in
+> [ADR-0080, Amendment (2026-12-19, governance)](./0080-north-star-layered-end-state.md#amendment-2026-12-19-governance--research-question-q4-and-what-the-judge-may-merge-and-push).
+> Admission stays the owner's. The text below is the 2026-10-24 decision as written.
+
 ## Decided by
 
 proposed-by: session (roadmap P1-13)

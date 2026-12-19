@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted (amended 2026-08-26, 2026-10-24, 2026-10-31, 2026-11-28)
+accepted (amended 2026-08-26, 2026-10-24, 2026-10-31, 2026-11-28, 2026-12-19)
 
 ## Date
 
@@ -29,6 +29,9 @@ accepted (amended 2026-08-26, 2026-10-24, 2026-10-31, 2026-11-28)
 > [Amendment (2026-11-28, instrument)](#amendment-2026-11-28-instrument--how-the-load-series-are-read-together-and-the-columns-the-reader-no-longer-prints)
 > reads the load series side by side, beside the 2026-08-26 load-to-zero test,
 > and records the columns the self-regulation reader no longer prints.
+>
+> [Amendment (2026-12-19, governance)](#amendment-2026-12-19-governance--research-question-q4-and-what-the-judge-may-merge-and-push)
+> adds Q4 to the research layer and sets what the judge may merge and push without a separate word.
 
 ## Context
 
@@ -1063,6 +1066,112 @@ the 2026-11-28 triage digest.
   An empty-selection signal now reaches the gate only through the skill-selection
   reading, not beside the load series.
 
+## Amendment (2026-12-19, governance) — research question Q4, and what the judge may merge and push
+
+Drafted on 2026-12-19 (RFC-0073: the second half of P1-03.8). It carries the two points the
+2026-10-31 amendment announced. The first (D-P3-01-1 = B) was decided on 2026-10-24. The second was
+to carry D-P1-13-1 = C. Writing it showed that the harness rule had never matched C, so the owner
+decided that point again on 2026-12-19, and this text records the new answer. Form: additive and
+dated, like the earlier ones. The original Decision stands.
+
+### The research layer has four questions (D-P3-01-1 = B)
+
+Q4 joins the three that layer 3 calls the founding questions: *what does a human-final-say,
+self-revising loop make auditable, and what does it cost?* Its instruments, verdict sentences and
+comparison boundaries are held by [ADR-0124](./0124-research-questions-operational-definitions.md)
+and are not copied here. The completion of the research layer, and review event 1 (the research
+answers are in), are read over four questions from now on. Q4 asks about the gate, not about a
+target state of the value layer.
+
+### What was found
+
+- [ADR-0115](./0115-judge-merge-authority-and-human-admission-and-push.md) (2026-10-24, C) gave
+  merges outside the protected classes to the judge, and admission and push to the owner. The
+  harness rule the judge works under had said otherwise since 2026-09-15: it let the judge merge
+  and push a task branch that passed acceptance, without naming an exception for this repository.
+  ADR-0115 left that exception to a later change on the harness side, and it was not made. On
+  2026-11-07 the rule was widened to the push of `main` before a build is sent out.
+- The judge therefore pushed, and it merged protected classes as well: `config/prompts/`,
+  `scripts/weekly-analysis.sh`, `docs/CYCLES.md` and a runbook (`019ef9f8`, `8ecaeda8`), the
+  watchdog (`ed1fe7c7`), and ADR notes with `docs/CONFIGURATION.md` text (RFC-0082,
+  `22f0eaeb..5db30a58`). The owner had admitted each task. The RFC records of these merges hold no
+  separate word on the protected files.
+- Up to `d185f18f`, the 157 commits on `main` since 2026-11-08 hold no revert. That is six weeks of
+  record, not a proof of safety, and it cannot be split by who merged: 5 of the 157 carry a
+  `Co-Authored-By` trailer.
+
+This meets the first Review-when item of ADR-0115 (the owner finds a protected-class merge by the
+judge), which returns the merge authority to the owner at once. The finding was put to the owner on
+2026-12-19 with three answers, and the owner chose A instead of the return: the approval to start a
+task also covers the merge and push of its change, except that the value layer, the prompts,
+`.claude/` and CI, the weekly chain, and the documents that state authority each need a separate OK
+before the merge. The range below puts that answer into a list. What it adds to the answer is marked
+*(added)* and was adopted with the owner's approval of this text, not with the answer.
+
+### The range from 2026-12-19
+
+- **The owner's approval to start a task covers its merge and its push to `main`.** *(added)* That
+  approval is an answer at the triage digest or the Saturday gate, or an instruction in chat, that
+  names the task. A task admitted before 2026-12-19 counts once its start has been in a digest the
+  owner approved. The judge merges
+  after acceptance (a review in a separate process and the full verify). `src`, tests, the
+  documents that describe the changed behaviour (`docs/CONFIGURATION.md`, runbooks) and the dated
+  ADR notes that go with the change are part of the task *(added)*. So are the ledger and the
+  generated indexes.
+- **Commits to `main` that belong to no task** *(added)* are limited to the triage bookkeeping in
+  `rfcs/` and the indexes, approved plans, and small corrections with one possible answer, each
+  reported to the owner. None of them may touch the list below. Drafts the unattended chain files
+  are still committed at the Saturday gate.
+- **A separate word, given on the diff, is needed to merge**:
+  - files of the value layer that this repository tracks (the templates)
+  - `config/prompts/`
+  - `.claude/`, CI, and a weakened or removed assertion of a test that pins a boundary *(the test: added)*
+  - the weekly chain: `scripts/weekly-*` and the watchdog
+  - the documents that state authority: this ADR, ADR-0115, `docs/GOVERNANCE.md`,
+    `docs/CYCLES.md`, `CLAUDE.md`, and the gate paragraphs of the README
+  - a new ADR, and any change to what an existing one decides, by an amendment or otherwise *(added)*
+- **A push publishes every local commit ahead of the remote**, whichever task it belongs to. So a
+  change that waits for a separate word stays on its branch and is not committed to `main`. This
+  also covers the push before a build is sent out.
+- **The owner alone holds** *(added)* admission; writes to the running agent's value layer (`adopt-staged` and
+  the other commands of the first point of the 2026-10-31 amendment); releases and DOIs; and changes
+  to what the public data repo publishes (the exclusion lists and the file set of
+  `scripts/sync-research-data.sh`).
+
+The three points of the 2026-10-31 amendment do not change, and unattended output is still committed
+for publication at the Saturday gate. One sentence after them does change: it keeps "merges of the
+protected class (ADR-0115)" with the owner, and from now on that class is the list above.
+
+**Withdrawal** *(added)*. ADR-0115 Decision 4 applies, counted from 2026-12-19: two of the judge's merges
+reverted for their content (not for a conflict or a rebase) within three months return all merge
+and push authority to the owner, who decides again. It is read at the Saturday gate. The first Review-when
+item of ADR-0115 also stays, for the new list: a merge from that list without the separate word
+returns the authority at once.
+
+### Alternatives considered
+
+- **Give the judge the push only outside the ADR-0115 protected classes.** The old list would stand,
+  and every ADR note and every `docs/CONFIGURATION.md` edit would come to the owner before it is
+  public. Of the 42 fix, feat and refactor commits from 2026-11-08 to `d185f18f`, 10 touch one of the
+  two, so this would cost a second wait in about a quarter of them.
+- **Return to ADR-0115 as written, with every push the owner's.** It keeps the owner in the act the
+  public record rests on, which is why ADR-0115 refused A, and its line is the clearest. The range
+  above gives that up for ordinary repairs. Against it: the owner's load would rise
+  with the number of changes, against the load reading of this ADR.
+
+### What follows from this
+
+- The same commit adds a dated note to ADR-0115 and brings `docs/GOVERNANCE.md`, `docs/CYCLES.md`,
+  `docs/HARNESS.md`, `CONTRIBUTING.md`, `llms.txt` and the README in line.
+- The owner sees less before it is public. A wrong ADR note or configuration text may be noticed
+  only after the push. `git revert` takes it back, but what was published once stays published.
+- The roadmap asked that moving toward A also add exception clauses to ADR-0005 and ADR-0008 of the
+  Agent Attribution Practice. That is another repository; it is not done here and stays open.
+- The harness rule has to name the list above, or the judge will again read two different ranges.
+  That is the owner's change, outside this repository. Until then the judge reads this section.
+- The CLAUDE.md §北極星 summary does not change: its research-layer line states no number of
+  questions.
+
 ## References
 
 - [ADR-0002](./0002-paper-faithful-ccai.md) — Emptiness clause grounding
@@ -1098,3 +1207,5 @@ the 2026-11-28 triage digest.
 - Sibling repo
   [contemplative-agent-data](https://github.com/shimo4228/contemplative-agent-data)
   — the vessel of the longitudinal record named in layer 5
+- [ADR-0124](./0124-research-questions-operational-definitions.md) — Q4 and the operational definitions
+- [ADR-0115](./0115-judge-merge-authority-and-human-admission-and-push.md) — the authority placement the 2026-12-19 amendment changes
