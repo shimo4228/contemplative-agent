@@ -37,28 +37,29 @@ Because the corpus is live traffic, a failing gate gets worse on its own: the
 
 ```
 unique challenges : 12490
-parsed            : 10630 (coverage 85.1%)  # round-9 parser on same corpus: 81.1%
-abstained         : 1860
-correct vs truth  : 10563                   # round-9 parser: 9979
+parsed            : 10631 (coverage 85.1%)  # round-9 parser on same corpus: 81.1%
+abstained         : 1859
+correct vs truth  : 10564                   # round-9 parser: 9979
 WRONG vs truth    : 0                       # hard gate: PASS
 known-unresolvable: 67
 ```
 
 Round-9 parser replayed on the SAME 12490-challenge corpus (13,296 records):
 10124 parsed (81.1%), 2366 abstained, 9979 correct, **WRONG 137**, 8 excused.
-`differential_replay.py` against that parser moved 614 challenges: 525
+`differential_replay.py` against that parser moved 615 challenges: 526
 abstains became correct answers, 60 wrongs became answers the server has not
 rejected, 24 wrongs became abstains, and 5 abstains became the natural reading
 of a challenge the server had rejected (null labels). No correct answer moved.
-A review then narrowed the new rules; that moved no challenge, and the
-sentences it found are in `tests/test_verification.py`.
+Two reviews then narrowed the new rules; that moved one challenge, an abstain
+that became the accepted answer (`4781b0ac`, 345.00), and the sentences they
+found are in `tests/test_verification.py`.
 
 "Correct" counts 148 labels written in this round. They are hand-solved, and
 135 of them are known only as "not the answer the server rejected"; the other
-13 were never answered. 434 of the 525 new correct answers are confirmed by the
+13 were never answered. 435 of the 526 new correct answers are confirmed by the
 server's own acceptance of that challenge.
 
-One label was withdrawn, so the arithmetic is 9979 + 585 - 1: `453e7b97…`
+One label was withdrawn, so the arithmetic is 9979 + 586 - 1: `453e7b97…`
 ("forty + seven ... increases by seven") was labeled 54.00 by hand on
 2026-07-07, and the server had rejected 54.00 on 2026-06-30. It is null now.
 

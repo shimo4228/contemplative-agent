@@ -520,9 +520,9 @@ Every wrong was put in one of three classes, one by one (the list is in
 
 Of the six, only `181d786e` is one of the 137. On the other five the old
 parser already abstained; their rejected answers came from the LLM path.
-Result on the same corpus: correct 9,979 → 10,563, wrong
-137 → 0, abstained 2,366 → 1,860, coverage 81.1% → 85.1%. Of the 525 abstains
-that became answers, 434 match an answer the server had accepted from the LLM
+Result on the same corpus: correct 9,979 → 10,564, wrong
+137 → 0, abstained 2,366 → 1,859, coverage 81.1% → 85.1%. Of the 526 abstains
+that became answers, 435 match an answer the server had accepted from the LLM
 path. No previously correct parse changed. The count gives back one: the
 hand label 54.00 of `453e7b97`, which the server had rejected a week before it
 was labeled, is now null.

@@ -1536,6 +1536,227 @@ class TestCodeParse:
         assert code_parse_challenge(challenge) is None
 
     @pytest.mark.parametrize(
+        ("challenge", "expected"),
+        [
+            (
+                "there are ten lobstrs and five lobsters, what is the total?",
+                "15.00",
+            ),
+            (
+                "there are ten lob sters and five lob sters, what is the total?",
+                "15.00",
+            ),
+            (
+                "ten lobsters swim and are joined by five lobsters, what is the total?",
+                "15.00",
+            ),
+            (
+                "a lobster exerts thirty neu tons and five lob sters push together, what is the"
+                " total force?",
+                "150.00",
+            ),
+            (
+                "the left claw exerts twenty newtons and the right claw strikes twelve, what is"
+                " the total force?",
+                "32.00",
+            ),
+            (
+                "the first claw exerts twenty newtons and the second claw strikes twelve, what"
+                " is the total force?",
+                "32.00",
+            ),
+            (
+                "the left cl aw exerts tw enty newtons and the right cllaw strrikes twelve, what"
+                " is the total force?",
+                "32.00",
+            ),
+            (
+                "a claw exerts twenty newtons and the rival facing it strikes twelve, what is"
+                " the total force?",
+                "32.00",
+            ),
+            (
+                "one claw exerts twenty newtons and with it strikes twelve, what is the total force?",
+                "32.00",
+            ),
+            (
+                "a claw exerts twenty newtons and it strikes twelve, what is the total force?",
+                "240.00",
+            ),
+            (
+                "the first claw exerts twenty four neew tons and the second claw is repeated"
+                " threee how much total force?",
+                "72.00",
+            ),
+            (
+                "a claw exerts twenty newtons and the other* one claw exerts four newtons, what"
+                " is the total force?",
+                "24.00",
+            ),
+            (
+                "a claw exerts twenty newtons and the oth er* o ne cl aw exerts four newtons,"
+                " what is the total force?",
+                "24.00",
+            ),
+            (
+                "a claw exerts twenty newtons and the molting* one claw exerts four newtons,"
+                " what is the total force?",
+                "24.00",
+            ),
+            (
+                "a claw exerts twenty newtons and the* four newtons of the other claw, what is"
+                " the total force?",
+                "24.00",
+            ),
+            (
+                "a lobster has twenty kilograms and its accelerated growth increases it by five"
+                " kilograms, what is the total?",
+                "25.00",
+            ),
+            (
+                "a lobster has twenty kilo grams and its accel erated growth increases it by"
+                " five kilo grams, what is the total?",
+                "25.00",
+            ),
+            (
+                "a lobster of twenty kilograms accelerates by five kilograms, what is the new"
+                " mass?",
+                "25.00",
+            ),
+            (
+                "a lobster of three kilograms accelerates at two meters per second squared, what"
+                " is the force?",
+                "6.00",
+            ),
+            (
+                "a claw exerts twenty newtons, sorry, and another claw exerts seven newtons,"
+                " what is the total force?",
+                "27.00",
+            ),
+            (
+                "a claw exerts thirty newtons and adds five newtons sorry, what is the total"
+                " force?",
+                "35.00",
+            ),
+            (
+                "a lobster has three claws and loses one claw, how many claws remain?",
+                "2.00",
+            ),
+            (
+                "a claw exerts nine newtons and the tail grabs awa y four newtons, what is the"
+                " total force?",
+                "5.00",
+            ),
+            (
+                "a claw exerts nine newtons and the m o lting* claw exerts four newtons, what is"
+                " the total force?",
+                "13.00",
+            ),
+            (
+                "a claw exerts thirty newtons and these two newtons, what is the total force?",
+                "32.00",
+            ),
+            (
+                "a lobster swims at two meters per veloawcitee um for five seconds, how far?",
+                "10.00",
+            ),
+            (
+                "a lobster swims at four meters per second and swams four for six seconds, how"
+                " far does it go?",
+                "24.00",
+            ),
+        ],
+        ids=[
+            "lobsters-mangled",
+            "lobsters-split",
+            "lobsters-joined-by",
+            "lobsters-times-mangled-force",
+            "right-claw-strikes",
+            "second-claw-strikes",
+            "right-claw-strikes-mangled",
+            "rival-strikes",
+            "with-it-strikes",
+            "it-strikes",
+            "second-claw-repeated",
+            "other-symbol-one-claw",
+            "other-symbol-one-claw-split",
+            "molting-symbol-one-claw",
+            "the-symbol-number",
+            "accelerated-growth",
+            "accelerated-growth-split",
+            "accelerates-by-kilograms",
+            "mass-times-acceleration",
+            "sorry-takes-nothing-back",
+            "sorry-at-the-end",
+            "loses-one-claw",
+            "grabs-away-split",
+            "molting-symbol-split",
+            "and-these-two-newtons",
+            "per-velocity-seconds",
+            "rate-restated",
+        ],
+    )
+    def test_round10_rules_read_neighbouring_phrases(self, challenge, expected):
+        """Second review: the phrases next to each rule keep their plain reading."""
+        assert code_parse_challenge(challenge) == expected
+
+    @pytest.mark.parametrize(
+        "challenge",
+        [
+            "there are ten crabs and five lobsters, what is the total?",
+            "there are ten cra bs and five lob sters, what is the total?",
+            "ten territorial lobsters and five lobsters, what is the total?",
+            "ten newtonian lobsters and five lobsters, what is the total?",
+            "a lobster swims five meters then at five meters per second for four seconds, how"
+            " far does it go?",
+            "a lobster swims fi ve me ters then at fiive meters per second for fo ur seconds,"
+            " how far does it go?",
+            "a lobster crawls five, then swims at five meters per second for four seconds, how"
+            " far does it go?",
+            "after five meters a lobster swims at five meters per second for four seconds, how"
+            " far does it go?",
+            "one claw exerts forty newtons during molting two lobsters add five newtons, what is"
+            " the total force?",
+            "a claw exerts for ty neu tons while tw o lob sters takes away five newtons, what is"
+            " the total force?",
+            "a lobster swims at four meters per second for four seconds then four meters per"
+            " second for six seconds, how far does it go?",
+            "a lobster swims at five meters per second and rests for four seconds, how far does"
+            " it go?",
+            "a lobster swims at five meters per second for four seconds twice, how far does it go?",
+            "a lobster swims at five meters per velocity second for two minutes, how far does it"
+            " go?",
+            "a lobster swims at five meters per velocity for two minutes, how far does it go?",
+            "a lobster swims at five meters per velawcitee mi nute for two sec onds, how far"
+            " does it go?",
+            "a lobster swims at five meters per velocity mintue for two seconds, how far does it"
+            " go?",
+        ],
+        ids=[
+            "crabs-and-lobsters",
+            "crabs-and-lobsters-split",
+            "territorial-lobsters",
+            "newtonian-lobsters",
+            "length-then-the-same-rate",
+            "length-then-the-same-rate-mangled",
+            "bare-number-then-the-same-rate",
+            "after-the-same-length",
+            "scene-count-after-a-tens-force",
+            "scene-count-after-a-tens-force-split",
+            "two-legs-at-one-rate",
+            "rests-for",
+            "duration-twice",
+            "per-velocity-second-minutes",
+            "per-velocity-minutes",
+            "per-velocity-minute-seconds",
+            "per-velocity-mangled-unit",
+        ],
+    )
+    def test_round10_rules_abstain_on_neighbouring_phrases(self, challenge):
+        """Second review: a phrase the corpus does not back is left to the LLM."""
+        assert code_parse_challenge(challenge) is None
+
+    @pytest.mark.parametrize(
         "challenge",
         [
             # A subtract chain under any additive cue, not just "combined".

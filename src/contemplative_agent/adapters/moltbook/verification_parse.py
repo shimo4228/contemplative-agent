@@ -301,16 +301,34 @@ _CLAW_NOUN = "claw"
 # Endings of the corpus's unit nouns ("newtons", "nootons", "centimeters").
 _UNIT_TAILS = ("tons", "ters")
 _MASS_UNIT = "kilogram"
-_ACCELERATION_STEM = "acel"
+# Newton's second law as the corpus words it: "accelerates at two METERS PER
+# second", with "what is the force" as the question. The preposition may be
+# merged into the number ("at tw oo").
+_ACCELERATION_RE = re.compile(r"acel[a-z]{2,8}$")
+_LENGTH_UNIT_RE = re.compile(r"m+e*t+e*r")
+_METERS_PER_RE = re.compile(r"m+e*t+e*r+s*per")
 _REMOVAL_ADVERB = "away"
 # Verbs that make "away" a removal ("grabs away twenty two"); "crawls away" is
 # a direction.
 _REMOVAL_VERBS = ("grab", "grabs", "take", "takes", "snatch", "snatches", "steal", "steals")
 _FORCE_FACTORS = ("neuron", "distance", "time", "velocity", "velawcit")
-_HOW_FAR = "howfar"
+# The question stands right after the duration; "for four seconds TWICE, how
+# far" or "then ten meters more" changes the distance.
+_DURATION_THEN_HOW_FAR_RE = re.compile(r"(second|minute|hour)s?\*?(u+m+|uhm|er)*\*?howfar")
+# "... and RESTS for four seconds" is not swimming at the rate.
+_PAUSE_STEMS = ("rest", "stop", "paus", "slow", "halt", "wait", "half")
 _TIME_UNITS = ("second", "minute", "hour")
 # Verbs whose bare number counts repetitions of the first quantity.
-_EVENT_COUNT_VERBS = {"strike", "strikes", "repeated"}
+_STRIKE_VERBS = {"strike", "strikes"}
+_REPEAT_VERB = "repeated"
+# The striker must be the claw already named, right after the force: "newtons
+# and it strikes three", "per strike and strikes seven", "when it strikes and
+# during a dominance fight it strikes four". A striker named anew ("the right
+# claw strikes twelve", "the rival behind it strikes") states its own force.
+_SAME_STRIKER_RE = re.compile(
+    r"n[a-z]{4,8}(((and|when|andwhen)it|perstrikeand)strikes?|whenitstrikes?[a-z]*fightitstrikes?)"
+)
+_NEW_STRIKER_STEMS = ("other", "claw", "lob")
 # What such a number may be followed by: the question, or the thing struck.
 _STRUCK_THING = "shel"
 # Round 10: "... and four LOBSTERS push together, total force?" multiplies the
@@ -322,12 +340,28 @@ _BODY_COUNT_INTRODUCERS = ("and", "are", "but", "by", "for", "if", "of", "these"
 _FOLD_WORDS = {"fold", "folds"}
 # "one claw newton" is a quantity.
 _CLAW_UNIT_RE = re.compile(r"c+l+a+w+n+[eo]+[uw]*t+o+n")
+# "these two" names the operands already given only in a question about them;
+# "and these two newtons" is a quantity.
+_GIVEN_PAIR_RUN_UPS = ("ofthese", "isthese", "ifthese", "multiplythese")
 _FILLER_ATOMS = {"um", "umh", "uhm", "uh", "er", "erm", "hm"}
-# The quantity being multiplied counts lobsters itself ("ten red lobsters").
-_COUNTED_LOBSTERS_RE = re.compile(r"[a-z]{0,8}lobster")
-_RATE_UNIT_RE = re.compile(r"per(second|sec|minute|min|hour|vel)")
-# The corpus also writes "two meters per velocity", naming no time unit.
+# What lobsters multiply: a force ("newtons", "nootons", "neutwons", "neurons")
+# or, once, a pace ("meters per minute and these four lobsters"), named right
+# after the number.
+_MEASURE_UNIT_RE = re.compile(r"n[eouw]{1,4}[tr][wo]{0,2}n(?!ian)|m+e*t+e*r+sper[a-z]*these$")
+_ENDS_A_NUMBER_RE = re.compile(r"n[eouw]{1,4}[tr][wo]{0,2}n|[a-z]{0,6}?m+e*t+e*r|kilogram")
+# The corpus also writes "two meters per velocity", naming no time unit; the
+# duration is then in seconds. Only the phrase that follows there may follow
+# ("velawcitee um for", "velawcite in the sea"): a word in its place may be a
+# mangled unit ("per velocity mintue for").
 _RATE_WITHOUT_UNIT = "vel"
+_DEFAULT_RATE_UNIT = "sec"
+_RATE_UNIT = r"per(second|sec|minute|min|hour|vel[aeow]{1,4}cit[ey]+(?=um|in|for))"
+_RATE_UNIT_RE = re.compile(_RATE_UNIT)
+# The rate's own "per": "meters per", "centimeters per", "cmenters per".
+_RATE_PER_RE = re.compile(r"[a-z]{0,12}?" + _RATE_UNIT)
+# A number the collapse joined over other words ("five meters, then at five").
+_REPEATED_NUMBER_RE = re.compile(r"(.{3,}).*\1$|then|and")
+_LONGEST_PLAIN_NUMBER = 14
 # The noun written twice, the second time mangled: "two lobster lobors".
 _DOUBLED_LOBSTERS_RE = re.compile(r"lobsterlob[a-z]{1,5}s")
 
@@ -487,6 +521,7 @@ _OP_TOKENS = {_collapse_repeats(word): op for word, op in _OP_WORDS.items()}
 # participle in "the molting* claw". Collapsed spellings.
 _SYMBOL_SPLIT_NOUNS = {"claw", "claws"}
 _NOUN_INTRODUCERS = {"the", "other", "ther", "another", "how", "what", "molting"}
+_PHRASE_END = "molting"
 # Collapsed token -> canonical word, for the few rules keyed on the exact
 # verb ("add" imperative vs "more" framing). Collapsed keys are unique
 # across _OP_WORDS ("add" -> "ad", "adds" -> "ads").
@@ -606,6 +641,7 @@ def _atomise(normalized: str) -> list[str]:
     Inside one word ("cla*w", "in*creases", "reduc+ing") the two halves spell
     a known word together; after a word that only introduces a noun phrase
     ("the other* claw", "how* much") no quantity stands on the symbol's left.
+    "after molting * three" is the exception: molting ends a phrase there.
     """
 
     def rejoin(match: re.Match[str]) -> str:
@@ -618,16 +654,19 @@ def _atomise(normalized: str) -> list[str]:
     for index, atom in enumerate(raw):
         if (
             atom in _SYMBOL_OPS
-            and any(_collapse_repeats("".join(atoms[-n:])) in _NOUN_INTRODUCERS for n in (1, 2))
-            and not _number_starts_at(raw, index + 1)
+            and (words := {_collapse_repeats("".join(atoms[-n:])) for n in (1, 2, 3)})
+            & _NOUN_INTRODUCERS
+            and not (_PHRASE_END in words and _quantity_starts_at(raw, index + 1))
         ):
             continue
         atoms.append(atom)
     return atoms
 
 
-def _number_starts_at(atoms: list[str], start: int) -> bool:
-    """Whether the atoms from ``start`` spell a number word ("molting * three")."""
+def _quantity_starts_at(atoms: list[str], start: int) -> bool:
+    """Whether a number follows ("molting * three") that is not "one claw"."""
+    if _collapse_repeats("".join(atoms[start:])).startswith("one" + _CLAW_NOUN):
+        return False
     return any(
         token in _NUMBER_WORDS or token in _COMPOUND_WORDS
         for token in _merge_candidates(atoms, start, len(atoms))
@@ -653,7 +692,7 @@ def code_parse_challenge(challenge_text: str) -> str | None:
         # After the duplicate collapse: the "one claw" between "five newtons"
         # and "five newtons" is what shows they are two quantities.
         events = _drop_determiner_numbers(spoken, atoms)
-        operands = _compose_operands(events)
+        operands = _compose_operands(events, atoms)
         operands = _dedup_operands(_apply_points(operands, events, atoms), events, atoms)
         return _resolve(operands, events, atoms)
     except _Abstain:
@@ -1075,11 +1114,15 @@ def _drop_retracted_numbers(events: list[_Event], atoms: list[str]) -> list[_Eve
 
     Round 10. Twin: "twelf ten oum sorry its fifteen" was accepted on the
     fifteen. The run of number words ending within two atoms of "sorry" goes;
-    numbers further back stay.
+    numbers further back stay. The corrected number must be the next event:
+    "twenty newtons, sorry, AND another claw exerts seven" takes nothing back.
     """
     kept = list(events)
     for index, atom in enumerate(atoms):
         if _collapse_repeats(atom) != "sory":
+            continue
+        later = next((e for e in kept if _event_span(e)[0] > index), None)
+        if not isinstance(later, _NumEvent):
             continue
         edge = index - _POSTFIX_ADJACENCY
         for event in reversed([e for e in kept if _event_span(e)[1] < index]):
@@ -1113,9 +1156,11 @@ def _drop_determiner_numbers(events: list[_Event], atoms: list[str]) -> list[_Ev
     Round 10. "forty nootons with ONE CLAW and thirty five with the other"
     compounded to 41 + 35, and "what is the product of THESE TWO quirky signs"
     multiplied by a third operand. "one" directly before the singular "claw"
-    says which claw; "two" directly after "these" counts the two operands
-    already given ("these three lobsters" counts lobsters, and stays). The
-    "one" of "thirty one claw newtons" is the unit half of the quantity.
+    says which claw; "two" in "of these two" or "multiply these two" counts
+    the operands already given ("these three lobsters" counts lobsters, and
+    stays). The "one" of "thirty one claw newtons" is the unit half of the
+    quantity, and the one after an operation ("loses one claw") is a quantity
+    too.
     """
     kept: list[_Event] = []
     for previous, event in zip([None, *events], events, strict=False):
@@ -1126,16 +1171,29 @@ def _drop_determiner_numbers(events: list[_Event], atoms: list[str]) -> list[_Ev
                 event.value == 1
                 and _noun_after(atoms, event.atom_end, _CLAW_NOUN)
                 and _atom_before(atoms, event.atom_start) != "from"
+                and not _changes_by(previous, event)
                 and not _completes_a_tens_word(previous, event, atoms)
                 and not _CLAW_UNIT_RE.match("".join(atoms[event.atom_end + 1 :]))
             )
+            run_up = _collapse_repeats("".join(atoms[: event.atom_start]))
             counts_the_operands = (
-                event.value == 2 and _atom_before(atoms, event.atom_start) == "these"
+                event.value == 2
+                and run_up.endswith(_GIVEN_PAIR_RUN_UPS)
+                and not _noun_after(atoms, event.atom_end, _COUNT_NOUN)
             )
             if names_a_claw or counts_the_operands:
                 continue
         kept.append(event)
     return kept
+
+
+def _changes_by(previous: _Event | None, event: _NumEvent) -> bool:
+    """Whether an operation word stands directly before the number."""
+    return (
+        isinstance(previous, _OpEvent)
+        and not previous.is_symbol
+        and _event_span(previous)[1] == event.atom_start - 1
+    )
 
 
 def _completes_a_tens_word(previous: _Event | None, event: _NumEvent, atoms: list[str]) -> bool:
@@ -1177,14 +1235,16 @@ def _dedup_numbers(events: list[_Event]) -> list[_Event]:
     return deduped
 
 
-def _compose_operands(events: list[_Event]) -> list[_Operand]:
+def _compose_operands(events: list[_Event], atoms: list[str]) -> list[_Operand]:
     """Fold number events into operands, compounding tens + unit.
 
     A unit word (1-9) merges onto a directly preceding tens word only when no
     other event intervened ("thirty six" -> 36, while "thirty plus five" and
     "thirty and five" stay separate operands). Unmatched prose atoms carry no
     event and therefore never interrupt the compound (``forty antenna plus
-    two`` still reads forty).
+    two`` still reads forty). A measure unit does end the number: "forty
+    newtons while two lobsters" is not 42, and what the two counts is not
+    modeled, so it abstains.
     """
     operands: list[_Operand] = []
     pending: _NumEvent | None = None
@@ -1206,6 +1266,11 @@ def _compose_operands(events: list[_Event]) -> list[_Operand]:
             flush()
             pending = event
         elif pending is not None and 1 <= event.value <= 9 and not interrupted:
+            between = _collapse_repeats(
+                "".join(atoms[pending.atom_end + 1 : event.atom_start]),
+            )
+            if _ENDS_A_NUMBER_RE.match(between):
+                raise _Abstain
             operands.append(
                 _Operand(pending.value + event.value, pending.atom_start, event.atom_end)
             )
@@ -1500,10 +1565,31 @@ def _gap_index(operands: list[_Operand], atom_index: int) -> int | None:
 
 
 def _same_time_unit(text_between: str, text_after: str) -> bool:
-    """Whether no "per <unit>" names another unit than the duration's."""
+    """Whether the rate and the duration name the same time unit, and no other.
+
+    Any unit word in between counts, so "per velocity SECOND for two minutes"
+    disagrees. A rate that names no unit is per second.
+    """
     rates = {match[1][:3] for match in _RATE_UNIT_RE.finditer(text_between)}
+    if _RATE_WITHOUT_UNIT in rates:
+        rates = rates - {_RATE_WITHOUT_UNIT} | {_DEFAULT_RATE_UNIT}
+    rates |= {unit[:3] for unit in _TIME_UNITS if unit in text_between}
     units = {unit[:3] for unit in _TIME_UNITS if text_after.startswith(unit)}
-    return bool(rates) and bool(units) and rates - {_RATE_WITHOUT_UNIT} <= units
+    return bool(units) and rates == units
+
+
+def _is_one_number(operand: _Operand, atoms: list[str]) -> bool:
+    """Whether the operand's atoms spell one number, not two equal ones merged."""
+    spelled = _collapse_repeats("".join(atoms[operand.atom_start : operand.atom_end + 1]))
+    return len(spelled) <= _LONGEST_PLAIN_NUMBER and _REPEATED_NUMBER_RE.search(spelled) is None
+
+
+def _restates_the_rate(left: _Operand, right: _Operand, atoms: list[str]) -> bool:
+    """Whether ``left`` is a bare repeat, not a time or a length of its own."""
+    text = _collapse_repeats("".join(atoms[left.atom_end + 1 : right.atom_start]))
+    return not text.startswith(_TIME_UNITS) and (
+        _LENGTH_UNIT_RE.search(text) is None or _RATE_PER_RE.match(text) is not None
+    )
 
 
 def _distance_travelled(
@@ -1516,16 +1602,28 @@ def _distance_travelled(
     but the rate before it. The obfuscator restates the rate ("at FOUR meters
     per second and swams FOUR for six seconds"), so every operand ahead of the
     time must be that same value; a product symbol in a gap agrees with the
-    reading and any other operation breaks it. Both time units must be the
-    same: "per second for two minutes" needs a conversion this grammar lacks.
+    reading and any other operation breaks it. A restatement repeats a rate:
+    the FIRST number carries the "per" and no later one is a time or a length
+    of its own. Equal numbers merged before this point ("swims five meters,
+    then at five meters per second") are not one quantity and abstain. Both
+    time units must be the same: "per second for two minutes" needs a
+    conversion this grammar lacks.
     """
     rate, duration = operands[0], operands[-1]
+    after_rate = _collapse_repeats("".join(atoms[rate.atom_end + 1 : operands[1].atom_start]))
     text_after = _collapse_repeats("".join(atoms[duration.atom_end + 1 :]))
     text_between = _collapse_repeats("".join(atoms[rate.atom_end + 1 : duration.atom_start]))
     if not (
-        _HOW_FAR in text_after
+        _DURATION_THEN_HOW_FAR_RE.match(text_after)
+        and not any(stem in text_between for stem in _PAUSE_STEMS)
+        and all(_is_one_number(operand, atoms) for operand in operands)
+        and _RATE_PER_RE.match(after_rate)
         and _same_time_unit(text_between, text_after)
         and all(operand.value == rate.value for operand in operands[:-1])
+        and all(
+            _restates_the_rate(left, right, atoms)
+            for left, right in zip(operands[1:], operands[2:], strict=False)
+        )
     ):
         return None
     spelled = _collapse_repeats("".join(atoms[duration.atom_start : duration.atom_end + 1]))
@@ -1612,10 +1710,16 @@ def _removed_outright(atoms: list[str], operand: _Operand) -> bool:
     """Whether a removal verb and "away" stand directly before ``operand``.
 
     Only this pair outranks a "total" cue; every other subtraction against an
-    additive cue still abstains.
+    additive cue still abstains. A split "awa y" leaves its last letter to the
+    number ("y four"), so the operand's first atom is tried as well.
     """
-    run_up = _collapse_repeats("".join(atoms[max(0, operand.atom_start - 6) : operand.atom_start]))
-    return run_up.endswith(tuple(verb + _REMOVAL_ADVERB for verb in _REMOVAL_VERBS))
+    start = operand.atom_start
+    ends = (start, start + 1) if operand.atom_end > start else (start,)
+    removals = tuple(verb + _REMOVAL_ADVERB for verb in _REMOVAL_VERBS)
+    return any(
+        _collapse_repeats("".join(atoms[max(0, start - 6) : end])).endswith(removals)
+        for end in ends
+    )
 
 
 def _asks_for_force_times(atoms: list[str], atom_end: int) -> bool:
@@ -1641,12 +1745,14 @@ def _apply_gap_phrases(
     if len(operands) != 2:
         return filled
     first, second = operands
-    after_first = _collapse_repeats("".join(atoms[first.atom_end + 1 : first.atom_end + 4]))
     in_gap = _collapse_repeats("".join(atoms[first.atom_end + 1 : second.atom_start]))
+    tail = _collapse_repeats("".join(atoms[second.atom_end + 1 :]))
     if (
         filled[0] == {_ADD_CHANGE}
-        and after_first.startswith(_MASS_UNIT)
-        and _ACCELERATION_STEM in in_gap
+        and in_gap.startswith(_MASS_UNIT)
+        and _ACCELERATION_RE.search(in_gap)
+        and _METERS_PER_RE.match(tail)
+        and "force" in tail
     ):
         return [{_MUL}]
     if _SUB not in filled[0] and _asks_for_force_times(atoms, second.atom_end):
@@ -2248,12 +2354,17 @@ def _counts_strikes(atoms: list[str], first: _Operand, second: _Operand) -> bool
     """True for "it strikes four, how much total force?".
 
     The question must follow the bare number: "strikes twelve neurons" states
-    a force, whatever the unit's spelling. "Another claw strikes twelve" may
-    state one too, so a second striker does not count.
+    a force, whatever the unit's spelling. "The right claw strikes twelve" may
+    state one too, so a striker named in between does not count; "the second
+    claw is repeated three" counts whoever is named.
     """
-    if _atom_before(atoms, second.atom_start) not in _EVENT_COUNT_VERBS:
-        return False
-    if "other" in _collapse_repeats("".join(atoms[first.atom_end + 1 : second.atom_start])):
+    verb = _atom_before(atoms, second.atom_start)
+    words = [_collapse_repeats(atom) for atom in atoms[first.atom_end + 1 : second.atom_start]]
+    in_gap = _collapse_repeats("".join(word for word in words if word not in _FILLER_ATOMS))
+    if verb in _STRIKE_VERBS:
+        if not _SAME_STRIKER_RE.fullmatch(in_gap) or any(s in in_gap for s in _NEW_STRIKER_STEMS):
+            return False
+    elif verb != _REPEAT_VERB or "other" in in_gap:
         return False
     rest = [_collapse_repeats(atom) for atom in atoms[second.atom_end + 1 :]]
     text = _collapse_repeats("".join(a for a in rest if a not in _FILLER_ATOMS))
@@ -2266,13 +2377,14 @@ def _counts_bodies(atoms: list[str], operand: _Operand, measured: _Operand) -> b
     "lobsters" arrives in up to three fragments and misspelled by a letter. A
     possessive or compound ("two lobster claws") keeps the singular and does
     not match, except right before a second spelling of the same noun
-    ("two lobster lobors"). ``measured`` is the quantity being multiplied: when
-    it counts lobsters too ("ten lobsters and five lobsters"), the two add.
+    ("two lobster lobors"). ``measured`` is the quantity being multiplied, and
+    lobsters multiply it only when its own unit says it is a force or a pace:
+    "ten crabs and five lobsters" are two counts.
     """
     if _noun_after(atoms, operand.atom_end, _COUNT_NOUN):
         return True
     between = _collapse_repeats("".join(atoms[measured.atom_end + 1 : operand.atom_start]))
-    if _COUNTED_LOBSTERS_RE.match(between):
+    if not _MEASURE_UNIT_RE.match(between):
         return False
     run_up = _collapse_repeats("".join(atoms[max(0, operand.atom_start - 4) : operand.atom_start]))
     if not run_up.endswith(_BODY_COUNT_INTRODUCERS):
