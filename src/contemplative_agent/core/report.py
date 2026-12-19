@@ -88,7 +88,7 @@ def _values_text(e: dict[str, Any]) -> str:
 _UNJUDGED_SELECTION = {
     "fail_open_llm": "no skills given",
     "fail_open_parse": "no skills given",
-    "empty_catalog": "full catalog given",
+    "empty_catalog": "no skills given",
     "no_template": "full catalog given",
     "selector_off": "full catalog given",
     "selector_error": "full catalog given",
