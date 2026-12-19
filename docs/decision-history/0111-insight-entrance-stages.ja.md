@@ -264,6 +264,14 @@ script と SKILL の行を外す。sidecar の欄は記録として残す。凍�
 > （同日付の [ADR-0106](./0106-comment-outcome-recording.ja.md) の注記）、近傍の率は候補について何も言わなかった。
 > この列は 2026-10-24 に JSON のキーが `replied_fraction` に改名されたのに追従しておらず、それ以降どの近傍にも
 > `-` を出していた。表には surprise・段の判定・novelty の verdict・`nearest` が残り、上の 8 回の読みはこれらの列で読む。
+>
+> **注記（2026-12-19、RFC-0071 P1-04.13）**: 抽出前の novelty gate は残す。理由は計算の節約である。
+> 2026-12-18 に止めた 157 群のうち 30 群を、gate を飛ばして流した。新しい skill になったものは 0、既存 skill の
+> 改訂になったものは 21 群（12 本）、naming で止まったものは 9。オーナーは新しい skill だけを「通った」と数え、
+> gate は後の段と重なっていると読んだ。重なっているのは naming の段である。duplicate judge には 1 群も届かず、
+> そちらとの重なりは測れていない。gate は 1 回の run で約 53〜113 分を節約する。30 群で 0 でも、157 群の中に
+> 新しい skill が最大 13 ほど残る余地はある（片側 95%）。読みは
+> [novelty-gate-redundancy-2026-12-19.md](../evidence/rfc-0071/novelty-gate-redundancy-2026-12-19.md)。
 
 ## References
 

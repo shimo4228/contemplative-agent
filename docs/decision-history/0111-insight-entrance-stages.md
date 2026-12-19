@@ -352,6 +352,14 @@ row (P1-01.3) is added when that table exists.
 > `replied_fraction`, which it never followed. The table keeps surprise, stage
 > verdicts, the novelty verdict and `nearest`; the 8-reading plan above reads
 > those columns.
+>
+> **Note (2026-12-19, RFC-0071 P1-04.13)**: the pre-extraction novelty gate stays, and the reason is compute.
+> 30 of the 157 clusters it stopped on 2026-12-18 were sent past it: 0 became a new skill, 21 became revisions of
+> existing skills (12 texts), 9 stopped at naming. The owner counted only new skills as passing, so the gate
+> overlaps what follows. What overlaps is the naming stage: the duplicate judge was never reached, and its overlap
+> is unmeasured. The gate saves about 53 to 113 minutes a run. Zero of 30 leaves room for up to about 13 new skills
+> in the 157 (one-sided 95%). Reading:
+> [novelty-gate-redundancy-2026-12-19.md](../evidence/rfc-0071/novelty-gate-redundancy-2026-12-19.md).
 
 ## References
 
