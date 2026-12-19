@@ -1025,6 +1025,8 @@ def generate_for_api(
     caller: str = "unknown",
     think: bool = False,
     selection_id: str | None = None,
+    selected_skills: tuple[str, ...] | None = None,
+    selection_verdict: str | None = None,
 ) -> GenerationOutput:
     """Generate text for an API publish path (post/comment/reply/title).
 
@@ -1055,6 +1057,9 @@ def generate_for_api(
             can link the comment it becomes back to the selection. Stamped
             here rather than by the caller so the field is set wherever the
             DTO is built, on the failure return as well as the success one.
+        selected_skills: That selection as handed to ``system`` (RFC-0067),
+            stamped the same way; the generation itself does not read it.
+        selection_verdict: How that selection came about (RFC-0067), likewise.
 
     Returns a :class:`GenerationOutput`: ``.text`` is the sanitized published
     output (None on failure / truncation-drop — callers already None-check the
@@ -1078,6 +1083,9 @@ def generate_for_api(
             think=think,
         )
     )
-    if out is None:
-        return GenerationOutput(text=None, selection_id=selection_id)
-    return replace(out, selection_id=selection_id)
+    return replace(
+        out if out is not None else GenerationOutput(text=None),
+        selection_id=selection_id,
+        selected_skills=selected_skills,
+        selection_verdict=selection_verdict,
+    )

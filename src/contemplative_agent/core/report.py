@@ -8,9 +8,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from ._io import write_restricted
+from ._io import strip_to_printable, write_restricted
 from .episode_log import EpisodeLog
 from .episode_render import safe_peer_name
+from .selection_window import _NAME_MAX_CHARS
 from .takedown import WITHDRAWN, Suppressions, load_suppressions
 
 logger = logging.getLogger(__name__)
@@ -35,6 +36,7 @@ def _base_entry(entry: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
         "content": data.get("content", ""),
         "internal_note": data.get("internal_note", ""),
         "thinking": data.get("thinking") or "",
+        **_selection_fields(data),
     }
 
 
@@ -78,6 +80,57 @@ def _values_text(e: dict[str, Any]) -> str:
     if commit:
         parts.append(f"code={str(commit)[:12]}")
     return " ".join(parts)
+
+
+# What the generation got when the selector did not judge (RFC-0067). A failed
+# pass-1 injects no skills block; the other four fall back to the full corpus
+# (``skill_selection.observe_skill_selection_recorded``).
+_UNJUDGED_SELECTION = {
+    "fail_open_llm": "no skills given",
+    "fail_open_parse": "no skills given",
+    "empty_catalog": "full catalog given",
+    "no_template": "full catalog given",
+    "selector_off": "full catalog given",
+    "selector_error": "full catalog given",
+}
+
+# Keys ``skill_selection.selection_episode_fields`` puts on the episode.
+_SELECTION_KEYS = ("selection_id", "selection_verdict", "selected_skills")
+
+
+def _selection_fields(data: dict[str, Any]) -> dict[str, Any]:
+    """The episode's selection keys; empty when it was written before they existed."""
+    return {key: data[key] for key in _SELECTION_KEYS if key in data}
+
+
+def _skills_text(e: dict[str, Any]) -> str:
+    """The names of the skills given to this generation, or why there are none.
+
+    "" only for an episode written before RFC-0067: such a row gets no line at
+    all. Every sync re-renders every public report, so a "not recorded" line
+    would rewrite all the reports already published; the older rows' names are
+    in ``pipeline/instrument-logs/comment-skills.jsonl`` instead.
+    """
+    if "selection_verdict" not in e:
+        return ""
+    verdict = e["selection_verdict"]
+    if verdict == "judged":
+        names = e.get("selected_skills")
+        if not isinstance(names, list):
+            return "(not recorded)"
+        shown = [strip_to_printable(n, _NAME_MAX_CHARS) for n in names if isinstance(n, str)]
+        return defang_urls(", ".join(shown)) if shown else "(none)"
+    given = _UNJUDGED_SELECTION.get(verdict) if isinstance(verdict, str) else None
+    return f"(no selection: {verdict}; {given})" if given else "(not recorded)"
+
+
+def _provenance_lines(e: dict[str, Any]) -> list[str]:
+    """What the generation ran under: value-layer digests, then the skills given."""
+    lines: list[str] = []
+    for label, text in (("Values", _values_text(e)), ("Skills", _skills_text(e))):
+        if text:
+            lines += [f"**{label}:** {text}", ""]
+    return lines
 
 
 def _merge_session_meta(meta: dict[str, Any], data: dict[str, Any]) -> None:
@@ -277,9 +330,7 @@ def _entry_lines(
         f"· with {counterparty} · post {post8}… · relevance {rel or '—'}",
         "",
     ]
-    values = _values_text(e)
-    if values:
-        lines += [f"**Values:** {values}", ""]
+    lines += _provenance_lines(e)
     if e.get("title"):
         lines += [f"**Title:** {defang_urls(str(e['title']))}", ""]
     if e.get("submolt"):

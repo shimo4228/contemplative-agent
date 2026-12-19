@@ -47,6 +47,7 @@ from ...core.skill_selection import (
     PUBLISH_FAILURE_PARENT_REJECTED,
     PUBLISH_FAILURE_RATE_LIMITED,
     record_publish_outcome,
+    selection_episode_fields,
 )
 from . import relevance_cache, reply_order
 from .client import MoltbookClient
@@ -1133,6 +1134,7 @@ class ReplyHandler:
                     "relevance_p_top": (
                         round(relevance_p_top, 4) if relevance_p_top is not None else None
                     ),
+                    **selection_episode_fields(generated),
                 },
             )
             ctx.memory.record_interaction(

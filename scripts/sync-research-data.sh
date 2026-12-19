@@ -537,6 +537,9 @@ MOLTBOOK_HOME="$MOLTBOOK_HOME" python3 \
 # and mirrored with --delete, so a day the renderer did not produce cannot
 # leave an older copy behind. Fail closed: no renderer, a failed render, or any
 # file still holding a "**Context:**" line stops the sync before `git add`.
+# Rows whose episode carries the skill selection (RFC-0067) print it as one
+# "**Skills:**" line, names only; older rows print none, so a re-render leaves
+# the reports already published byte-identical.
 # Past copies stay in git history, Zenodo v1.0.0 and Software Heritage; the
 # owner chose to stop publishing from the day this was noticed, not to chase them.
 PUBLIC_REPORTS_TMP="$(mktemp -d)"
@@ -662,6 +665,14 @@ fi
 #   observed comment is counted: no publish-row join, no min_age_days cut)
 #   with week_end and by_outcome (replied / no_reply). Reply rows are not read;
 #   no comment / post / reply id, body or session id.
+# - pipeline/instrument-logs/comment-skills.jsonl: one row per published
+#   comment or reply of ours since 2026-09-09 (the publish rows of
+#   logs/skill-selection-*.jsonl joined to their selection by selection_id)
+#   with ts, comment_id, selection_id, skills (catalog names; null when the
+#   selector did not judge) and skill_count. It is how the skills behind a row
+#   of a report published before the reports carried a Skills line are looked up;
+#   those reports are not rewritten. No parent comment id, verdict, rejected
+#   name, catalog list, prompt, output or session id.
 if ! python3 -I "$SCRIPT_DIR/constitution_shadow_projection.py" \
         --log "$MOLTBOOK_HOME/logs/constitution-shadow.jsonl" \
         --out "$DATA_REPO/pipeline/instrument-logs/constitution-shadow.jsonl"; then
@@ -681,6 +692,11 @@ if ! python3 -I "$SCRIPT_DIR/comment_outcomes_weekly_projection.py" \
         --log "$MOLTBOOK_HOME/logs/comment-outcomes.jsonl" \
         --out "$DATA_REPO/pipeline/instrument-logs/comment-outcomes-weekly.jsonl"; then
     echo "WARNING: comment_outcomes_weekly_projection.py failed; pipeline/instrument-logs/comment-outcomes-weekly.jsonl not regenerated" >&2
+fi
+if ! python3 -I "$SCRIPT_DIR/comment_skills_projection.py" \
+        --log-dir "$MOLTBOOK_HOME/logs" \
+        --out "$DATA_REPO/pipeline/instrument-logs/comment-skills.jsonl"; then
+    echo "WARNING: comment_skills_projection.py failed; pipeline/instrument-logs/comment-skills.jsonl not regenerated" >&2
 fi
 
 # pipeline/regimes.json is the apparatus boundary table (P3-02.1). Its source

@@ -223,3 +223,31 @@ selections chose it in the 90 days ending on the selection log's newest day (`se
 and last day), counted like `skill-selection-weekly.jsonl`: only names in the catalog shown to the model count. A
 skill no selection chose is 0; null means no selection log was available.
 ----- end block 6 -----
+
+## 7. Skills behind each comment: the report line and `pipeline/instrument-logs/comment-skills.jsonl` (P2-05.9)
+
+In §2 Composition, "Pipeline instruments (`pipeline/`)": add the row below to the table after the
+`instrument-logs/comment-outcomes-weekly.jsonl` row, and the paragraphs after the block 6 paragraphs. The column
+list is the header of `scripts/comment_skills_projection.py`; when that header changes, this block changes with it.
+
+----- begin block 7 -----
+| `instrument-logs/comment-skills.jsonl` | `scripts/comment_skills_projection.py`, at every sync: one row per comment or reply the agent published since 2026-09-09, from `logs/skill-selection-*.jsonl`, allowlisted columns only, sorted by `ts` | ADR-0076, ADR-0081; P2-05.9 | readers; joins a comment-report row on the time in its heading | — (record) |
+
+**The `**Skills:**` line in `reports/comment-reports/`.** Before writing, the agent chooses which of its skills to
+load. From the first session that recorded the choice with the utterance, each comment, reply and self-post carries one
+line naming them: the names, `(none)` when the selector judged that none applies, or `(no selection: <reason>; no
+skills given)` / `(no selection: <reason>; full catalog given)` when it did not judge. A row without the line was
+written before the choice was recorded there; the line's absence says nothing about the skills used. Reports already
+published are not rewritten.
+
+**What `pipeline/instrument-logs/comment-skills.jsonl` holds.** One row per published, verified comment or reply of
+the agent's own. `ts`: when it was published, equal to the second to the time in the comment report's heading (the
+report shows the post id, not the comment id). `comment_id`: the platform's id of the agent's comment.
+`selection_id`: the id of the choice. `skills`: the names chosen, as in the `name:` of the skill files
+(`pipeline/skill-names.json` maps them to files, retired ones included); an empty list means the selector judged that
+none applies, null that it did not judge. `skill_count`: how many. The table starts on 2026-09-09, when the log began
+to link a choice to the comment it became; earlier comments, and self-posts before their reports carried the line,
+cannot be looked up.
+**What it does not hold.** Any text, the post or the comment being answered, any other agent's id or name, the names
+the model returned that are not skills, the reason a choice failed, the catalog lists, prompts, outputs or session ids.
+----- end block 7 -----

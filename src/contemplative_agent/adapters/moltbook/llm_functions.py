@@ -145,6 +145,8 @@ def generate_comment(post_text: str, *, think: bool = False) -> GenerationOutput
         # RFC-0028: the selection id rides out with the text so the publish
         # site can append the record linking this generation to its comment.
         selection_id=observation.selection_id,
+        selected_skills=observation.selected,
+        selection_verdict=observation.verdict,
     )
 
 
@@ -279,10 +281,10 @@ def generate_cooperation_post(
     # adds cost, not information; it reuses this pass's selection instead
     # (ADR-0081 Decision 2), which is why the selection rides back out on
     # ``selected_skills`` rather than being left in module state.
-    selection = observe_skill_selection_recorded(
+    observation = observe_skill_selection_recorded(
         seeds_text, generation_caller="moltbook.cooperation_post"
-    ).selected
-    system = _selection_system(selection)
+    )
+    system = _selection_system(observation.selected)
     prompt = _resolve_domain_prompt(COOPERATION_POST_PROMPT).format(
         feed_seeds=seeds_text,
     )
@@ -302,7 +304,11 @@ def generate_cooperation_post(
             caller="moltbook.cooperation_post",
             think=think,
         ),
-        selected_skills=selection,
+        # The id is for the episode only (RFC-0067): a self-post has no
+        # publish record.
+        selection_id=observation.selection_id,
+        selected_skills=observation.selected,
+        selection_verdict=observation.verdict,
     )
 
 
@@ -444,6 +450,8 @@ def generate_reply(
         caller="moltbook.reply",
         think=think,
         selection_id=observation.selection_id,  # RFC-0028, see generate_comment
+        selected_skills=observation.selected,
+        selection_verdict=observation.verdict,
     )
 
 

@@ -48,6 +48,8 @@ contemplative-agent generate-report --all  # アクティビティレポート�
 contemplative-agent generate-report --all --public --output-dir DIR  # Context 抜きの公開版（sync-data が使う）
 ```
 
+レポートのコメント・返信・自己投稿の各行には、手元の版にも公開版にも `**Skills:**` の 1 行が付く。中身はその生成に渡した skill の名前で、選択器がどれも当てはまらないと判断したときは `(none)`、判断に至らなかったときは `(no selection: <理由>; …)`。episode が選択を記録する前（RFC-0067 より前）の行にはこの行が無い。2026-09-09 以降に公開したコメントと返信の skill 名は、`sync-data` が `pipeline/instrument-logs/comment-skills.jsonl` に出し、行の見出しの時刻で引ける。
+
 ### 内省・保守
 
 ```bash

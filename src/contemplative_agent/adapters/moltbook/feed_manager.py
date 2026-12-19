@@ -5,9 +5,10 @@ from __future__ import annotations
 import logging
 import random
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from typing import Any
 
 from ...core._io import log_safe_identifier
 from ...core.config import VALID_ID_PATTERN
@@ -21,6 +22,7 @@ from ...core.skill_selection import (
     PUBLISH_PUBLISHED,
     PUBLISH_UNVERIFIED,
     record_publish_outcome,
+    selection_episode_fields,
 )
 from . import feed_order, relevance_cache
 from .client import MoltbookClient, MoltbookClientError
@@ -649,6 +651,7 @@ class FeedManager:
             client,
             scheduler,
             selection_id=generated.selection_id,
+            selection_fields=selection_episode_fields(generated),
         )
         return feed_order.REASON_COMMENTED if posted else feed_order.REASON_DECLINED_DOWNSTREAM
 
@@ -999,6 +1002,7 @@ class FeedManager:
         scheduler: Scheduler,
         *,
         selection_id: str | None = None,
+        selection_fields: Mapping[str, Any],
     ) -> bool:
         """Post the comment, record it in memory/episodes, and pace.
 
@@ -1016,7 +1020,8 @@ class FeedManager:
         ran under (RFC-0028). Every exit below records an outcome for it —
         published with an id, published with no usable id, unverified, or
         failed — so the reading can tell those four apart instead of reading
-        the last three as one silence.
+        the last three as one silence. ``selection_fields``
+        (``selection_episode_fields``) go onto the episode as they are.
         """
         ctx = self._ctx
         posted = False
@@ -1103,6 +1108,7 @@ class FeedManager:
                     "target_agent_id": agent_id,
                     "internal_note": note,
                     "thinking": thinking,
+                    **selection_fields,
                 },
             )
             ctx.memory.record_interaction(

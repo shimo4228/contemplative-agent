@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime, timezone
 from typing import Any
 
@@ -16,6 +16,7 @@ from ...core.domain import DomainConfig
 from ...core.llm import circuit_reading
 from ...core.memory import content_hash as body_hash
 from ...core.scheduler import Scheduler
+from ...core.skill_selection import selection_episode_fields
 from .client import MoltbookClient, envelope_ok
 from .content import ContentManager
 from .dedup import is_test_content
@@ -236,6 +237,7 @@ class PostPipeline:
             draft_summary=draft_summary,
             content_hash=content_hash,
             thinking=generated.thinking,
+            selection_fields=selection_episode_fields(generated),
         )
 
     def _seed_candidates(self, posts: list[dict]) -> list[dict]:
@@ -496,12 +498,15 @@ class PostPipeline:
         draft_summary: str,
         content_hash: str,
         thinking: str | None = None,
+        selection_fields: Mapping[str, Any] | None = None,
     ) -> None:
         """POST the content and record it in episodes / memory / NoveltyGate.
 
         ``thinking`` is the reasoning trace (None unless generated with
         ``think=True``); recorded on the episode alongside ``internal_note``
         for later inspection (comment report), never published.
+        ``selection_fields`` (``selection_episode_fields``) go onto the episode
+        as they are; the comment report prints the skill names from them.
         """
         ctx = self._ctx
         with client_error_guard("post dynamic content", on_rate_limited=ctx.set_rate_limited):
@@ -572,6 +577,7 @@ class PostPipeline:
                     "title": title,
                     "internal_note": note,
                     "thinking": thinking,
+                    **(selection_fields or {}),
                 },
             )
 

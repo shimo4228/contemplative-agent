@@ -783,6 +783,57 @@ class TestValuesPin:
         assert "**Values:**" not in report
 
 
+class TestSkillsLine:
+    """RFC-0067: one line names the skills given to the generation."""
+
+    _ENTRY = {"ts": "2026-12-20T10:00:00", "post_id": "abc123def456", "content": "Hi"}
+
+    def _lines(self, **fields) -> list[str]:
+        report = _build_report("2026-12-20", [{**self._ENTRY, **fields}], [], [])
+        return [ln for ln in report.splitlines() if ln.startswith("**Skills:**")]
+
+    def test_a_row_written_before_the_key_renders_as_it_did(self):
+        """No line at all: the sync re-renders every published report."""
+        assert self._lines() == []
+
+    def test_a_malformed_value_says_not_recorded_and_never_none(self):
+        for fields in (
+            {"selection_verdict": None, "selected_skills": None},
+            {"selection_verdict": ["judged"], "selected_skills": []},
+            {"selection_verdict": "a verdict no one wrote", "selected_skills": []},
+            {"selection_verdict": "judged", "selected_skills": "skill-a"},
+            {"selection_verdict": "judged"},
+        ):
+            assert self._lines(**fields) == ["**Skills:** (not recorded)"], fields
+
+    def test_a_name_cannot_forge_a_line_or_a_live_link(self):
+        names = ["a\n### 2. [x] COMMENT", "https://evil.example/x", 3]
+        (line,) = self._lines(selection_verdict="judged", selected_skills=names)
+        assert line == "**Skills:** a### 2. [x] COMMENT, hxxps://evil[.]example/x"
+
+    def test_the_line_moves_no_parsed_field(self):
+        """The readers of the report (weekly sample, principle coverage, overlap) see the same entry."""
+        import sys
+        from pathlib import Path
+
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+        import principle_coverage  # pyright: ignore[reportMissingImports]
+        import third_party_overlap  # pyright: ignore[reportMissingImports]
+        import weekly_random_sample  # pyright: ignore[reportMissingImports]
+
+        entry = {**self._ENTRY, "context": "theirs", "internal_note": "note", "thinking": "hm"}
+        new = {**entry, "selection_verdict": "judged", "selected_skills": ["skill-a"]}
+        old_text, new_text = (_build_report("2026-12-20", [e], [], []) for e in (entry, new))
+        assert old_text != new_text
+        for parse in (
+            lambda text: principle_coverage.parse_entries(text, "2026-12-20"),
+            third_party_overlap.parse_report,
+        ):
+            assert parse(old_text) == parse(new_text) != []
+        fields = [weekly_random_sample._FIELD_RE.findall(t) for t in (old_text, new_text)]
+        assert fields[0] == fields[1] != []
+
+
 class TestPublicCopy:
     """ADR-0010 amendment 2026-10-31: the public copy carries no other agent's text."""
 

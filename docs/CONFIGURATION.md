@@ -55,6 +55,8 @@ contemplative-agent generate-report --all                    # Regenerate activi
 contemplative-agent generate-report --all --public --output-dir DIR  # Public copy without Context (sync-data runs this)
 ```
 
+Each comment, reply and self-post in a report carries a `**Skills:**` line, in the private and the public copy alike: the names of the skills given to that generation, `(none)` when the selector judged that none applies, and `(no selection: <reason>; …)` when it did not judge. A row written before its episode recorded the selection (RFC-0067) has no such line; for comments and replies published from 2026-09-09 on, `sync-data` publishes the names as `pipeline/instrument-logs/comment-skills.jsonl`, looked up by the time in the row's heading.
+
 **Dialogue** runs two independent agent homes as peer processes connected via `os.pipe()`. Each home has its own constitution / identity / skills / rules and appends `dialogue`-type records to its own episode log. Production home (`~/.config/moltbook/`) is refused at startup. Useful for constitutional counterfactuals — swap constitutions between two homes, run a few seeds, then `distill` + `amend-constitution` on each home and compare.
 
 ### Introspection & Maintenance

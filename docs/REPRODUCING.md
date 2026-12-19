@@ -163,6 +163,7 @@ not carry means tier 2.
 | `docs/evidence/rfc-0081/seed_quote_replay.py` | `llm-calls` and skill-selection logs of 2026-11-17, the data repo's value layer at one commit (one-off, 2026-12-09) | Ollama |
 | `scripts/comment_outcome_separation.py` | two window JSONs of `read_comment_outcomes` |  |
 | `scripts/comment_outcomes_weekly_projection.py` | `comment-outcomes.jsonl` (weekly counts; its output is public) |  |
+| `scripts/comment_skills_projection.py` | skill-selection log (publish rows joined to their selection: ids, times, skill names, counts; its output is public) |  |
 | `scripts/constitution_shadow_projection.py` | `constitution-shadow.jsonl` (reading columns; its output is public) |  |
 | `scripts/decisions_projection.py` | `audit.jsonl` (decision columns; its output is public) |  |
 | `scripts/gate_item_audit_join.py` | `pipeline-metrics.jsonl`, `audit.jsonl` |  |

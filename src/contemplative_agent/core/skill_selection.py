@@ -53,6 +53,7 @@ from ._io import (
 )
 from .config import is_valid_id
 from .llm import (
+    GenerationOutput,
     circuit_shield,
     estimate_input_tokens,
     generate,
@@ -356,7 +357,12 @@ PUBLISH_FAILURE_REASONS = frozenset(
 PUBLISH_DECLINED = "declined"
 
 
+VERDICT_JUDGED = "judged"
 FAIL_OPEN_VERDICTS = frozenset({"fail_open_llm", "fail_open_parse"})
+# The two outcomes that leave no selection row, so they are named only on the
+# observation (and through it on the activity episode, RFC-0067).
+VERDICT_SELECTOR_OFF = "selector_off"
+VERDICT_SELECTOR_ERROR = "selector_error"
 FAIL_OPEN_LANDING_NO_SKILLS = "no_skills_block"
 
 
@@ -373,10 +379,38 @@ class SelectionObservation:
 
     ``selected`` keeps the meaning ``shadow_observe_skill_selection`` has
     always had: names to inject, or ``None`` for full injection.
+
+    ``verdict`` is the recorded row's reason code, or ``selector_off`` /
+    ``selector_error`` when no row was recorded. It is what separates a
+    judged-empty selection from a failed pass-1: both inject nothing.
     """
 
     selected: tuple[str, ...] | None
     selection_id: str | None
+    verdict: str | None = None
+
+
+def selection_episode_fields(generated: GenerationOutput) -> dict[str, Any]:
+    """The selection keys of a comment / reply / post activity episode (RFC-0067).
+
+    ``selected_skills`` is the list of names handed to the generation, only
+    when the selector judged (``[]`` = it judged that none applies). On every
+    other verdict it is ``None``, never ``[]``, and ``selection_verdict`` says
+    what happened instead: ``fail_open_*`` generated with no skills block, the
+    rest with the full corpus.
+
+    Built after the utterance is live, so a value of the wrong type becomes
+    ``None`` rather than an unserializable episode: an instrument must not cost
+    the record of the action it observes.
+    """
+    selection_id, verdict = generated.selection_id, generated.selection_verdict
+    selected = generated.selected_skills
+    judged = verdict == VERDICT_JUDGED and isinstance(selected, tuple)
+    return {
+        "selection_id": selection_id if isinstance(selection_id, str) else None,
+        "selection_verdict": verdict if isinstance(verdict, str) else None,
+        "selected_skills": [str(name) for name in selected or ()] if judged else None,
+    }
 
 
 def _recorded_http_status(value: object) -> int | None:
@@ -649,7 +683,7 @@ def observe_skill_selection_recorded(
     hands back to :func:`record_publish_outcome`.
     """
     if _audit_dir is None:
-        return SelectionObservation(selected=None, selection_id=None)
+        return SelectionObservation(selected=None, selection_id=None, verdict=VERDICT_SELECTOR_OFF)
     selection_id = uuid.uuid4().hex
     try:
         catalog = load_skill_catalog(_skills_dir)
@@ -696,7 +730,7 @@ def observe_skill_selection_recorded(
                     **_b64_fields("output", None),
                 }
             )
-            return SelectionObservation(selected=None, selection_id=selection_id)
+            return SelectionObservation(selected=None, selection_id=selection_id, verdict=verdict)
 
         if not catalog:
             return _abstain("empty_catalog", 0)
@@ -708,7 +742,7 @@ def observe_skill_selection_recorded(
         # the abstains before it (empty catalog, no template) still return
         # None. The rollout flag that used to co-gate this retired on
         # 2026-08-08.
-        enforced = result.verdict == "judged"
+        enforced = result.verdict == VERDICT_JUDGED
         # P1-07.8 (D-P1-07-2 A): a pass-1 that failed open lands on NO skills
         # block, not on "full injection". The full corpus (53 skills, ~34k
         # estimated tokens) no longer fits the 32k window, so the old landing
@@ -748,6 +782,7 @@ def observe_skill_selection_recorded(
         return SelectionObservation(
             selected=() if landing else (result.selected if enforced else None),
             selection_id=selection_id,
+            verdict=result.verdict,
         )
     except Exception as exc:
         logger.warning(
@@ -757,4 +792,6 @@ def observe_skill_selection_recorded(
         # No id either: the failure may have preceded the record, and a
         # publish record pointing at a selection that was never logged is
         # worse than no link at all.
-        return SelectionObservation(selected=None, selection_id=None)
+        return SelectionObservation(
+            selected=None, selection_id=None, verdict=VERDICT_SELECTOR_ERROR
+        )
