@@ -41,6 +41,10 @@ How it counts:
   bundle (all readings kept for the range, the side test needs two different
   sessions); targets with more than one digest; digests under more than one
   target; reply-order p_top that disagrees with the session's relevance reading.
+- Rows since the RFC-0082 repair: a P(top) reused across sessions writes no
+  relevance row, and its reply-order row carries ``cached_judged_at``. Such rows
+  show up under "p_top and no relevance reading in the same session", so a
+  window reaching past the repair reads fewer sessions per bundle by design.
 - ``--trace PREFIX`` prints every row whose target id starts with PREFIX, with
   ``file:line``.
 """

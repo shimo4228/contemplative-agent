@@ -9,7 +9,8 @@ A reply cycle runs in two stages (RFC-0075 S57), on each of its three routes
    the per-thread cap (``THREAD_REPLY_CAP_24H``) label it without a model
    call, and the rest are read by the score4 gate on the comment's text, cut
    at ``relevance_score4`` — the feed's question and cut, no threshold of its
-   own;
+   own. An answer is kept across sessions (``relevance_cache``, RFC-0082), so
+   the same text under the same judge is read once;
 2. replying — the candidates at or above the cut, highest P(top) first, each
    through ``_process_reply`` as before, until the session's share of the
    day's engagement target is spent (``SessionContext.session_quota_reached``,
@@ -35,7 +36,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
 
-from ...core._io import log_safe_identifier, sha256_text
+from ...core._io import log_safe_identifier
 from ...core.comment_outcomes import ObservedComment, record_comment_outcomes
 from ...core.config import VALID_ID_PATTERN
 from ...core.domain import DomainConfig
@@ -47,7 +48,7 @@ from ...core.skill_selection import (
     PUBLISH_FAILURE_RATE_LIMITED,
     record_publish_outcome,
 )
-from . import reply_order
+from . import relevance_cache, reply_order
 from .client import MoltbookClient
 from .dedup import is_promotional
 from .llm_functions import generate_internal_note, generate_reply
@@ -291,6 +292,9 @@ class _ReplyCycle:
         self.candidates: list[_ReplyCandidate] = []
         self.reasons: list[str | None] = []
         self.p_tops: list[float | None] = []
+        # When an earlier session read the P(top), if it came from the
+        # cross-session cache.
+        self.cached_judged_ats: list[str | None] = []
         # Indexes of the candidates the gate passed, in arrival order.
         self.passed: list[int] = []
         # Indexes whose publish the platform refused with a 429
@@ -311,6 +315,7 @@ class _ReplyCycle:
         self.candidates.append(candidate)
         self.reasons.append(None)
         self.p_tops.append(None)
+        self.cached_judged_ats.append(None)
         return len(self.candidates) - 1
 
 
@@ -344,11 +349,11 @@ class ReplyHandler:
         # entry point, never across cycles.
         self._scanned_posts: set[str] = set()
         # Answered score4 readings of reply candidates, keyed on the reply key
-        # and the digest of the text read: one reading per comment per session.
-        # A comment the gate closed stays in its tree and is gathered again
-        # every cycle, so without this it would be read again every cycle.
-        # Never persisted: the cross-session relevance cache keeps one writer,
-        # the feed (``feed_manager.read_relevance_gate``), and holds posts.
+        # and the digest of the text read: one reading per comment per session,
+        # also while the cross-session cache is off. A comment the gate closed
+        # stays in its tree and is gathered again every cycle, so without this
+        # it would be read again every cycle. ``_score`` asks this first, then
+        # the cache's reply section (RFC-0082), then the model.
         self._readings: dict[tuple[str, str], RecordedReading] = {}
 
     def _stop_reason(
@@ -472,6 +477,7 @@ class ReplyHandler:
             return
         reading = self._score(candidate)
         cycle.p_tops[index] = reading.p_top
+        cycle.cached_judged_ats[index] = reading.cached_at
         outcome = reading.outcome
         target = log_safe_identifier(candidate.target_id)
         if outcome.enforce_gate is None:
@@ -501,19 +507,43 @@ class ReplyHandler:
         cycle.passed.append(index)
 
     def _score(self, candidate: _ReplyCandidate) -> RecordedReading:
-        """The score4 reading of the counterparty's comment text, once per session.
+        """The score4 reading of the counterparty's comment text, read once (RFC-0082).
 
         The feed's question and cut (``feed_manager.read_relevance_gate``),
         asked of the comment instead of a post, through the same recorder
         (``source: "reply"``, the row's ``post_id`` holding ``target_id``).
-        The memo keeps the decision half and cuts it at today's threshold, as
-        the cross-session cache does for the feed.
+        The session memo and then the cross-session cache's reply section
+        answer a text already read: both keep the decision half and it is cut
+        at today's threshold, no model is asked and no relevance row written.
+        ``cached_at`` is set on every reading that came from the cache, the
+        memo's later sights of it included.
         """
         threshold = self._domain.relevance_threshold_score4
-        key = (candidate.reply_key, sha256_text(candidate.their_content))
+        content_sha = relevance_cache.content_sha256(candidate.their_content)
+        key = (candidate.reply_key, content_sha)
         memo = self._readings.get(key)
         if memo is not None and memo.decision is not None:
-            return RecordedReading(resolve_enforce(memo.decision, threshold), memo.decision)
+            return RecordedReading(
+                resolve_enforce(memo.decision, threshold), memo.decision, memo.cached_at
+            )
+        # The id is platform-authored and becomes a key of the store, which
+        # holds no external text: one that is not id-shaped stays session-only.
+        pin = (
+            relevance_cache.relevance_pin() if VALID_ID_PATTERN.match(candidate.target_id) else None
+        )
+        cached = relevance_cache.lookup(candidate.target_id, content_sha, pin, source=SOURCE_REPLY)
+        if cached is not None:
+            reading = RecordedReading(
+                resolve_enforce(cached.decision, threshold), cached.decision, cached.judged_at
+            )
+            logger.info(
+                "Reply target %s relevance_cached (judged %s), reusing P(top) %s",
+                log_safe_identifier(candidate.target_id),
+                cached.judged_at,
+                _fmt_p(reading.p_top),
+            )
+            self._readings[key] = reading
+            return reading
         reading = enforce_and_record(
             candidate.target_id,
             candidate.their_content,
@@ -523,6 +553,9 @@ class ReplyHandler:
         # p_top is set only on an ``answered`` read: the one kind kept.
         if reading.p_top is not None:
             self._readings[key] = reading
+            relevance_cache.remember(
+                candidate.target_id, content_sha, pin, reading.decision, source=SOURCE_REPLY
+            )
         return reading
 
     def _thread_capped(self, candidate: _ReplyCandidate) -> bool:
@@ -612,6 +645,7 @@ class ReplyHandler:
                     p_top=cycle.p_tops[index],
                     rank=rank.get(index),
                     reason=reason,
+                    cached_judged_at=cycle.cached_judged_ats[index],
                 )
             )
         reply_order.record_cycle(rows, self._domain.relevance_threshold_score4)

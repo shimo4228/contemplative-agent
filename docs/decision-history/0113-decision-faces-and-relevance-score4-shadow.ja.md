@@ -11,6 +11,8 @@ accepted（追補 2026-10-07、2026-10-09、2026-10-17、2026-10-24）— partia
 > **注記（2026-11-21、RFC-0075 S57）**: 返信の cycle が gate の 3 つ目の呼び手になった（`source: "reply"`）。相手のコメントを同じ score4 の問いで読み、同じ `relevance_score4` で切り、それ以上のものにだけ P(top) の高い順に、同じ相手 × 同じ post へは 24 時間で 2 回まで、cross-session の cache を使わずに返信する。各候補の順位と閉じた理由コードは `logs/reply-order-{date}.jsonl`（`adapters/moltbook/reply_order.py`）に残る。
 >
 > **注記（2026-11-28、RFC-0075 S60）**: gate の切り値と読み手は変わらない。変わったのは、gate を通った候補のうち 1 回の session が何件に話すか。各 session は 1 日 50 件（コメントと返信の合計、`DAILY_ENGAGEMENT_TARGET`、`adapters/moltbook/session_quota.py`）の目安から自分の分を 1 つ決め、返信、次に feed の順で使い、それを超えた通過候補は両方の順序ログに `not_reached_session_quota` で残る。返信の episode は選ばれたときの `relevance_p_top` を持つようになった。
+>
+> **注記（2026-12-19、RFC-0082）**: 2 つ以上の session で読まれたコメント 3,019 件のうち 173 件の判定が切り値をまたいで反転していた（[読み](../evidence/rfc-0082/reply-score-flips-2026-12-16.md)）ので、返信の cycle の answered な読みも `relevance_cache.json` の中の feed とは別の区画（`reply_entries`、鍵はコメントの id、digest・pin・14 日は同じ）に入れ、store の書き手は feed だけという約束を意図して終えた。再利用は relevance の行を書かず、`logs/reply-order-{date}.jsonl` の行の `cached_judged_at` で示し、種の選択は書かないままにした。
 
 ## Date
 

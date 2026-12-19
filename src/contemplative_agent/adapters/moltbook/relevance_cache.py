@@ -1,5 +1,9 @@
 """Relevance readings remembered across sessions (RFC-0046 S38 / ADR-0113 note 2026-10-04).
 
+Two sources keep readings here, each in its own section of one store: the
+feed's posts, and the reply cycle's comments (RFC-0082). The rest of this
+docstring says "post" for either.
+
 The RFC-0032 memo (``FeedManager._judged_posts``) lives one session. A post
 the gate drops is never marked commented, so it stays in the feed and was
 scored again in every later session: after enforce, 82 of 502 posts were
@@ -7,10 +11,12 @@ scored in a median of 9 sessions (max 21), and 6 flipped their gate verdict —
 the temperature-0 logprobs read does not reproduce bit-for-bit, and near the
 cut a dropped post later passed. The owner's ruling (RFC-0032, restated at the
 RFC-0046 face gate 2026-10-04): re-judging the same post is a bug, not an
-observation.
+observation. The reply cycle had the same gap: 173 of the 3,019 comments read in
+two or more sessions flipped (docs/evidence/rfc-0082/).
 
-**Key.** ``post_id`` + ``content_sha256`` (sha256 of the text the judgment
-read — the same digest the record row carries as ``content_sha256``, so an
+**Key.** source + id (the feed's ``post_id``, the reply candidate's
+``target_id`` — what the record row's ``post_id`` holds in both cases) +
+``content_sha256`` (sha256 of the text the judgment read — the same digest the record row carries as ``content_sha256``, so an
 entry joins to the row that first recorded it) + ``pin_sha256``, a digest of
 everything the reading depends on: the decision backend and model,
 ``relevance_score4.md`` (the 4-level
@@ -33,11 +39,16 @@ asking a model.
 fails the gate closed and is asked again next time.
 
 **Store.** ``$MOLTBOOK_HOME/relevance_cache.json``: ``{"schema", "entries":
-{post_id: entry}}``, one entry per post (a new reading replaces the old),
-rewritten whole through ``write_restricted`` (0600, temp + replace) after each
-new reading. Single writer: only the feed of a ``run`` session writes, under
-the run lock. An unreadable or wrongly shaped file is a WARNING and an empty
-start (the next write replaces it); a store from a retired schema is an INFO
+{post_id: entry}, "reply_entries": {target_id: entry}}``, one entry per id and
+section (a new reading replaces the old), rewritten whole through
+``write_restricted`` (0600, temp + replace) after each new reading. The source
+picks the section (:data:`_SECTIONS`), so equal id strings never meet.
+``reply_entries`` is optional under the same :data:`SCHEMA`: a store written
+before RFC-0082 has only ``entries`` and all of it stays valid. Two writers,
+the feed and the reply cycle, in the one process of a ``run`` session under the
+run lock, one after the other; self-post seed selection looks up the feed's
+section and never writes.
+An unreadable or wrongly shaped file is a WARNING and an empty start (the next write replaces it); a store from a retired schema is an INFO
 and an empty start (its entries are judged once more); a malformed entry is
 dropped with one WARNING. It holds no external text — ids, digests, numbers —
 and is kept out of the public research-data sync.
@@ -66,10 +77,14 @@ from ...core.llm import (
     decision_model_name,
 )
 from ...core.relevance_state import production_domain_text
+from .relevance_gate import SOURCE_FEED, SOURCE_REPLY
 
 logger = logging.getLogger(__name__)
 
 SCHEMA = 2
+# The store's section per source. A source outside this table keeps no
+# readings here; passing one is a programming error (KeyError).
+_SECTIONS: dict[str, str] = {SOURCE_FEED: "entries", SOURCE_REPLY: "reply_entries"}
 # Schema 1 entries carried the free-generated live score (RFC-0046 S38); the
 # feed no longer reads one, so such a store starts empty without a warning.
 _RETIRED_SCHEMAS = frozenset({1})
@@ -83,15 +98,20 @@ PIN_VERSION = 3
 # stayed in the feed at most 5.3 days after enforce and 6.5 days over the
 # whole log (relevance-*.jsonl 2026-09-25..10-03, judge's re-count for S38),
 # so 14 days is ~2x the longest stay seen; a post outliving it is judged once
-# more and remembered again. At ~85 new posts a day the store holds ~1,200
-# entries (~300 KB). Review-when: a post is seen re-judged after 14 days
-# (two rows for one post_id + content_sha256 more than TTL_DAYS apart), or
+# more and remembered again. At ~85 new posts a day the feed's section holds
+# ~1,200 entries; at ~220 new comments a day (RFC-0082, 2026-11-28..12-15) the
+# reply section holds ~3,100. An entry is ~0.5 KB, so that is ~0.65 MB for the
+# feed alone and ~2.3 MB for both, past the ~1 MB below: a write of it took a
+# median 13 ms (synthetic store, the M1 host, 2026-12-19).
+# Review-when: a post is seen re-judged after 14 days (two rows for one post_id + content_sha256 more than TTL_DAYS apart), or
 # the store passes ~1 MB.
 TTL_DAYS = 14
 _HEX_DIGEST_LEN = 64
 
 _path: Path | None = None
-_entries: dict[str, dict[str, Any]] | None = None
+# One section's entries by id, and the store: the sections by source.
+_Section = dict[str, dict[str, Any]]
+_entries: dict[str, _Section] | None = None
 
 
 @dataclass(frozen=True)
@@ -160,11 +180,13 @@ def relevance_pin() -> str | None:
         return None
 
 
-def lookup(post_id: str, content_sha: str, pin: str | None) -> CachedReading | None:
-    """The remembered reading for this post, text and pin, or None."""
+def lookup(
+    post_id: str, content_sha: str, pin: str | None, *, source: str = SOURCE_FEED
+) -> CachedReading | None:
+    """The reading *source* remembered for this id, text and pin, or None."""
     if _path is None or pin is None:
         return None
-    entry = _loaded().get(post_id)
+    entry = _loaded()[source].get(post_id)
     if entry is None or entry["content_sha256"] != content_sha or entry["pin_sha256"] != pin:
         return None
     return CachedReading(dict(entry["decision"]), entry["judged_at"])
@@ -175,46 +197,51 @@ def remember(
     content_sha: str,
     pin: str | None,
     decision: Mapping[str, Any] | None,
+    *,
+    source: str = SOURCE_FEED,
 ) -> bool:
-    """Remember one reading if it is an answer; True when it was written.
+    """Remember one reading of *source* if it is an answer; True when it was written.
 
     *decision* is the decision half of the record row, or None when there is
-    none — nothing to remember then. Never
-    raises: a failed write is one WARNING and the entry stays in memory for
-    this session.
+    none — nothing to remember then. A failed write is one WARNING and
+    the entry stays in memory for this session.
     """
     if _path is None or pin is None or decision is None:
         return False
     if decision.get("decision_reason") != REASON_ANSWERED:
         return False
-    entries = _loaded()
-    entries[post_id] = {
+    sections = _loaded()
+    sections[source][post_id] = {
         "content_sha256": content_sha,
         "pin_sha256": pin,
         "decision": dict(decision),
         "judged_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
-    _prune(entries)
+    for entries in sections.values():
+        _prune(entries)
+    store = {"schema": SCHEMA, **{_SECTIONS[name]: kept for name, kept in sections.items()}}
     try:
-        write_restricted(
-            _path, json.dumps({"schema": SCHEMA, "entries": entries}, ensure_ascii=False)
-        )
+        write_restricted(_path, json.dumps(store, ensure_ascii=False))
     except (OSError, UnicodeError) as exc:
         logger.warning("relevance cache not written (kept in memory this session): %s", exc)
         return False
     return True
 
 
-def _loaded() -> dict[str, dict[str, Any]]:
+def _loaded() -> dict[str, _Section]:
     global _entries
     if _entries is None:
         _entries = _load()
     return _entries
 
 
-def _load() -> dict[str, dict[str, Any]]:
+def _empty() -> dict[str, _Section]:
+    return {source: {} for source in _SECTIONS}
+
+
+def _load() -> dict[str, _Section]:
     if _path is None or not _path.exists():
-        return {}
+        return _empty()
     try:
         data = json.loads(_path.read_text(encoding="utf-8"))
     # ValueError covers JSONDecodeError, UnicodeError and an over-long integer
@@ -222,24 +249,33 @@ def _load() -> dict[str, dict[str, Any]]:
     # here would leave the store unloaded and fail every feed judgment.
     except (OSError, ValueError, RecursionError) as exc:
         logger.warning("relevance cache unreadable, starting empty: %s", exc)
-        return {}
+        return _empty()
     raw = data.get("entries") if isinstance(data, dict) else None
     if isinstance(data, dict) and data.get("schema") in _RETIRED_SCHEMAS:
         logger.info(
             "relevance cache schema %r is retired (RFC-0046 cleanup 2), starting empty",
             data.get("schema"),
         )
-        return {}
+        return _empty()
     if not isinstance(data, dict) or data.get("schema") != SCHEMA or not isinstance(raw, dict):
         logger.warning(
             "relevance cache has an unknown shape (schema %r), starting empty",
             data.get("schema") if isinstance(data, dict) else type(data).__name__,
         )
+        return _empty()
+    return {source: _load_section(data, name) for source, name in _SECTIONS.items()}
+
+
+def _load_section(data: dict[str, Any], name: str) -> _Section:
+    """One section's valid, unexpired entries; a broken section leaves the others alone."""
+    raw = data.get(name, {})  # no reply section: a store from before RFC-0082
+    if not isinstance(raw, dict):
+        logger.warning("relevance cache: section %s has an unknown shape, starting empty", name)
         return {}
     entries = {pid: entry for pid, entry in raw.items() if _valid(pid, entry)}
     dropped = len(raw) - len(entries)
     if dropped:
-        logger.warning("relevance cache: dropped %d malformed entr(ies)", dropped)
+        logger.warning("relevance cache: dropped %d malformed entr(ies) in %s", dropped, name)
     _prune(entries)
     return entries
 
@@ -268,7 +304,7 @@ def _is_digest(value: object) -> bool:
     return isinstance(value, str) and len(value) == _HEX_DIGEST_LEN
 
 
-def _prune(entries: dict[str, dict[str, Any]]) -> None:
+def _prune(entries: _Section) -> None:
     cutoff = datetime.now(timezone.utc) - timedelta(days=TTL_DAYS)
     for post_id in [
         pid for pid, entry in entries.items() if parse_aware_utc(entry["judged_at"]) < cutoff

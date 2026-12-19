@@ -13,8 +13,11 @@ A row carries ids, numbers and closed codes only — never a comment body, a
 post body, a title or a counterparty name. The comment text behind a scored
 candidate is in the relevance record (``logs/relevance-*.jsonl``, base64,
 ``source: "reply"``), joined on ``comment_id`` (that record's ``post_id``
-field holds the same id); a reading reused from the session memo has its row
-earlier in the same session.
+field holds the same id). A reading this session took has its relevance row in
+this session, also when the memo answers a later cycle (``cached_judged_at``
+null); a P(top) reused from the cross-session cache (RFC-0082) has
+``cached_judged_at`` set to the time it was read, and its relevance row is the
+one an earlier session wrote then.
 
 Leaving ``audit_dir`` unset — the default — disables the writer, which is its
 kill switch; the reply cycle runs the same either way. The reader is the
@@ -143,6 +146,9 @@ class ReplyRow:
     gathered candidates — the order it replied in before RFC-0075 S57.
     ``rank`` is the 1-based place by P(top), descending, among the candidates
     scored this cycle (ties keep arrival order); None when it has no P(top).
+    ``cached_judged_at`` is when an earlier session read the P(top) this row
+    carries, set when it came from the cross-session cache
+    (``relevance_cache``) and None otherwise.
     """
 
     comment_id: str
@@ -152,6 +158,7 @@ class ReplyRow:
     p_top: float | None
     rank: int | None
     reason: str
+    cached_judged_at: str | None = None
 
 
 _audit_dir: Path | None = None
@@ -195,6 +202,7 @@ def record_cycle(rows: Sequence[ReplyRow], threshold: float | None) -> None:
                 "p_top": round(row.p_top, 6) if row.p_top is not None else None,
                 "threshold": threshold,
                 "reason": row.reason,
+                "cached_judged_at": row.cached_judged_at,
             }
             append_jsonl_restricted(path, record)
     except Exception as exc:

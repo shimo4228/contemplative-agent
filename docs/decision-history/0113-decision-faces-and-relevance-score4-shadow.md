@@ -11,6 +11,8 @@ accepted (amended 2026-10-07, 2026-10-09, 2026-10-17, 2026-10-24) — partially-
 > **Note (2026-11-21, RFC-0075 S57)**: the reply cycle is now a third caller of the gate (`source: "reply"`): each counterparty comment is read with the same score4 question and cut at the same `relevance_score4`, and only the ones at or above it are replied to, highest P(top) first, at most twice to one counterparty on one post in 24 hours and without the cross-session cache. Every candidate's rank and closed reason code go to `logs/reply-order-{date}.jsonl` (`adapters/moltbook/reply_order.py`).
 >
 > **Note (2026-11-28, RFC-0075 S60)**: the gate's cut and its readers are unchanged; what changed is how many of the candidates it passes a session speaks to. Each session plans one share of a daily target of 50 comments and replies (`DAILY_ENGAGEMENT_TARGET`, `adapters/moltbook/session_quota.py`), spends it on replies first and the feed second, and records the passed candidates past it as `not_reached_session_quota` in both order logs; a reply episode now carries the `relevance_p_top` it was chosen on.
+>
+> **Note (2026-12-19, RFC-0082)**: the reply cycle's answered readings went into the cross-session cache too, in a section of `relevance_cache.json` separate from the feed's (`reply_entries`, keyed on the comment's id, with the same digest, pin and 14 days), which ended the store's one-writer convention on purpose: 173 of the 3,019 comments read in two or more sessions had flipped across the cut ([reading](../evidence/rfc-0082/reply-score-flips-2026-12-16.md)). A reuse wrote no relevance row and was marked by `cached_judged_at` on its `logs/reply-order-{date}.jsonl` row; seed selection still wrote nothing.
 
 ## Date
 

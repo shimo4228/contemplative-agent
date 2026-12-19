@@ -471,6 +471,43 @@ class TestStore:
         rc.remember("new", "c" * 64, "b" * 64, ANSWERED)
         assert set(_store(tmp_path)["entries"]) == {"fresh", "new"}
 
+    def test_a_store_from_before_the_reply_section_stays_valid(self, tmp_path, caplog):
+        """RFC-0082 deploys without a re-judging: the feed's entries are read and kept."""
+        old = _entry()
+        store = {"schema": 2, "entries": {"post1": old}}
+        (tmp_path / "relevance_cache.json").write_text(json.dumps(store), encoding="utf-8")
+        rc.configure_relevance_cache(tmp_path / "relevance_cache.json")
+        with caplog.at_level(logging.INFO):
+            assert rc.lookup("post1", "a" * 64, "b" * 64) is not None
+            assert rc.lookup("post1", "a" * 64, "b" * 64, source=rs.SOURCE_REPLY) is None
+        assert not caplog.records
+
+        assert rc.remember("c1", "c" * 64, "b" * 64, ANSWERED, source=rs.SOURCE_REPLY)
+        written = _store(tmp_path)
+        assert written["schema"] == 2
+        assert written["entries"] == {"post1": old}
+        assert set(written["reply_entries"]) == {"c1"}
+
+    def test_a_broken_reply_section_leaves_the_feed_section(self, tmp_path, caplog):
+        store = {"schema": rc.SCHEMA, "entries": {"post1": _entry()}, "reply_entries": [1]}
+        (tmp_path / "relevance_cache.json").write_text(json.dumps(store), encoding="utf-8")
+        rc.configure_relevance_cache(tmp_path / "relevance_cache.json")
+        with caplog.at_level(logging.WARNING):
+            assert rc.lookup("post1", "a" * 64, "b" * 64) is not None
+        assert any("reply_entries" in r.getMessage() for r in caplog.records)
+
+    def test_the_ttl_drops_reply_entries_on_a_feed_write(self, tmp_path):
+        old = datetime.now(timezone.utc) - timedelta(days=rc.TTL_DAYS + 1)
+        store = {
+            "schema": rc.SCHEMA,
+            "entries": {},
+            "reply_entries": {"old": _entry(old), "fresh": _entry()},
+        }
+        (tmp_path / "relevance_cache.json").write_text(json.dumps(store), encoding="utf-8")
+        rc.configure_relevance_cache(tmp_path / "relevance_cache.json")
+        rc.remember("post1", "c" * 64, "b" * 64, ANSWERED)
+        assert set(_store(tmp_path)["reply_entries"]) == {"fresh"}
+
     @patch(f"{FM}.generate_internal_note", return_value="noticed")
     def test_unconfigured_writes_nothing_and_judges_every_session(self, mock_note, tmp_path):
         backend = _StubBackend(0.25)
@@ -536,8 +573,8 @@ class TestSeedSelectionSharesTheGate:
 
     Pinned: a seed read is the same score4 question, cut at the feed's
     ``relevance_score4``; its row says ``source: "seed"`` (a feed row says
-    ``"feed"``); seed selection reads the cache but never writes it — the
-    feed is the store's single writer, so feed and seed judging different
+    ``"feed"``); seed selection reads the cache but never writes it — only
+    the feed writes the feed section, so feed and seed judging different
     text for one post never overwrite each other's entry, and a seed read
     never turns a later feed sight into a cache hit; within a session seed
     selection keeps its own memo; a post the gate cannot answer for is never

@@ -78,7 +78,8 @@ def read_relevance_gate(
     ``post_id`` + ``content_sha256``) — and carries ``cached_at``. Otherwise
     one fresh read and one row naming *source*.
 
-    Only the feed writes the cache (the store's single writer). Seed
+    Of the two callers only the feed writes the cache's feed section (the
+    reply cycle keeps its comments in a section of its own, RFC-0082). Seed
     selection reads it but never remembers: it judges the 500-char submolt
     preview while the feed may judge a fuller body, so a seed entry would
     replace the feed's for the same post every session (the S38 re-judging
@@ -346,7 +347,7 @@ class FeedManager:
         every scored one. Scoring all of them before any is engaged (RFC-0075
         S54) keeps a good post late in the feed from being beaten to the
         comment budget by whatever arrived first. Cheap for a post seen
-        before: the session memo and the 30-day relevance cache (RFC-0046
+        before: the session memo and the 14-day relevance cache (RFC-0046
         S38) answer it without a model call.
         """
         passed: list[tuple[int, _PostJudgment]] = []

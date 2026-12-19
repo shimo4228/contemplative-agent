@@ -273,6 +273,9 @@ REGISTRY: tuple[Entry, ...] = (
     # RFC-0075 S57: one row per reply candidate per reply cycle — its rank by
     # P(top) and why it was or was not replied to (reason), and which route
     # (notification / own_post_scan / home_activity) brought it in.
+    # ``cached_judged_at`` (RFC-0082) is a timestamp or null, not a category:
+    # set when the P(top) came from the cross-session cache, absent on rows
+    # written before it.
     Entry("reply-order-*.jsonl", "ADR-0113", category="reason", enum_fields=("reason", "route"),
           enum_values=(("reason", REPLY_ORDER_REASONS), ("route", REPLY_ROUTES)),
           numeric_fields=("p_top",)),

@@ -133,8 +133,8 @@ class PostPipeline:
         self._ctx = ctx
         self._domain = domain
         # Seed selection's answered readings this session, by post id: the
-        # same post is not asked twice in a session. Per-session only — the
-        # cross-session cache is the feed's (see ``_seed_gate``).
+        # same post is not asked twice in a session. Per-session only —
+        # seed selection never writes the cross-session cache (see ``_seed_gate``).
         self._seed_readings: dict[str, RecordedReading] = {}
         self._get_content = get_content
         self._get_feed = get_feed

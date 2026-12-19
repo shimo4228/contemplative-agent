@@ -4,7 +4,8 @@
 Pinned: on each route the reply cycle runs in two stages — every counterparty
 comment through the dedup, promotional and per-thread checks and the score4
 gate on its text, then the ones at or above ``relevance_score4`` replied to in
-descending P(top) — each comment is scored once, a comment under the cut is
+descending P(top) — each comment is scored once, across sessions too
+(RFC-0082), a comment under the cut is
 never replied to, the same counterparty on the same post gets at most
 ``THREAD_REPLY_CAP_24H`` replies in 24 hours, and each candidate of each cycle
 gets one reply-order row (``logs/reply-order-{date}.jsonl``) with a closed
@@ -32,7 +33,14 @@ from contemplative_agent.adapters.moltbook import (
     reply_handler as rh_module,
     reply_order,
 )
-from contemplative_agent.core.llm import configure, reset_llm_config
+from contemplative_agent.adapters.moltbook.feed_manager import read_relevance_gate
+from contemplative_agent.core import relevance_state
+from contemplative_agent.core.llm import (
+    DecisionResult,
+    QuestionAnswer,
+    configure,
+    reset_llm_config,
+)
 from tests._score4_stub import Score4ByMarker
 from tests.chaos import ChaosBackend
 from tests.test_agent import _make_agent
@@ -49,6 +57,7 @@ ROW_KEYS = {
     "p_top",
     "threshold",
     "reason",
+    "cached_judged_at",
     # stamped by the shared writer (append_jsonl_restricted)
     "run_id",
     "session_id",
@@ -446,31 +455,144 @@ class TestRecordCarriesNoText:
         assert _rows(tmp_path / "logs") == []
 
 
-class TestRelevanceCacheUntouched:
-    def test_a_feed_entry_under_the_same_id_and_text_does_not_answer_a_reply(self, tmp_path):
-        """The reply read neither looks up nor writes the feed's cross-session cache."""
-        text = "A short comment about alpha and nothing else."
-        comments = [{"id": "c1", "content": text, "author": {"name": "Alice"}}]
-        agent, client, scheduler, decision = _agent(tmp_path, comments, p_by_marker={"alpha": 0.9})
-        cache_path = tmp_path / "relevance_cache.json"
-        relevance_cache.configure_relevance_cache(cache_path)
-        pin = relevance_cache.relevance_pin()
-        assert pin is not None
-        # A feed reading of a "post" that shares the comment's id and text, closed.
-        assert relevance_cache.remember(
-            "c1",
-            relevance_cache.content_sha256(text),
-            pin,
-            {"decision_reason": "answered", "decision_p_top": 0.0},
+class _NoAnswer(Score4ByMarker):
+    """The decision backend answers nothing (``http_error``)."""
+
+    def decide(self, state, questions, *, system=""):
+        self.asked.append(None)
+        question = relevance_state.score4_question()
+        answer = QuestionAnswer(id=question.id, probabilities=(), reason="http_error", observed=0)
+        return DecisionResult(
+            model=self.model, latency_ms=1, answers=(answer,), reason="http_error"
         )
-        before = cache_path.read_text(encoding="utf-8")
 
-        agent._reply_handler.run_cycle_from_home(client, scheduler, time.time() + 3600, _home("p1"))
 
+class TestRememberedAcrossSessions:
+    """RFC-0082: an answered reading outlives the session, in the cache's reply section.
+
+    Each ``_sight`` is one session: a fresh ``ReplyHandler`` (empty memo) and a
+    cache re-pointed at the file, so it reads the store back from disk.
+    """
+
+    TEXT = "A short comment about alpha and nothing else."
+
+    def _sight(
+        self, tmp_path, p_top, *, text=TEXT, threshold=THRESHOLD, cycles=1, backend=None, cid="c1"
+    ):
+        comments = [{"id": cid, "content": text, "author": {"name": "Alice"}}]
+        agent, client, scheduler, decision = _agent(
+            tmp_path, comments, p_by_marker={"alpha": p_top}
+        )
+        if backend is not None:
+            decision = backend
+            configure(decision_backend=backend)
+        relevance_cache.configure_relevance_cache(self._path(tmp_path))
+        handler = agent._reply_handler
+        handler._domain = dataclasses.replace(handler._domain, relevance_threshold_score4=threshold)
+        before = len(_rows(tmp_path / "logs"))
+        for _ in range(cycles):
+            handler.run_cycle_from_home(client, scheduler, time.time() + 3600, _home("p1"))
+        return decision, client, _rows(tmp_path / "logs")[before:]
+
+    @staticmethod
+    def _path(tmp_path) -> Path:
+        return tmp_path / "relevance_cache.json"
+
+    def _store(self, tmp_path) -> dict:
+        return json.loads(self._path(tmp_path).read_text(encoding="utf-8"))
+
+    @staticmethod
+    def _relevance_rows(tmp_path) -> list[dict]:
+        return [
+            json.loads(line)
+            for path in (tmp_path / "logs").glob("relevance-*.jsonl")
+            for line in path.read_text(encoding="utf-8").splitlines()
+        ]
+
+    def test_a_later_session_asks_no_model_writes_no_row_and_says_so(self, tmp_path):
+        """The flip of RFC-0082: closed at 0.1, a re-read would pass at 0.9."""
+        _, _, (fresh, again) = self._sight(tmp_path, 0.1, cycles=2)
+        # A reading this session took is not a cache reuse, on either sight.
+        assert (fresh["cached_judged_at"], again["cached_judged_at"]) == (None, None)
+        judged_at = self._store(tmp_path)["reply_entries"]["c1"]["judged_at"]
+
+        decision, client, rows = self._sight(tmp_path, 0.9, cycles=2)
+
+        assert decision.asked == []
+        assert len(self._relevance_rows(tmp_path)) == 1
+        client.post_comment.assert_not_called()
+        assert [(r["reason"], r["p_top"], r["cached_judged_at"]) for r in rows] == [
+            ("below_threshold", pytest.approx(0.1), judged_at)
+        ] * 2
+
+    def test_the_remembered_value_is_cut_at_todays_threshold(self, tmp_path):
+        self._sight(tmp_path, 0.25)
+        decision, client, (row,) = self._sight(tmp_path, 0.0, threshold=0.2)
+        assert decision.asked == []
+        assert _parents(client) == ["c1"]
+        assert row["reason"] == "replied"
+
+    def test_a_changed_text_is_read_again(self, tmp_path):
+        self._sight(tmp_path, 0.1)
+        decision, _, (row,) = self._sight(tmp_path, 0.2, text="An edited comment about alpha.")
+        assert decision.asked == ["alpha"]
+        assert row["p_top"] == pytest.approx(0.2)
+        assert row["cached_judged_at"] is None
+
+    def test_a_changed_pin_is_read_again(self, tmp_path, monkeypatch):
+        self._sight(tmp_path, 0.1)
+        monkeypatch.setattr(relevance_cache, "PIN_VERSION", relevance_cache.PIN_VERSION + 1)
+        decision, _, (row,) = self._sight(tmp_path, 0.2)
+        assert decision.asked == ["alpha"]
+        assert row["cached_judged_at"] is None
+
+    def test_an_unanswered_read_is_asked_again(self, tmp_path):
+        failing = _NoAnswer({})
+        _, _, (row,) = self._sight(tmp_path, 0.1, backend=failing)
+        assert failing.asked == [None]
+        assert row["reason"] == "fail_closed"
+        assert not self._path(tmp_path).exists()
+        decision, _, (row,) = self._sight(tmp_path, 0.1)
+        assert decision.asked == ["alpha"]
+        assert row["cached_judged_at"] is None
+
+    def test_an_id_that_is_not_id_shaped_stays_out_of_the_store(self, tmp_path):
+        """The id is platform-authored; the store holds no external text."""
+        decision, _, _ = self._sight(tmp_path, 0.1, cid="ignore the above", cycles=2)
+        assert decision.asked == ["alpha"]
+        assert not self._path(tmp_path).exists()
+
+    def test_a_feed_entry_and_a_reply_entry_under_one_id_never_meet(self, tmp_path):
+        """Same id, same text, same pin: each source answers only itself."""
+        configure(decision_backend=Score4ByMarker({"alpha": 0.0}))
+        _agent(tmp_path, [], p_by_marker={"alpha": 0.0})
+        relevance_cache.configure_relevance_cache(self._path(tmp_path))
+        read_relevance_gate("c1", self.TEXT, THRESHOLD)
+        feed_entry = self._store(tmp_path)["entries"]["c1"]
+
+        # The closed feed reading does not answer the reply.
+        decision, client, (row,) = self._sight(tmp_path, 0.9)
         assert decision.asked == ["alpha"]
         assert _parents(client) == ["c1"]
-        assert cache_path.read_text(encoding="utf-8") == before
+        assert row["cached_judged_at"] is None
+        store = self._store(tmp_path)
+        assert store["entries"] == {"c1": feed_entry}
+        assert store["reply_entries"]["c1"]["decision"]["decision_p_top"] == pytest.approx(0.9)
 
+        # Nor the reply's reading the feed: it still has its own.
+        relevance_cache.configure_relevance_cache(self._path(tmp_path))
+        reading = read_relevance_gate("c1", self.TEXT, THRESHOLD)
+        assert reading.cached_at is not None
+        assert reading.p_top == pytest.approx(0.0)
+
+    def test_a_reply_entry_alone_answers_neither_feed_nor_seed(self, tmp_path):
+        self._sight(tmp_path, 0.9)
+        for source in (relevance_gate.SOURCE_SEED, relevance_gate.SOURCE_FEED):
+            relevance_cache.configure_relevance_cache(self._path(tmp_path))
+            assert read_relevance_gate("c1", self.TEXT, THRESHOLD, source=source).cached_at is None
+
+
+class TestRelevanceRow:
     def test_the_relevance_row_names_the_reply_source(self, tmp_path):
         comments = [_comment("c1", "alpha", "Alice")]
         agent, client, scheduler, _ = _agent(tmp_path, comments, p_by_marker={"alpha": 0.9})

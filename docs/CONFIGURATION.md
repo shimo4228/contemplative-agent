@@ -628,17 +628,21 @@ older ones it skipped; nothing in it feeds a gate. Set
 uninstalling its launchd job.
 
 `MOLTBOOK_HOME/relevance_cache.json` (RFC-0046 S38, [ADR-0113](decision-history/0113-decision-faces-and-relevance-score4-shadow.md))
-is not a log but the feed's memory of relevance readings across sessions: per
-post id, the 4-level read's values (answered reads only), keyed on the sha256
-of the text judged and a digest of the judge (decision model and the
+is not a log but the memory of relevance readings across sessions, the feed's
+(`entries`) and, in a section of its own, the reply cycle's (`reply_entries`,
+RFC-0082): per post or comment id, the 4-level read's values
+(answered reads only), keyed on the sha256 of the text judged and a digest of the judge (decision model and the
 served weights' digest, `relevance_score4.md`, identity + axioms; name-only when
-Ollama gives no digest). A post seen again is not scored
+Ollama gives no digest). A post or comment seen again is not scored
 again until one of those changes or the entry is 14 days old; the threshold is
 applied at every sight, so a changed `thresholds.relevance_score4` acts on
 remembered readings without re-scoring. A store from before schema 2
 (2026-10-07) is read as empty. A reuse writes
-no `relevance-*.jsonl` row (it logs `relevance_cached` and is counted as
-`feed_relevance_cache_hits` in the session-end episode, once per post per session). It holds ids, digests
+no `relevance-*.jsonl` row and logs `relevance_cached`; a feed reuse is counted as
+`feed_relevance_cache_hits` in the session-end episode, once per post per session, and a
+reply reuse puts the time of the remembered reading in `cached_judged_at` on its
+`reply-order-*.jsonl` rows (null when this session took the reading). Self-post seed selection
+reads the feed's section and writes neither. It holds ids, digests
 and numbers only, and is excluded from the public research-data sync. Deleting
 it is safe: the next session starts empty.
 

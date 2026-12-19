@@ -267,7 +267,8 @@ def _configure_llm_and_domain(args: argparse.Namespace) -> DomainConfig | None:
     configure_relevance_gate(audit_dir=config.EPISODE_LOG_DIR)
     # RFC-0046 S38: relevance readings remembered across sessions, so a post
     # the gate dropped is not scored again (and cannot flip) in every later
-    # session it stays in the feed. Leaving the path unset disables it.
+    # session it stays in the feed — nor a reply candidate's comment
+    # (RFC-0082). Leaving the path unset disables it.
     configure_relevance_cache(config.RELEVANCE_CACHE_PATH)
     # RFC-0075 S54: the feed cycle's order record (logs/feed-order-*.jsonl) —
     # every candidate's rank by P(top) and the reason it was or was not

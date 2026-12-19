@@ -34,13 +34,13 @@ self-post seed selection (ADR-0043) ask the same question, cut at the same
 ``relevance_score4``, through ``feed_manager.read_relevance_gate``. A row says
 which asked in ``source`` (:data:`SOURCE_FEED` / :data:`SOURCE_SEED`; rows
 written before the field existed are all feed rows), and the telemetry caller
-differs the same way. Only the feed writes the cross-session cache; seed
-selection reads it. The reply cycle (RFC-0075 S57) is a third caller,
+differs the same way. The feed writes the cross-session cache's feed section;
+seed selection only reads it. The reply cycle (RFC-0075 S57) is a third caller,
 ``source: "reply"``, cut at the same ``relevance_score4``: it asks
-:func:`enforce_and_record` directly, neither reading nor writing the cache (a
-comment is not a feed post, and the cache keeps one writer), and keeps a
-per-session memo of its own. The submolt-scope instrument (ADR-0086) asks the same
-question through :func:`read_score4` under its own caller and writes its own
+:func:`enforce_and_record` directly, and remembers its answers in a per-session
+memo and, across sessions, in the cache's own reply section (RFC-0082; a
+comment is not a feed post, so the two never share an entry). The
+submolt-scope instrument (ADR-0086) asks the same question through :func:`read_score4` under its own caller and writes its own
 log, never a row here.
 
 The state's ``domain`` is identity + axioms
