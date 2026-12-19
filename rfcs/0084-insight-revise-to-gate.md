@@ -73,7 +73,9 @@ blocked（2026-12-16）。実装は 2026-12-12 に main に入った（`06cf1605
 
 ## 2026-12-16 triage 照合 (by: judge)
 
-verdict: blocked（triage digest 2026-12-16 で承認）
+verdict: hold
+
+（triage digest 2026-12-16 で承認。state は blocked）
 
 改訂の経路は 2026-12-12 に main に入った（`06cf1605`、`c5e6c335`）。残りは導入後の土曜ゲートで消費計画を読むことだけ。
 

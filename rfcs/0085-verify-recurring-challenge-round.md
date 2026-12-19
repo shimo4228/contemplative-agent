@@ -1,0 +1,46 @@
+---
+id: T-VERIFY-RECURRING-CHALLENGE-ROUND
+state: draft
+title: 同じ文面で繰り返し出る検証チャレンジ 7 種に答えられず、投稿が見えないまま残る — ADR-0062 の修正ラウンドを回す
+filed_by: weekly-2026-12-18-090005
+producer: src/contemplative_agent/adapters/moltbook/verification.py:295
+state_since: 2026-12-19
+origin: gate
+---
+
+## タスク
+
+Since 2026-12-11T21:06Z the platform has reissued a small set of identical verification challenges. The agent's
+answers to them were server-rejected once, so the solver now abstains on every recurrence
+(`answer_previously_rejected`): 46 abstains in 2026-12-12..18 against 2 the week before, all on 7 `challenge_sha256`
+values. Each abstain leaves created content invisible (`unverified` publish rows 27 → 56). Both solver paths are
+deterministic: the code parser, and `llm_extract` at temperature 0. So the same candidates come back each time and the
+rejected-answer memory turns them into a permanent abstain. Only a change to the grammar or extraction prompt changes
+the outcome.
+
+The proposal is an ADR-0062 amendment round on the post-2026-12-11 failure corpus, with the same procedure as the
+eleventh amendment:
+- Run `replay_parser.py`. It is expected to report WRONG ≥ 1, because `code_parse` produced a server-rejected 161.00.
+- Run `differential_replay.py` before each grammar step.
+- Classify each recurring text as a grammar misread (fix or abstain) or a server-inconsistent rejection (label
+  `answer: null`).
+
+producer: `src/contemplative_agent/adapters/moltbook/verification.py:295`
+
+## 詳細
+
+- Diagnosis: `weekly-2026-12-18-findings.md` F1.1. The source is the observation document's Exceptions 1 (and
+  Exceptions 2 for the retry consequence, F3.1).
+- Source quote (self-written log, deterministic; digests, answers, paths and codes only):
+  - The 46 abstains in the window by digest prefix: `138f6ebeb3d3` ×14, `cd67b7c18182` ×12, `80fda566e313` ×8,
+    `181d786e349f` ×7, `e8e6779bdb8b` ×3, `9d798b136dbf` ×1, `95c35ed597ff` ×1 (`logs/verification-audit.jsonl:12909-13282`).
+  - First rejections: `138f…` 72.00 `llm_extract` (`:12868`), `181d…` 161.00 `code_parse` (`:12874`) and `cd67…`
+    34.00 `llm_extract` (`:12879`). The first abstain on a recurrence is `:12877`.
+- The grammar and its rule tables: `src/contemplative_agent/adapters/moltbook/verification_parse.py:507`, `:1417`,
+  `:1621`. The gates are `docs/evidence/adr-0062-parser-rewrite/replay_parser.py` and `differential_replay.py`.
+- Prior round: the eleventh ADR-0062 amendment recorded four "X and Y, total force" additive rejections as a
+  suspected server-side pattern. One of the recurring texts reads as that shape, so some of the 7 may be server-side
+  and label-only.
+- Coupling: RFC-0083 kept uncapped retry for unverified replies. One parent received 3 unverified replies on the same
+  recurring challenge before a visible one (`logs/skill-selection-2026-12-13.jsonl:38, 42, 44, 46`).
+- Related: ADR-0062 (eighth and eleventh amendments), RFC-0083 (done).
