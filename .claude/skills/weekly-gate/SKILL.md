@@ -34,7 +34,9 @@ python3 scripts/pipeline_audit.py \
 - 無人チェーン（土 09:00 起動）の期待終了 ≤ 12:00。遅れても `CHAIN_DEADLINE_SECONDS`（既定 10800 = 09:00 → 12:00、`scripts/weekly-pipeline.sh`）で打ち切られる
 - watchdog: 12:30 / 13:30（`com.moltbook.watchdog.plist`）
 - task-triage の土曜 cycle: このセッションが Step 7 の後に Step 8 として回す（triage は Step 6d の commit と
-  当日の決定を読むので、ゲートの後に置く）。`triage-ca` の tick は水 17:07 だけ
+  当日の決定を読むので、ゲートの後に置く）。水 17:07 の cycle は別スレッド
+- このゲートの起動: 土 10:00、オーナーの Claude プロジェクトの定期実行が Mac のスレッドを立てる
+  （launchd の `weekly-gate-ca` は停止済み、plist は戻すために残す）
 - ゲートの時間予算: 127 分（決定 ≤ 5 件の代理。`docs/plans/roadmap-2026-10/decisions.md` の配分規約）
 - Ollama の guard 窓: 13:00–16:45 / 19:00–22:45（JST 0/6/12/18 時のセッションと重ねない、`scripts/ipd-two-arm.sh`）
 - Ollama を使う読み（shadow 憲法 / IPD / null pair）はこのゲートでは回さない — 平日の guard 窓で前日までに取る
@@ -755,8 +757,8 @@ skill `task-triage`。人間がこのセッションにいるので attended cyc
 ゲートの承認と実行の後にしか作れない）。オーナーの判断を土曜に 1 回の着席で受けるための配置で、
 triage は Step 6d で commit した起票と当日の決定を読むので Step 7 の後に置く。
 
-このセッションが土曜の唯一の判断役で、`triage-ca` の tick は水 17:07 だけ。ゲートを開かなかった週は
-土曜の cycle も回らず、水曜の tick が拾う（その週の棚卸しは飛ぶ）。gate メトリクスは Step 7 で閉じているので、
+このセッションが土曜の唯一の判断役で、もう 1 つの cycle は水 17:07 のスレッド。ゲートを開かなかった週は
+土曜の cycle も回らず、水曜の cycle が拾う（その週の棚卸しは飛ぶ）。gate メトリクスは Step 7 で閉じているので、
 Step 8 の判断は triage の記録（`rfcs/` の照合節と commit）にだけ残す。
 
 ## Out of scope（このセッションでやらないこと）
