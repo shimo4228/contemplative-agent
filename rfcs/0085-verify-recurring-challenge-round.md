@@ -1,6 +1,6 @@
 ---
 id: T-VERIFY-RECURRING-CHALLENGE-ROUND
-state: accepted
+state: done
 title: 同じ文面で繰り返し出る検証チャレンジ 7 種に答えられず、投稿が見えないまま残る — ADR-0062 の修正ラウンドを回す
 filed_by: weekly-2026-12-18-090005
 producer: src/contemplative_agent/adapters/moltbook/verification.py:295
@@ -8,7 +8,6 @@ state_since: 2026-12-19
 origin: gate
 alignment: repair
 admitted-by: shimo4228 2026-12-19
-review-when: S74 が取り込まれて 1 週ぶんの検証ログがたまったとき、または platform が使い回しの問題を入れ替えたとき
 ---
 
 ## タスク
@@ -64,3 +63,15 @@ verdict: ask-owner
 ## 2026-12-19 著者回答
 
 着手を承認（triage digest 2026-12-19、推奨どおり）。S74 として Agent build に出した。
+
+## 2026-12-19 検収 (by: judge)
+
+S74 を main に取り込んだ（[packet](../docs/plans/rfc-0085-s74-verify-recurring-round.md)、本体 `552b26bb`、先頭 `7276a660`、ff-only）。
+ADR-0062 の第14 amendment は、オーナーが日本語版を読んで承認した。
+
+- 記録済みの 12,490 種で、正解 9,979 → 10,564、誤答 137 → 0、棄権 2,366 → 1,859、coverage 81.1% → 85.1%。`replay_parser.py` は HARD GATE: PASS。受理済みの正答は 1 件も変わっていない
+- 一度も通っていなかった 6 種のうち 4 種は新しい答えを返し、1 種は棄権、1 種はサーバー側の不整合として null ラベルにした。4 種の答えが通るかは、まだ確かめていない
+- 差し戻しは 3 回。1 cycle 1 回の上限を超えた 2 回目と 3 回目は、そのつどオーナーが承認した。指摘のほとんどは corpus に無い作文での誤答で、`replay_parser.py` では見つからない
+- 判断役の full verify は先頭で exit 0（6861 passed）。最後の別 process review は要修正 0 件
+- 残る既知の誤答: 「force * time」を問う文で、"for two" の語の境目が 1 字ずれた "fort wo seconds" を 40 と読む（以前は棄権）。この綴りは記録に無い
+- 確認: 2026-12-26 の週次ゲートで、4 種の答えが受理されたかを `logs/verification-audit.jsonl` で読む。拒否されていれば新しく起票する
