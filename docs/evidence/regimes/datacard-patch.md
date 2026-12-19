@@ -138,7 +138,7 @@ In §2 Composition, "Pipeline instruments (`pipeline/`)": add the row below to t
 `scripts/gate_projection.py`; when that header changes, this block changes with it.
 
 ----- begin block 5 -----
-| `gate/gate.jsonl` (from the next sync) | `scripts/gate_projection.py`, at every sync: the `gate_start`, `gate_record`, `gate_record_amend` and `gate_item` rows of `logs/pipeline-metrics.jsonl`, allowlisted columns only, sorted by `ts` | ADR-0010 amendment 2026-10-31 (P2-05.2) | readers; joins `decisions/decisions.jsonl` on `content_hash` | — (record) |
+| `gate/gate.jsonl` | `scripts/gate_projection.py`, at every sync: the `gate_start`, `gate_record`, `gate_record_amend` and `gate_item` rows of `logs/pipeline-metrics.jsonl`, allowlisted columns only, sorted by `ts` | ADR-0010 amendment 2026-10-31 (P2-05.2) | readers; joins `decisions/decisions.jsonl` on `content_hash` | — (record) |
 
 **What `pipeline/gate/gate.jsonl` holds.** One row per Saturday-gate event, four kinds. `gate_start`: when the
 gate began, the framework commit (`git_head`) and the gate instructions' digest (`gate_sha12`). `gate_record`: the
@@ -168,10 +168,10 @@ In §2 Composition, "Pipeline instruments (`pipeline/`)": add the four rows belo
 `selected_90d`, of `scripts/skills_index.py`; when any of those headers changes, this block changes with it.
 
 ----- begin block 6 -----
-| `instrument-logs/constitution-shadow.jsonl` (from the next sync) | `scripts/constitution_shadow_projection.py`, at every sync: one row per row of `logs/constitution-shadow.jsonl`, allowlisted columns only, sorted by `ts` | ADR-0092; P2-05.3 | readers; `current_sha256` ties a row to a `constitution/` version | — (record) |
-| `instrument-logs/skill-selection-weekly.jsonl` (from the next sync) | `scripts/skill_selection_weekly_projection.py`, at every sync: one row per Saturday-to-Friday week (by the UTC date in the log file name, written once the log has a later date) of the selection rows of `logs/skill-selection-*.jsonl`, counts only | ADR-0076, ADR-0081; P2-05.3 | readers; read beside the store size in `skills-index.json` | — (record) |
-| `instrument-logs/relevance-weekly.jsonl` (from the next sync) | `scripts/relevance_weekly_projection.py`, at every sync: one row per Saturday-to-Friday week (by the UTC date in the log file name, written once the log has a later date) of `logs/relevance-*.jsonl`, counts only | ADR-0113; P2-05.3 | readers; read beside `comment-outcomes-weekly.jsonl` | — (record) |
-| `instrument-logs/comment-outcomes-weekly.jsonl` (from the next sync) | `scripts/comment_outcomes_weekly_projection.py`, at every sync: one row per Saturday-to-Friday week (by the UTC date of the row's `ts`, written once the log has a later date) of the `comment_state` rows of `logs/comment-outcomes.jsonl`, counts only | ADR-0106; P2-05.3 | readers; read beside `relevance-weekly.jsonl` | — (record) |
+| `instrument-logs/constitution-shadow.jsonl` | `scripts/constitution_shadow_projection.py`, at every sync: one row per row of `logs/constitution-shadow.jsonl`, allowlisted columns only, sorted by `ts` | ADR-0092; P2-05.3 | readers; `current_sha256` ties a row to a `constitution/` version | — (record) |
+| `instrument-logs/skill-selection-weekly.jsonl` | `scripts/skill_selection_weekly_projection.py`, at every sync: one row per Saturday-to-Friday week (by the UTC date in the log file name, written once the log has a later date) of the selection rows of `logs/skill-selection-*.jsonl`, counts only | ADR-0076, ADR-0081; P2-05.3 | readers; read beside the store size in `skills-index.json` | — (record) |
+| `instrument-logs/relevance-weekly.jsonl` | `scripts/relevance_weekly_projection.py`, at every sync: one row per Saturday-to-Friday week (by the UTC date in the log file name, written once the log has a later date) of `logs/relevance-*.jsonl`, counts only | ADR-0113; P2-05.3 | readers; read beside `comment-outcomes-weekly.jsonl` | — (record) |
+| `instrument-logs/comment-outcomes-weekly.jsonl` | `scripts/comment_outcomes_weekly_projection.py`, at every sync: one row per Saturday-to-Friday week (by the UTC date of the row's `ts`, written once the log has a later date) of the `comment_state` rows of `logs/comment-outcomes.jsonl`, counts only | ADR-0106; P2-05.3 | readers; read beside `relevance-weekly.jsonl` | — (record) |
 
 **What `pipeline/instrument-logs/constitution-shadow.jsonl` holds.** One row per shadow-constitution run: a
 constitution synthesized from the constitutional patterns alone and compared with the constitution in use. `ts`;
