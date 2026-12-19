@@ -518,8 +518,9 @@ Every wrong was put in one of three classes, one by one (the list is in
 | b. no single reading is left | 24 | 1 (9 records) | the parser abstains |
 | c. the server rejected the natural reading | 53 | 1 (8 records) | null label, with an accepted twin |
 
-The `80fda566` type of class b already abstained in the parser, so it is not
-one of the 137. Result on the same corpus: correct 9,979 → 10,563, wrong
+Of the six, only `181d786e` is one of the 137. On the other five the old
+parser already abstained; their rejected answers came from the LLM path.
+Result on the same corpus: correct 9,979 → 10,563, wrong
 137 → 0, abstained 2,366 → 1,860, coverage 81.1% → 85.1%. Of the 525 abstains
 that became answers, 434 match an answer the server had accepted from the LLM
 path. No previously correct parse changed. The count gives back one: the
@@ -539,6 +540,11 @@ docstring. Three choices were real trade-offs:
 - **Two equal steps ("X plus Y, it increases by Y") still fold**, because two
   existing tests pin the fold. Both submitted folds were rejected, so the two
   challenges carry null labels and the shape stays a known exposure.
+
+Review then found nine sentences, none of them in the corpus, on which the new
+rules fired outside the phrase they were written for. Each rule was narrowed to
+that phrase and no corpus answer changed, so the gate could not have shown the
+fault: it proves what was issued, not what the generator can issue next.
 
 The answers to the four fixed types are not confirmed. They differ from what
 the server rejected and follow accepted twins of the same shape; the server

@@ -50,6 +50,8 @@ Round-9 parser replayed on the SAME 12490-challenge corpus (13,296 records):
 abstains became correct answers, 60 wrongs became answers the server has not
 rejected, 24 wrongs became abstains, and 5 abstains became the natural reading
 of a challenge the server had rejected (null labels). No correct answer moved.
+A review then narrowed the new rules; that moved no challenge, and the
+sentences it found are in `tests/test_verification.py`.
 
 "Correct" counts 148 labels written in this round. They are hand-solved, and
 135 of them are known only as "not the answer the server rejected"; the other
@@ -74,7 +76,9 @@ Records since 2026-12-11T21:06Z (429, of which 58 are these six):
 | `181d786e349f` | 8 | c | 161.00 | null label | "twenty three * ... seven, what is the product" has one reading; 188 accepted challenges compute 23 * 7 |
 
 Four types (41 records) now get an answer the server has not yet judged; two
-types (17 records) stay unanswered.
+types (17 records) stay unanswered. Only `181d786e` is among the 137 wrongs:
+on the other five the round-9 parser already abstained, and their rejected
+answers came from the LLM path.
 
 ### Every wrong of the round-9 parser
 

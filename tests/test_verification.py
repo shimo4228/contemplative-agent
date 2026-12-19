@@ -1404,6 +1404,137 @@ class TestCodeParse:
     def test_round10_guards_preserve_existing_readings(self, challenge, expected):
         assert code_parse_challenge(challenge) == expected
 
+    # Review of round 10 (2026-12-19): the new rules fired beyond the phrase
+    # they were written for.
+
+    @pytest.mark.parametrize(
+        "challenge,expected",
+        [
+            (
+                "a lobster carries twenty kilograms and increases by five kilograms, what is the"
+                " total?",
+                "25.00",
+            ),
+            (
+                "a lobster carries twenty kilo grams and inc reases by five kilo grams, what is"
+                " the total?",
+                "25.00",
+            ),
+            (
+                "a lobster swims ten meters and crawls away five meters, what is the total"
+                " distance?",
+                "15.00",
+            ),
+            (
+                "a lobster swims ten meters and cra wls a way five meters, what is the total"
+                " distance?",
+                "15.00",
+            ),
+            (
+                "a lobster exerts thirty one claw newtons and gains five newtons, what is the"
+                " total?",
+                "36.00",
+            ),
+            (
+                "a lobster exerts thir ty o ne cl aw newtons and gains five newtons, what is the"
+                " total?",
+                "36.00",
+            ),
+            (
+                "a lobster exerts thirty um one claww newtons and gains five newtons, what is"
+                " the total?",
+                "36.00",
+            ),
+            (
+                "a claw exerts forty newtons and increases by one claw newton, what is the total"
+                " force?",
+                "41.00",
+            ),
+            (
+                "a claw exerts twenty neurons and another claw strikes twelve neurons, what is"
+                " the total force?",
+                "32.00",
+            ),
+            (
+                "a claw exerts thirty newtons then folds and the other exerts five newtons, what"
+                " is the total force?",
+                "35.00",
+            ),
+            (
+                "a claw exerts thirty newtons then fo lds and the other exerts five newtons,"
+                " what is the total force?",
+                "35.00",
+            ),
+            (
+                "there are ten lobsters and five lobsters arrive, what is the total?",
+                "15.00",
+            ),
+            (
+                "there are ten loobsters and five lobsters arrive, what is the total?",
+                "15.00",
+            ),
+            (
+                "a claw exerts twenty newtons and after molting * three, what is the total force?",
+                "60.00",
+            ),
+        ],
+        ids=[
+            "kilograms-increase",
+            "kilograms-increase-split",
+            "crawls-away",
+            "crawls-away-split",
+            "thirty-one-claw",
+            "thirty-one-claw-split",
+            "thirty-um-one-claw",
+            "one-claw-newton",
+            "strikes-a-force",
+            "folds-the-verb",
+            "folds-the-verb-split",
+            "lobsters-plus-lobsters",
+            "lobsters-plus-lobsters-doubled",
+            "symbol-before-a-number",
+        ],
+    )
+    def test_round10_rules_stay_inside_their_phrase(self, challenge, expected):
+        assert code_parse_challenge(challenge) == expected
+
+    @pytest.mark.parametrize(
+        "challenge",
+        [
+            "a claw exerts twenty newtons and another claw strikes twelve ne wto ns, what is"
+            " the total force?",
+            "a claw exerts twenty newtons and it strikes twelve ne wto ns, what is the total"
+            " force?",
+            "a lobster swims at five meters per second for t en seconds, how far does it go?",
+            "a lobster swims at five meters per second foorr tteenn seconds, how far does it go?",
+            "a lobster swims at five meters per second f or tw enty five seconds, how far"
+            " does it go?",
+            "a lobster swims at five meters per second for two minutes, how far does it travel?",
+            "a lobster swims at five meters per mi nute for two sec onds, how far does it travel?",
+            "a lobster exerts five newtons with one claw, five newtons with the other and"
+            " gains ten newtons, what is the total?",
+            "a lobster exerts fi ve newtons with o ne claw, fiive newtons with the other and"
+            " gains ten newtons, what is the total?",
+            "a claw exerts fifty newtons but loses away five newtons, what is the total force?",
+            "a lobster exerts thirty newtons and fights five lobsters, what is the total force?",
+        ],
+        ids=[
+            "strikes-a-split-unit",
+            "it-strikes-a-split-unit",
+            "for-ten-split",
+            "for-ten-doubled",
+            "for-twenty-five-split",
+            "rate-in-another-time-unit",
+            "rate-in-another-time-unit-split",
+            "equal-forces-in-a-chain",
+            "equal-forces-in-a-chain-split",
+            "away-against-a-total",
+            "lobsters-after-a-verb",
+        ],
+    )
+    def test_round10_rules_abstain_outside_their_phrase(self, challenge):
+        assert code_parse_challenge(challenge) is None
+
     @pytest.mark.parametrize(
         "challenge",
         [
