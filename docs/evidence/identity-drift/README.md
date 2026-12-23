@@ -95,25 +95,34 @@ Rows of [`regimes.json`](../regimes/regimes.json) between the two generation tim
 live patterns with their vectors, the identity prompt and the base system prompt, and
 calls the generation model; it does not read the constitution, skills, rules or the
 previous identity. "Reaches the call" lists rows that change one of those or the
-extractor that wrote the patterns. "Only through episodes" lists rows that change what
+extractor that wrote the patterns. A change with no row of its own is named under the
+table, so "no row" is not "no change". "Only through episodes" lists rows that change what
 the agent posts, which the patterns are later distilled from.
 
 | pair | cosine | generated (UTC) | reaches the call | only through episodes | input patterns shared (of 50) |
 |---|---|---|---|---|---|
 | 1 | 0.8115 | 2026-06-20 -> 2026-08-15T04:02 | R05, R10 (extractor); R06, R30 (model, Ollama); R07 (view seed and distill prompt); R09 (which rows are live) | R11, R12 | 2 |
-| 2 | 0.9240 | 2026-08-15T04:02 -> 2026-09-12T01:26 | none | R13, R14, R15, R17 | 40 |
+| 2 | 0.9240 | 2026-08-15T04:02 -> 2026-09-12T01:26 | no row (see below) | R13, R14, R15, R17 | 40 |
 | 3 | 0.9213 | 2026-09-12T01:26 -> 2026-10-10T01:21 | R26 (Ollama 0.30.11 -> 0.34.2) | R23, R24, R25, R27 | 40 |
-| 4 | 0.8751 | 2026-10-10T01:21 -> 2026-11-07T00:06 | R32 (one distill run by an older build, then a catch-up run) | R29 | 38 |
+| 4 | 0.8751 | 2026-10-10T01:21 -> 2026-11-07T00:06 | R32 (one distill run by an older build, then a catch-up run); the episode window (no row, see below) | R29 | 38 |
 
-- Pair 2 is the only one that crosses no boundary that reaches the call. No pair is
-  free of the ones that act through episodes.
+- Pair 2 is the only one that crosses no `regimes.json` row that reaches the call. It
+  still crosses a change of the extractor's prompt frame with no row: on 2026-08-16 the
+  tags around untrusted episode text got a per-call nonce, and the rendering of the
+  other agent's name changed. Its effect on the patterns was not measured. No pair is
+  free of the rows that act through episodes.
+- Pair 4 crosses a change of which episodes are distilled, also with no row: until
+  2026-10-24 episodes logged after the daily distill run were never read
+  ([ADR-0060](../../decision-history/0060-per-episode-grounded-distill.md) amendment of
+  that day). In the public store, patterns from episodes of 21:00-22:59 UTC are 0 before
+  2026-10-25 and appear from then on.
 - Pair 1 also crosses the switch of this command to thinking on (ADR-0069, the same
   day as R06; not a row of its own). All 50 inputs of its first version were distilled
   before R05; 48 of the 50 of its second version after it.
-- In pair 3, R26 changes the runtime that generated the text and distilled 8 of the 50
-  new inputs. It does not change the vectors: a re-embedding under 0.34.2 is
+- In pair 3, R26 changes the runtime that generated the text and distilled 8 of the
+  later version's 50 inputs. It does not change the vectors: a re-embedding under 0.34.2 is
   bit-identical ([regimes README](../regimes/README.md)).
-- In pair 4, 2 of the 50 new inputs carry the date of the R32 catch-up run (2026-10-28).
+- In pair 4, 2 of the later version's 50 inputs carry the date of the R32 catch-up run (2026-10-28).
 - Not counted: R22 (2026-09-12, vectors move to a sidecar with the same values), R08
   and R31 (export and provenance format), and the 2026-10-31 amendment of ADR-0057,
   which aligned the call site without changing the input set.
