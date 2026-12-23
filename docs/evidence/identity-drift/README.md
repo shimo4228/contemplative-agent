@@ -81,15 +81,44 @@ cosine of the same template to each null run.
 - No threshold is set here and no pair is judged. The limits of putting the tables
   side by side:
   - The null pairs measure sampling only, on the 2026-12-23 corpus. An adopted pair
-    also differs in its corpus, and may differ in the apparatus: the 694 B text was
-    approved on 2026-06-20, before the generation model and Ollama changed (R06, R30
-    in [`regimes.json`](../regimes/regimes.json)), and the input pool became the live
-    one on 2026-10-31 (ADR-0057 amendment), between the last two versions.
+    also differs in its corpus, and may cross a change of the apparatus (next table).
   - Three runs give three pairs that share runs, so they are not three independent
     readings, and their range (0.9057 - 0.9220) is not an interval.
   - Run 1 is 1182 B, longer than every adopted version, and is in two of the three
     pairs. Five templates are also outside the adopted range of 694-971 B (94, 685,
     685, 688 and 1001 B), so read the anchor by length ratio, not as one number.
+
+### Apparatus boundaries inside each adopted pair
+
+Rows of [`regimes.json`](../regimes/regimes.json) between the two generation times.
+`distill_identity` reads the `self_reflection` view (seed, threshold, top 50), the
+live patterns with their vectors, the identity prompt and the base system prompt, and
+calls the generation model; it does not read the constitution, skills, rules or the
+previous identity. "Reaches the call" lists rows that change one of those or the
+extractor that wrote the patterns. "Only through episodes" lists rows that change what
+the agent posts, which the patterns are later distilled from.
+
+| pair | cosine | generated (UTC) | reaches the call | only through episodes | input patterns shared (of 50) |
+|---|---|---|---|---|---|
+| 1 | 0.8115 | 2026-06-20 -> 2026-08-15T04:02 | R05, R10 (extractor); R06, R30 (model, Ollama); R07 (view seed and distill prompt); R09 (which rows are live) | R11, R12 | 2 |
+| 2 | 0.9240 | 2026-08-15T04:02 -> 2026-09-12T01:26 | none | R13, R14, R15, R17 | 40 |
+| 3 | 0.9213 | 2026-09-12T01:26 -> 2026-10-10T01:21 | R26 (Ollama 0.30.11 -> 0.34.2) | R23, R24, R25, R27 | 40 |
+| 4 | 0.8751 | 2026-10-10T01:21 -> 2026-11-07T00:06 | R32 (one distill run by an older build, then a catch-up run) | R29 | 38 |
+
+- Pair 2 is the only one that crosses no boundary that reaches the call. No pair is
+  free of the ones that act through episodes.
+- Pair 1 also crosses the switch of this command to thinking on (ADR-0069, the same
+  day as R06; not a row of its own). All 50 inputs of its first version were distilled
+  before R05; 48 of the 50 of its second version after it.
+- In pair 3, R26 changes the runtime that generated the text and distilled 8 of the 50
+  new inputs. It does not change the vectors: a re-embedding under 0.34.2 is
+  bit-identical ([regimes README](../regimes/README.md)).
+- In pair 4, 2 of the 50 new inputs carry the date of the R32 catch-up run (2026-10-28).
+- Not counted: R22 (2026-09-12, vectors move to a sidecar with the same values), R08
+  and R31 (export and provenance format), and the 2026-10-31 amendment of ADR-0057,
+  which aligned the call site without changing the input set.
+- Shared inputs are the overlap of `source_ids` in the audit rows of the two versions.
+  The 2026-12-23 input of the null runs shares 36 of 50 with the last version.
 
 ## Reproducing the tables (needs Ollama)
 
@@ -130,4 +159,6 @@ cosine of the same template to each null run.
    uv run --no-sync python scripts/identity_drift_retro.py --null-runs run1.md run2.md run3.md --embed
    ```
 
-   The script prints bytes; the length ratio above is computed from them.
+   The script prints bytes; the length ratio above is computed from them. The cosine
+   of each run to the live identity is the `cosine` field of the row that the same
+   command appends to the copy's `logs/identity-drift.jsonl`.

@@ -9,9 +9,11 @@ of any gate or CI.
 The 2026-08-16 reading (RFC-0006's reason for keeping the heartbeat end state
 open) reported three quantities: the corpus grew 1,463 -> 5,832 (4.0x), the
 pairwise cosine moved 0.55 -> 0.58, and 75% of the corpus turned over in six
-weeks. Its note lives in a gitignored directory and its definitions are not
-recoverable, so this script fixes **explicit** definitions and recomputes the
-three from the public ``knowledge.json`` alone:
+weeks. Its note lives in a gitignored directory and does not state its formulas,
+so this script fixes **explicit** definitions and recomputes the three from the
+public ``knowledge.json`` alone. (The stride sample of
+``core/view_metrics.compute_diversity`` reproduces both note cosines; see
+``docs/evidence/regimes/README.md``. The sample here stays the seeded one.)
 
 - active(d): rows with ``valid_from`` (or ``distilled``) on or before day d and
   ``valid_until`` empty or after d. Corpus size = |active(d)|.

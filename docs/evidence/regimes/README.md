@@ -99,9 +99,16 @@ Against the note's 0.55 -> 0.58:
 - The Ollama version contributes nothing to that difference. The new vectors are bit-identical (float32) to the ones
   the agent has stored for all 20,336 rows, and to all 3,250 rows of a private backup of the store taken on
   2026-07-18 under 0.30.11, which covers every row active on 2026-07-02. Both private sources were only read.
-- What remains is the note's own definition (sample, rounding, exact as-of moment), which is not recorded, so the
-  cause is not identified. For scale: 10 of the 20 seeded samples of 2026-08-15 are 0.575 or more, which rounds to
-  0.58, and moving the as-of date to 2026-08-14 or 2026-08-16 gives 0.5747 or 0.5751 on all rows.
+- Both note values come out with the sampling of the pattern-composition instrument
+  ([ADR-0071](../../decision-history/0071-read-only-pattern-composition-instruments.md)), `compute_diversity` in
+  `core/view_metrics.py`: all rows up to 3,000, above that every k-th row (`vectors[::stride]`). On the re-embedded
+  vectors it gives 0.5517 on 2026-07-02 (all 1,463 rows) and 0.5758 on 2026-08-15 (stride 2, 2,916 rows), that is
+  0.55 -> 0.58.
+- The note does not state its formula, so this is a sampling that reproduces it, not a confirmed definition. The match
+  depends on the sample: the other half of the same stride (`[1::2]`) gives 0.5739, which rounds to 0.57, and 10 of
+  the 20 seeded samples of 2026-08-15 are 0.575 or more. The all-rows value, 0.5749, sits just under the rounding edge.
+- The rise itself does not hinge on the sample: on all rows it is 0.5517 -> 0.5749, and every sample of 2026-08-15 read
+  here (20 seeds, both halves of the stride) lies between 0.5723 and 0.5770, above the exact 0.5517 of 2026-07-02.
 
 Limits: the seed-0 value is the low end of the 20 samples on 2026-10-23, so differences of a few thousandths between
 table values are sampling; compare the all-rows column instead. The 1,463 rows of 2026-07-02 mix rows from before and
