@@ -15,9 +15,9 @@
     "retired_share": 0.0393
    },
    "pairwise_cosine": {
-    "value": null,
-    "reason": "no_embeddings_given",
-    "n": 0
+    "value": 0.5517,
+    "reason": null,
+    "n": 1463
    }
   },
   {
@@ -31,9 +31,9 @@
     "retired_share": 0.015
    },
    "pairwise_cosine": {
-    "value": null,
-    "reason": "no_embeddings_given",
-    "n": 0
+    "value": 0.5729,
+    "reason": null,
+    "n": 2000
    }
   },
   {
@@ -47,9 +47,9 @@
     "retired_share": 0.0161
    },
    "pairwise_cosine": {
-    "value": null,
-    "reason": "no_embeddings_given",
-    "n": 0
+    "value": 0.5842,
+    "reason": null,
+    "n": 2000
    }
   }
  ],

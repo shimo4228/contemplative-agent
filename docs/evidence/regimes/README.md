@@ -14,9 +14,10 @@ This directory is the record of the boundaries and of the readings derived from 
 | `datacard-patch.md` | The text to paste into the data repo's `DATACARD.md` (Mac side). | generators above |
 
 `intervals.*` and `manifest-key-generations.md` are frozen against the public data repo as of its 2026-10-30
-sync (103 snapshots, 13,509 patterns; its `pipeline/` files end at 2026-10-24). The T-P3 reading was regenerated
-on the same sync and gives the same counts as on the 2026-10-23 one. `pipeline/comment-outcomes` has ended (R33): its last file is `comment-outcomes-2026-10-30.json`,
-so its stretch closes there and no row will open a new one.
+sync (103 snapshots, 13,509 patterns; its `pipeline/` files end at 2026-10-24). The T-P3 reading was last
+regenerated on 2026-12-23, with cosines, from data repo commit `ad6e1da63153` (20,336 patterns); its counts and
+turnover shares equal those of the earlier runs. `pipeline/comment-outcomes` has ended (R33): its last file is
+`comment-outcomes-2026-10-30.json`, so its stretch closes there and no row will open a new one.
 
 ## Ollama versions and weight digests, recovered (P3-02.7)
 
@@ -78,16 +79,39 @@ uv run --no-sync python scripts/knowledge_longitudinal_reading.py <data-repo>/kn
   --asof 2026-08-15 --window-days 44 --out-json /tmp/t-p3-44d.json --out-md /tmp/t-p3-44d.md
 ```
 
-(`| 2026-08-15 | 5832 | 0.7515 | 0.0096 | ...`). Regenerated on the 2026-10-30 sync with the R30 and R32 boundary
-lines: the three as-of counts are unchanged. The 4.0x growth spans R05 (per-episode distill, 2026-06-23) and R06 (model change,
+(`| 2026-08-15 | 5832 | 0.7515 | 0.0096 | ...`). Regenerated on 2026-12-23: the three as-of counts and all turnover
+shares are unchanged; the figure now runs to the week of 2026-12-21 (18,764 active). The 4.0x growth spans R05 (per-episode distill, 2026-06-23) and R06 (model change,
 2026-06-28), so it is a change of extractor and not a growth rate of one regime.
 
-**Not reproduced here: the pairwise cosine.** The public `knowledge.json` has no vectors. On the Mac:
+**The pairwise cosine (P3-02.3, 2026-12-23).** The public `knowledge.json` has no vectors, so all 20,336 rows were
+re-embedded in one pass (DATACARD "Reconstructing embeddings", batches of 64, 330 s) under Ollama 0.34.2 with
+nomic-embed-text `0a109f422b47`:
+
+| as of | active | table value (sample of at most 2,000, seed 0) | all active rows | range over seeds 0-19 | 2026-08-16 note |
+|---|---|---|---|---|---|
+| 2026-07-02 | 1,463 | 0.5517 | 0.5517 | all rows used | 0.55 |
+| 2026-08-15 | 5,832 | 0.5729 | 0.5749 | 0.5723 - 0.5770 | 0.58 |
+| 2026-10-23 | 11,818 | 0.5842 | 0.5859 | 0.5842 - 0.5880 | not read |
+
+Against the note's 0.55 -> 0.58:
+
+- 2026-07-02 rounds to the same 0.55. 2026-08-15 rounds to 0.57, on the sample and on all active rows, not 0.58.
+- The Ollama version contributes nothing to that difference. The new vectors are bit-identical (float32) to the ones
+  the agent has stored for all 20,336 rows, and to all 3,250 rows of a private backup of the store taken on
+  2026-07-18 under 0.30.11, which covers every row active on 2026-07-02. Both private sources were only read.
+- What remains is the note's own definition (sample, rounding, exact as-of moment), which is not recorded, so the
+  cause is not identified. For scale: 10 of the 20 seeded samples of 2026-08-15 are 0.575 or more, which rounds to
+  0.58, and moving the as-of date to 2026-08-14 or 2026-08-16 gives 0.5747 or 0.5751 on all rows.
+
+Limits: the seed-0 value is the low end of the 20 samples on 2026-10-23, so differences of a few thousandths between
+table values are sampling; compare the all-rows column instead. The 1,463 rows of 2026-07-02 mix rows from before and
+after R05 and R06, while the rows added later all come from after both, so the rise is not a trend within one regime.
+The script prints the sampled value only; the all-rows and seed columns come from calling its `mean_pairwise_cosine`
+with `sample` above the row count and with seeds 0-19.
+
+To rerun, save the vectors as a float array in row order (`emb.npy`), then:
 
 ```
-# 1. re-embed the whole corpus in one pass (DATACARD "Reconstructing embeddings"), saving a float array in row order
-#    (np.save("emb.npy", np.array([r["embedding"] for r in rows])))
-# 2. then
 uv run --no-sync python scripts/knowledge_longitudinal_reading.py <data-repo>/knowledge.json \
   --embeddings emb.npy --asof 2026-07-02 --asof 2026-08-15 --asof 2026-10-23 \
   --regimes docs/evidence/regimes/regimes.json \
@@ -95,13 +119,7 @@ uv run --no-sync python scripts/knowledge_longitudinal_reading.py <data-repo>/kn
   --out-svg docs/evidence/regimes/t-p3-size.svg
 ```
 
-Re-derived vectors equal the originals only under the same Ollama and model versions (Ollama 0.30 made
-nomic-embed-text lowercase its input; the store was re-embedded under 0.30.11 on 2026-06-28, R30, and 0.34.2
-arrived on 2026-09-20, R26). The note's two cosines were both computed on vectors made under 0.30.11 and
-the same embedding digest that the manifests still record, so a re-embedding today differs from them only by the
-Ollama version (0.34.2). Compare the result with
-0.55 -> 0.58 and record the difference here. Whether this reproduction is acceptable for P3-05.10 (RF-37) is that
-item's call.
+Whether this reproduction is acceptable for P3-05.10 (RF-37) is that item's call.
 
 ## Consumption plan (ADR-0101)
 

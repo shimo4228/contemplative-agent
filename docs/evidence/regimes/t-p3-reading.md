@@ -4,9 +4,9 @@ Window W = 42 days; sample 2000, seed 0.
 
 | as of | active | new share (W) | retired share (W) | mean pairwise cosine | n |
 |---|---|---|---|---|---|
-| 2026-07-02 | 1463 | 0.6487 | 0.0393 | null (no_embeddings_given) | 0 |
-| 2026-08-15 | 5832 | 0.7291 | 0.015 | null (no_embeddings_given) | 0 |
-| 2026-10-23 | 11818 | 0.3381 | 0.0161 | null (no_embeddings_given) | 0 |
+| 2026-07-02 | 1463 | 0.6487 | 0.0393 | 0.5517 | 1463 |
+| 2026-08-15 | 5832 | 0.7291 | 0.015 | 0.5729 | 2000 |
+| 2026-10-23 | 11818 | 0.3381 | 0.0161 | 0.5842 | 2000 |
 
 Growth between consecutive as-of dates:
 
