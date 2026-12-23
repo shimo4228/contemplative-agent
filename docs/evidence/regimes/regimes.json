@@ -636,7 +636,8 @@
     {
       "id": "R37",
       "date": "2026-12-19",
-      "status": "proposed",
+      "time": "03:00Z",
+      "status": "confirmed",
       "kind": "gate",
       "change": "Reply readings remembered across sessions: an answered score4 reading of a reply candidate (same comment, same text, same judge pin) is kept for 14 days in the relevance cache, in a section separate from the feed's, and reused by later sessions instead of being read again, so a comment's gate verdict no longer flips between sessions (173 of 3,019 comments read in two or more sessions had flipped, 2026-11-28..12-15); the question and relevance_score4 (t = 0.3) are unchanged. A reuse writes no relevance row, so the number of relevance rows with source reply (by_source.reply, rows, by_verdict and p_top_bands in pipeline/instrument-logs/relevance-weekly.jsonl) falls from this date without fewer comments being considered: before it a comment had one row per session that read it, after it one row per text and judge pin. Which comments get replies and the P(top) shown on them follow the first reading, not the latest. Reused readings are marked by cached_judged_at in logs/reply-order-*.jsonl (private)",
       "affects": [
@@ -647,7 +648,7 @@
         "RFC-0082",
         "ADR-0113"
       ],
-      "evidence": "S73 (docs/plans/rfc-0082-s73-reply-reading-cache.md), docs/evidence/rfc-0082/reply-score-flips-2026-12-16.md. The date is the build day, the earliest merge day; date, time and status are confirmed from the first scheduled session on the merged code (the first line of logs/reply-order-*.jsonl that has the cached_judged_at key)"
+      "evidence": "S73 (docs/plans/rfc-0082-s73-reply-reading-cache.md), docs/evidence/rfc-0082/reply-score-flips-2026-12-16.md. Merged 2026-12-19 (c6a60f14, 5db30a58); the scheduled agent runs the main checkout's editable install, and the first scheduled session on the merged code wrote the first line with the cached_judged_at key of logs/reply-order-2026-12-19.jsonl at 2026-12-19T03:06:25Z; the first reuse of a stored reading is at 2026-12-19T09:04:00Z (confirmed at the 2026-12-23 triage digest)"
     }
   ],
   "serving_history": [
