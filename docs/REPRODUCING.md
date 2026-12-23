@@ -173,7 +173,6 @@ not carry means tier 2.
 | `scripts/never_selected_reading.py` | skill-selection log, `skills/` |  |
 | `scripts/pipeline_run_status.py` | the weekly-pipeline audit log and reports |  |
 | `scripts/relevance_weekly_projection.py` | relevance log (weekly counts; its output is public) |  |
-| `scripts/rfc0041_slot_enum_lab.py` | two JSONL inputs built from an insight run | Ollama |
 | `scripts/self_regulation_reading.py` | the self-written logs |  |
 | `scripts/skill_selection_weekly_projection.py` | skill-selection log (weekly counts; its output is public) |  |
 | `scripts/skills_index.py` | `skills/`, `skills/.archive/`, `audit.jsonl` (ts, source, file name), skill-selection log (`selected_90d` counts) |  |

@@ -2,7 +2,7 @@
 title: 摂取経路（distill → insight → skills）を knowledge のスキーマから根本再設計する — 継ぎ当て RFC を 1 つの判断に束ねる
 state: withdrawn
 state_since: 2026-09-19
-review-when: 形 A（distill 出力を trigger / move / noticed の slot に分け、enum `same_as|revises|none` で隣接を名指す）の計器先行測定を 1 回読む — `scripts/rfc0041_slot_enum_lab.py` を `docs/evidence/rfc-0041/` の固定集合に当て、(1) slot 分けの same-theme / distinct-theme cosine の分離が生テキストより 2 SE を超えて広がるか（3 点較正）、(2) enum の gate-labels に対する一致率、を読む。超えれば形 A の RFC を再起票（capability-growth として審査）、超えなければ本 RFC に「形 A は測って落とした」の dated note。オーナーが P0-01 と P2-07 の決定の後に 1 回（2027-Q1）。旧い再入場条件（生成モデルの大型化 / cloud 送出）は測定に差し替えた
+review-when: 命名段の `reconfirm` / `revise` / `new` と改訂の経路（RFC-0084）が退役するか、改訂が通らない状態が続いたとき。そのとき形 A（slot 分け + enum で隣接を名指す）を測るかを問い直す（旧い条件「形 A の計器先行測定を 1 回読む」は 2026-12-23 に測らずに閉じた）
 ---
 
 ## Summary
@@ -104,3 +104,9 @@ Unresolved questions）。RFC-0024 / 0027 は RFC-0042 に吸収して resolved�
 ## 2026-10-24 再入場条件を「測定」に差し替え（P3-03.9）
 
 review-when を、モデルの大型化 / cloud 送出の待ちから、形 A の計器先行測定 1 回に差し替えた。形 A は「code が隣接を列挙し model は enum で名指す」（オーナーの設計原則）で、gemma のまま offline に測れるので、大型化を待つ理由が無い。lab arm は `scripts/rfc0041_slot_enum_lab.py`（本番の insight 経路に何も入れない。読みの JSON を `docs/evidence/rfc-0041/` に固定した時点でスクリプトごと撤去 — ADR-0101 (c)）。入力の用意と実行はオーナー側（Mac、定時窓外）。床の宣言: slot 腕の gap（same − distinct）− 生テキスト腕の gap が 2 SE を超えること（ADR-0090 追補と同じ規則）。
+
+## 2026-12-23 形 A は測らずに閉じる（P3-03.9、オーナー承認）
+
+形 A の計器先行測定は行わない。理由は 2 つ。enum（`same_as` / `revises` / `none`）と同じ問いには、命名段の `reconfirm` / `revise` / `new` が本番で答えていて、改訂の経路（RFC-0084）は 2026-12-19 に 5 件を通した。もう 1 つ、本 RFC は withdrawn で、測った結果が動かす決定が無い。
+
+lab script（`scripts/rfc0041_slot_enum_lab.py`）、prompt 2 本（`scripts/lab/rfc0041-*.md`）、そのテストは同じ commit で消した。要るときは git 履歴から戻せる。review-when は、命名段の改訂の経路が働かなくなったときに差し替えた。

@@ -193,3 +193,10 @@ verdict: ask-owner
 - P3-02.2（初期 14 日分析の改題）: data repo の README・llms.txt・DATACARD は直っていて、本文 2 本（英・日）の 1 行目だけが旧題のまま。digest で聞く
 
 4 行が決まれば、この RFC は done にできる。
+
+## 2026-12-23 digest 承認（オーナー）
+
+- P3-05.8: 作業なしで閉じた。`source_ids` の無い skill 48 本のうち 44 本は公開済みの `pipeline/decisions/decisions.jsonl` からファイル名で引け、引けない 4 本は記録が無い。値層のファイルを書き換える理由が無い
+- P0-03.6: 作業なしで閉じた。data repo のメール形は 3 件で、すべて `example.com`
+- P3-02.2: 本文 2 本（英・日）の 1 行目を「最初の 14 日間の分析（旧題つき）」に直した。ファイル名は変えていない
+- P3-05.1: S78 で始める。`scripts/weekly-*` に触るので、取り込みは diff を見せて別に OK をもらう。済めばこの RFC は done にできる
