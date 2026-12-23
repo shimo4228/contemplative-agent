@@ -142,6 +142,8 @@ def _make_env(
     # empty dir so the result does not depend on the real schedule or the clock.
     (tmp_path / "LaunchAgents").mkdir(exist_ok=True)
     env["PIPELINE_LAUNCH_AGENTS_DIR"] = str(tmp_path / "LaunchAgents")
+    # Same reason for stage 6b: never read the operator's real data repo checkout.
+    env["MOLTBOOK_DATA_REPO"] = str(tmp_path / "no-data-repo")
     return env
 
 

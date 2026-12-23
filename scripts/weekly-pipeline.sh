@@ -8,9 +8,11 @@
 # docs-consistency scan, never-selected reading, confusion-pair reading +
 # archive candidates; the 7b reading lives in
 # scripts/never_selected_reading.py) → inbox
-# filing (rfcs/.inbox/, untracked). The dead-code and docs-consistency scans
-# drop to monthly after 4 empty runs (scan_cadence.py, P1-04.6). Human
-# involvement stays compressed
+# filing (rfcs/.inbox/, untracked). The docs-consistency scan also reads the
+# hand-kept governance files of the public data repo checkout named by
+# MOLTBOOK_DATA_REPO, when there is one (RFC-0067 P3-05.1). The dead-code and
+# docs-consistency scans drop to monthly after 4 empty runs (scan_cadence.py,
+# P1-04.6). Human involvement stays compressed
 # into the Saturday gate
 # (/weekly-gate, which now reads the findings and instrument JSONs directly —
 # the decision-packet builder is retired); repairs are NOT made here: the
@@ -89,6 +91,8 @@ if ! [[ "$PROJECT_ROOT" =~ ^[A-Za-z0-9._/@+-]+$ ]]; then
     exit 1
 fi
 SCRIPTS="$PROJECT_ROOT/scripts"
+# Same variable and default as scripts/weekly-analysis.sh; read-only here (stage 6b).
+DATA_REPO="${MOLTBOOK_DATA_REPO:-$HOME/MyAI_Lab/contemplative-agent-data}"
 REPORT_DIR="$MOLTBOOK_HOME/reports/analysis"
 STAGED_DIR="$MOLTBOOK_HOME/.staged"
 AUDIT="$MOLTBOOK_HOME/logs/weekly-pipeline-audit.jsonl"
@@ -1159,7 +1163,11 @@ fi
 # --- Stage 6b: docs-consistency scan (deterministic; ADR-0093) ---
 # Same detection/repair separation: the scan output goes straight to the gate
 # (docs-consistency-$END_DATE.json); a doc edit is a Saturday human commit.
-# Reads only the repo's own self-authored docs. stdlib-only → python3, no uv.
+# Reads this repo's self-authored docs and, when DATA_REPO is a git checkout, the
+# hand-kept governance files of the public data repo (--data-repo; findings
+# data_*, RFC-0067 P3-05.1). Read-only on both. Without a checkout the scan runs
+# as if the flag did not exist; data_repo=checked|absent on the ok / fail
+# stage_result row says which it was. stdlib-only → python3, no uv.
 DOCSCAN_JSON="$MOLTBOOK_HOME/pipeline/docs-consistency/docs-consistency-$END_DATE.json"
 if stage_enabled docsscan; then
     if deadline_exceeded; then
@@ -1170,8 +1178,14 @@ if stage_enabled docsscan; then
     else
         echo "[$RUN_ID] stage 6b: docs-consistency scan"
         mkdir -p "$(dirname "$DOCSCAN_JSON")"
+        ds_args=(--repo "$PROJECT_ROOT")
+        ds_data_repo=absent
+        if [[ -d "$DATA_REPO/.git" ]]; then
+            ds_args+=(--data-repo "$DATA_REPO")
+            ds_data_repo=checked
+        fi
         if with_timeout "$DOCSCAN_TIMEOUT" python3 \
-                "$SCRIPTS/docs_consistency_scan.py" --repo "$PROJECT_ROOT" \
+                "$SCRIPTS/docs_consistency_scan.py" "${ds_args[@]}" \
                 > "$DOCSCAN_JSON" 2>"$RUN_LOG_DIR/docsscan.err"; then
             ds_counts=$(python3 -c "
 import json, sys
@@ -1181,15 +1195,17 @@ print(data['count'], len(data.get('errors', [])))
             if [[ -n "$ds_counts" ]]; then
                 read -r ds_count ds_errors <<< "$ds_counts"
                 audit stage_result stage=docsscan result=ok \
-                    findings="$ds_count" errors="$ds_errors"
+                    findings="$ds_count" errors="$ds_errors" data_repo="$ds_data_repo"
             else
                 add_reason DOCSCAN_FAIL
-                audit stage_result stage=docsscan result=fail reason=DOCSCAN_FAIL
+                audit stage_result stage=docsscan result=fail reason=DOCSCAN_FAIL \
+                    data_repo="$ds_data_repo"
                 rm -f "$DOCSCAN_JSON"
             fi
         else
             add_reason DOCSCAN_FAIL
-            audit stage_result stage=docsscan result=fail reason=DOCSCAN_FAIL
+            audit stage_result stage=docsscan result=fail reason=DOCSCAN_FAIL \
+                data_repo="$ds_data_repo"
             rm -f "$DOCSCAN_JSON"
         fi
     fi

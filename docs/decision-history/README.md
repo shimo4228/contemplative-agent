@@ -104,7 +104,7 @@ The table is generated from the record bodies by `python3 scripts/adr_index.py` 
 | [0090](0090-ipd-two-arm-instrument-for-constitution-amendments.md) | Run an IPD Two-Arm Bench Before Adopting a Constitution Amendment `[AKC: Measure]` | 2026-08-09 | 2026-11-14 |  |
 | [0091](0091-value-layer-cadence-in-the-weekly-chain.md) | Value-Layer Cadence in the Weekly Chain `[AKC: Promote]` | 2026-08-10 | 2026-10-24 |  |
 | [0092](0092-shadow-constitution-instrument.md) | Shadow Constitution Instrument — Patterns-Only Synthesis, Observe-Only `[AKC: Measure]` | 2026-08-11 | 2026-10-24 |  |
-| [0093](0093-repo-plane-deterministic-intakes.md) | Repo-Plane Deterministic Intakes — Docs Consistency and Ledger Condition Watch `[AKC: Maintain]` | 2026-08-14 | 2026-10-31 |  |
+| [0093](0093-repo-plane-deterministic-intakes.md) | Repo-Plane Deterministic Intakes — Docs Consistency and Ledger Condition Watch `[AKC: Maintain]` | 2026-08-14 | 2026-12-23 |  |
 | [0094](0094-agent-first-task-ledger.md) | Agent-First Task Ledger — Store / Journal / Projection | 2026-08-15 | 2026-08-15 |  |
 | [0095](0095-retire-task-ledger-machinery.md) | Retire the Task-Ledger Machinery — Keep the Store and the Claims, Drop Everything That Parsed | 2026-08-16 | 2026-08-16 |  |
 | [0096](0096-insight-promotion-worth-abstain.md) | Promotion-Worth Abstain at Insight Time — Judge the Produced Skill, List the Surprise | 2026-08-17 | 2026-09-23 |  |

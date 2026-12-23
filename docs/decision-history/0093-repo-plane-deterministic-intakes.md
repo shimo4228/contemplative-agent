@@ -2,7 +2,7 @@
 
 ## Status
 
-partially-superseded-by ADR-0095 (amended 2026-10-24; stage 6c ledger condition watch retired 2026-08-16; stage 6b docs-consistency scan remains in effect); further partially-superseded-by ADR-0098 (the packet sections §9/§10 delivery into `build_decision_packet.py` retired 2026-08-24 along with the packet builder — the Saturday gate now reads the docs-consistency scan's JSON directly; the stage 6b scan and the detection/repair separation remain in effect)
+partially-superseded-by ADR-0095 (amended 2026-10-24, 2026-12-23; stage 6c ledger condition watch retired 2026-08-16; stage 6b docs-consistency scan remains in effect); further partially-superseded-by ADR-0098 (the packet sections §9/§10 delivery into `build_decision_packet.py` retired 2026-08-24 along with the packet builder — the Saturday gate now reads the docs-consistency scan's JSON directly; the stage 6b scan and the detection/repair separation remain in effect)
 `scripts/ledger_condition_scan.py` (stage 6c) to the unattended weekly chain
 (ADR-0085), packet sections §9/§10 and metrics fields
 `docs_findings` / `ledger_watch_fired` to `build_decision_packet.py`, and the
@@ -283,3 +283,13 @@ added signal.
 ## Amendment (2026-10-24) — the docs scan can also read the data repo's hand-kept files
 
 `scripts/docs_consistency_scan.py --data-repo DIR` (optional; absent flag = unchanged behaviour) greps the public data repo's hand-kept governance files (DATACARD.md, NOTICE, CITATION.cff, .zenodo.json, llms.txt, README*.md, graph.jsonld) for claims the data no longer supports (768-dim embeddings, importance scores, "seven" views, Qwen, rules-distill, `n<1K`), for the licence-prose words `no restriction|一切の制限|unrestricted`, and for a capitalised Hugging Face id; and it compares the graph's live `RetrievalView` node count with `views/*.md`. A line or graph node that says the thing is retired or dropped passes. Findings are `data_stale_claim` / `data_graph_drift`; detection and repair stay separated (the Saturday gate edits). Wiring the flag into `weekly-pipeline.sh` waits on the stage ordering in P2-04.13 and on a data-repo path the chain can read. Decided by: roadmap P3-05.1 (owner, 2026-10-24). Consumption plan (ADR-0101): the Saturday gate reads the data findings once the flag is wired; it decides which governance file to edit; after eight consecutive Saturdays at zero findings, or at wind-down, the flag is removed.
+
+## Amendment (2026-12-23) — stage 6b passes the data repo to the scan
+
+Both conditions the 2026-10-24 amendment waited on had been met (the P2-04.13 stage ordering, and a data-repo path in `scripts/weekly-analysis.sh`), so stage 6b of `scripts/weekly-pipeline.sh` was wired to pass `--data-repo` when `${MOLTBOOK_DATA_REPO:-$HOME/MyAI_Lab/contemplative-agent-data}` is a git checkout. Without one the call and the JSON stayed as they were. The `stage=docsscan` `ok` / `fail` audit row carries `data_repo=checked` or `data_repo=absent`, so a week that did not read the data repo is not mistaken for a week with nothing to find. Decided by: RFC-0067 P3-05.1 (owner, 2026-12-23).
+
+The "eight consecutive Saturdays at zero findings" of the 2026-10-24 plan starts counting at the first Saturday after the wiring; no earlier output read the data repo. How that count meets the existing cadence, recorded as fact with no rule changed:
+
+- `count` is the sum over this repo and the data repo. A data-side zero is read from the findings whose `check` starts with `data_` (with no `data_*` entry in `errors`, and `data_repo=checked`), not from `count`. A data finding also keeps the whole scan weekly.
+- When both sides are at zero, the scan drops to monthly after four runs (P1-04.6), and a skipped Saturday writes no JSON. Eight consecutive Saturdays then hold five readings (weeks 1–4 and 8), not eight.
+- The stage's own removal condition (three consecutive monthly runs at zero) is met at the seventh zero run, before an eighth zero reading could exist.

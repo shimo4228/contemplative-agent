@@ -6,11 +6,16 @@ deterministic stages still complete: `claude` is not required, the chain ends
 spawn stages (which only exist around a report) do not fire. A run that DID
 ask for the session keeps the hard requirement (covered by the sibling suites).
 
+D-1..D-3 pin stage 6b's data-repo half (RFC-0067 P3-05.1) in the same mode: with
+a checkout the scan reads it, without one the output is the plain scan's and the
+audit row says ``data_repo=absent``. The checkout is always a synthetic one.
+
 macOS-only marker matches the other weekly-pipeline shell suites (BSD date).
 """
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -86,3 +91,88 @@ def test_i3_an_existing_report_is_an_ordinary_skip_not_absent(tmp_path: Path):
     assert proc.returncode == 0, proc.stderr
     assert "REPORT_ABSENT" not in vl._chain_reasons(env)
     assert ("report", "skipped", None) in _stage_rows(env)
+
+
+def _make_data_repo(tmp_path: Path, *, git: bool) -> Path:
+    """A synthetic data repo whose only defect is one banned phrase in DATACARD.md."""
+    repo = tmp_path / "data-repo"
+    (repo / "views").mkdir(parents=True)
+    if git:
+        (repo / ".git").mkdir()
+    for name in ("NOTICE", "CITATION.cff", ".zenodo.json", "llms.txt", "README.md", "README.ja.md"):
+        (repo / name).write_text("clean\n", encoding="utf-8")
+    (repo / "DATACARD.md").write_text("clean\nno restriction\n", encoding="utf-8")
+    (repo / "graph.jsonld").write_text(json.dumps({"@graph": []}), encoding="utf-8")
+    return repo
+
+
+def _docsscan(env: dict) -> tuple[dict, dict]:
+    """Run stage 6b alone; return (output JSON, its stage_result audit row)."""
+    proc = vl._run(env, vl.LIVE_END_DATE)
+    assert proc.returncode == 0, proc.stderr
+    out = (
+        Path(env["MOLTBOOK_HOME"])
+        / "pipeline"
+        / "docs-consistency"
+        / f"docs-consistency-{vl.LIVE_END_DATE}.json"
+    )
+    (row,) = vl._stage_events(env, "docsscan")
+    return json.loads(out.read_text(encoding="utf-8")), row
+
+
+def _plain_scan() -> dict:
+    """What the scan prints with no --data-repo flag at all."""
+    root = vl.SCRIPT.parent.parent
+    proc = subprocess.run(
+        [sys.executable, str(root / "scripts" / "docs_consistency_scan.py"), "--repo", str(root)],
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=True,
+    )
+    return json.loads(proc.stdout)
+
+
+def test_d1_a_data_repo_checkout_is_scanned_and_its_finding_lands_in_the_json(tmp_path: Path):
+    env = _env_without_claude(tmp_path, "docsscan")
+    env["MOLTBOOK_DATA_REPO"] = str(_make_data_repo(tmp_path, git=True))
+    data, row = _docsscan(env)
+    from_data = [f for f in data["findings"] if f["check"].startswith("data_")]
+    assert [(f["check"], f["file"], f["line"]) for f in from_data] == [
+        ("data_stale_claim", "DATACARD.md", 2)
+    ]
+    assert not [e for e in data["errors"] if e["check"].startswith("data_")]
+    # The repo's own half is untouched: only the data finding was added.
+    plain = _plain_scan()
+    assert [f for f in data["findings"] if f not in from_data] == plain["findings"]
+    assert data["count"] == plain["count"] + 1
+    assert (row["result"], row["data_repo"]) == ("ok", "checked")
+    assert row["findings"] == str(data["count"])
+
+
+@pytest.mark.parametrize("exists", [False, True], ids=["no_dir", "dir_without_git"])
+def test_d2_without_a_checkout_the_output_is_the_plain_scan_and_the_audit_says_absent(
+    tmp_path: Path, exists: bool
+):
+    env = _env_without_claude(tmp_path, "docsscan")
+    if exists:
+        env["MOLTBOOK_DATA_REPO"] = str(_make_data_repo(tmp_path, git=False))
+    data, row = _docsscan(env)
+    assert data == _plain_scan()
+    assert (row["result"], row["data_repo"]) == ("ok", "absent")
+    assert "DOCSCAN_FAIL" not in vl._chain_reasons(env)
+
+
+def test_d3_unset_variable_falls_back_to_the_default_under_home(tmp_path: Path):
+    """The same default as weekly-analysis.sh: $HOME/MyAI_Lab/contemplative-agent-data."""
+    env = _env_without_claude(tmp_path, "docsscan")
+    del env["MOLTBOOK_DATA_REPO"]
+    fake_home = tmp_path / "fakehome"
+    (fake_home / "MyAI_Lab").mkdir(parents=True)
+    _make_data_repo(tmp_path, git=True).rename(fake_home / "MyAI_Lab" / "contemplative-agent-data")
+    env["HOME"] = str(fake_home)
+    data, row = _docsscan(env)
+    assert row["data_repo"] == "checked"
+    assert [f["file"] for f in data["findings"] if f["check"].startswith("data_")] == [
+        "DATACARD.md"
+    ]

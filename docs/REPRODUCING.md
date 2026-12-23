@@ -50,7 +50,7 @@ installed.
 | Number of adopted skills | `ls data/skills/*.md \| wc -l` | 53 |
 | Skill to pattern reach | `python3 -I scripts/skill_provenance_reach.py data` | exit 1: 53 `no-lineage` (skills adopted before 2026-10-24 carry no `source_ids` until the owner's one-time backfill; new skills reach their rows) |
 | Per-month figures | `python3 -I analysis/public_figures.py data figs/` | three SVGs: 12,628 patterns over 8 months, 16,199 comment-report entries over 8 months, 53 skills over 4 months |
-| `dead-code` and `docs-consistency` weekly series | check out the framework at the commit of the week (the one before the week's end date), then `python3 scripts/docs_consistency_scan.py --repo .` and, with `vulture` on `PATH`, `python3 scripts/dead_code_scan.py` | week 2026-10-16, commit `62072855`: docs-consistency `count 0`, `scanned_files 392`; dead-code `count 0`, `parsed_total 136` — equal to `pipeline/*/…-2026-10-16.json` |
+| `dead-code` and `docs-consistency` weekly series | check out the framework at the commit of the week (the one before the week's end date), then `python3 scripts/docs_consistency_scan.py --repo .` (plus `--data-repo data`, at the data repo's commit of that week, for the weeks whose scan read the data repo — wired 2026-12-23, ADR-0093) and, with `vulture` on `PATH`, `python3 scripts/dead_code_scan.py` | week 2026-10-16, commit `62072855`: docs-consistency `count 0`, `scanned_files 392`; dead-code `count 0`, `parsed_total 136` — equal to `pipeline/*/…-2026-10-16.json` |
 | Docs scan over the data repo's hand-kept files | `python3 scripts/docs_consistency_scan.py --repo . --data-repo data` | stale-claim findings, if any, in the `data_stale_claim` entries |
 
 The other five weekly series (`comment-outcomes`, `confusion-pairs`,

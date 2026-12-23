@@ -2,7 +2,7 @@
 
 ## Status
 
-partially-superseded-by ADR-0095 (amended 2026-10-24)（stage 6c 台帳条件 watch は 2026-08-16 に退役。stage 6b docs 整合性 scan は有効のまま）; further partially-superseded-by ADR-0098（packet §9/§10 への配送は 2026-08-24 に packet builder ごと退役 — 土曜ゲートは docs 整合性 scan の JSON を直接読む。stage 6b の scan 自体と detection/repair の分離は効力を保つ）
+partially-superseded-by ADR-0095 (amended 2026-10-24, 2026-12-23)（stage 6c 台帳条件 watch は 2026-08-16 に退役。stage 6b docs 整合性 scan は有効のまま）; further partially-superseded-by ADR-0098（packet §9/§10 への配送は 2026-08-24 に packet builder ごと退役 — 土曜ゲートは docs 整合性 scan の JSON を直接読む。stage 6b の scan 自体と detection/repair の分離は効力を保つ）
 （stage 6b）と `scripts/ledger_condition_scan.py`（stage 6c）を追加し、
 `build_decision_packet.py` に packet §9/§10 と metrics フィールド
 `docs_findings` / `ledger_watch_fired` を、タスク台帳に `watch:` 注釈規約を追加する。
@@ -250,3 +250,13 @@ signal を足さずに運用面だけ増やす。
 ## Amendment（2026-10-24）: docs scan は data repo の手保守ファイルも読める
 
 `scripts/docs_consistency_scan.py --data-repo DIR`（任意。フラグ無しなら挙動は不変）が、公開 data repo の手保守 governance ファイル（DATACARD.md / NOTICE / CITATION.cff / .zenodo.json / llms.txt / README*.md / graph.jsonld）を、データがもう支えない主張（768-dim embedding・importance scores・「seven」views・Qwen・rules-distill・`n<1K`）、ライセンス散文の語 `no restriction|一切の制限|unrestricted`、大文字の Hugging Face id について grep し、graph の生きている `RetrievalView` ノード数を `views/*.md` と突き合わせる。退役・除去を述べる行／ノードは通す。検出は `data_stale_claim` / `data_graph_drift`、検出と修理の分離は不変（直すのは土曜ゲート）。`weekly-pipeline.sh` への配線は P2-04.13 の段順と、chain が読める data repo パスの確定を待つ。決定: ロードマップ P3-05.1（オーナー、2026-10-24）。 消費計画（ADR-0101）: フラグを配線した後は土曜ゲートが data 側の findings を読み、どの governance ファイルを直すかを決める。8 週連続で findings が 0 になった時点か、終了手順の時点でフラグを撤去する。
+
+## Amendment（2026-12-23）: stage 6b が data repo を scan に渡す
+
+2026-10-24 の追補が待っていた 2 つ（P2-04.13 の段順と、`scripts/weekly-analysis.sh` にある data repo のパス）が揃ったので、`scripts/weekly-pipeline.sh` の stage 6b を配線し、`${MOLTBOOK_DATA_REPO:-$HOME/MyAI_Lab/contemplative-agent-data}` が git checkout のときに `--data-repo` を渡すようにした。checkout が無いときの呼び出しと JSON は元のままにした。`stage=docsscan` の `ok` / `fail` の監査行は `data_repo=checked` か `data_repo=absent` を持ち、data repo を読まなかった週と、読んで何も無かった週を区別できる。決定: RFC-0067 P3-05.1（オーナー、2026-12-23）。
+
+2026-10-24 の計画の「8 週連続で findings が 0」は、配線後の最初の土曜から数え始める。それより前の出力は data repo を読んでいない。この数え方と既存の頻度の規則の関係を、規則は変えずに事実として記録した:
+
+- `count` はこの repo と data repo の合計。data 側の 0 件は `count` でなく、`check` が `data_` で始まる findings で読む（`errors` に `data_*` が無く、`data_repo=checked` であること）。data 側に 1 件でもあれば、scan 全体が週次のまま続く。
+- 両側とも 0 件なら、scan は 4 回で月次に落ち（P1-04.6）、飛ばした土曜は JSON を書かない。そのとき連続する 8 回の土曜に含まれる読みは 8 回でなく 5 回（1〜4 週目と 8 週目）。
+- stage 自体の撤去条件（月次の実行が 3 回続けて 0 件）は 7 回目の 0 件で満たされ、8 回目の 0 件の読みより先に来る。

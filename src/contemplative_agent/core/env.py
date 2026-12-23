@@ -374,13 +374,14 @@ ENV_KEYS: tuple[EnvKey, ...] = (
     EnvKey(
         name="MOLTBOOK_DATA_REPO",
         default="`$HOME/MyAI_Lab/contemplative-agent-data`",
-        description="The git clone `sync-data` mirrors the public data into, that the weekly collector reads the State Diff from, and the watchdog's `sync-data` row reads the reflog of. Owner-operated: a third party points it at their own data repo",
+        description="The git clone `sync-data` mirrors the public data into, that the weekly collector reads the State Diff from, whose hand-kept governance files the weekly docs-consistency scan checks (skipped when there is no checkout), and the watchdog's `sync-data` row reads the reflog of. Owner-operated: a third party points it at their own data repo",
         group="jobs",
         owner="ADR-0010",
         read_by=(
             "scripts/pipeline_watchdog.sh",
             "scripts/sync-research-data.sh",
             "scripts/weekly-analysis.sh",
+            "scripts/weekly-pipeline.sh",
         ),
         empty_means=_PIPELINE_EMPTY,
     ),
