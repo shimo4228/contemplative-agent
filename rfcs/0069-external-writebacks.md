@@ -109,3 +109,9 @@ verdict: hold
 verdict: hold
 
 外部 repo への PR と到達表の確認はオーナーの操作。期日なし。
+
+## 2026-12-23 triage 照合 (by: judge)
+
+verdict: hold
+
+外部 repo への PR と到達表の確認はオーナーの操作。期日なし。SWHID の行は 2026-11-04 に済んでいる。

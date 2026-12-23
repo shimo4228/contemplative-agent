@@ -92,3 +92,9 @@ RFC-0071 と直列。RFC-0071 の残りの行が先で、この RFC の窓はま
 verdict: dead-band
 
 RFC-0071 と直列。RFC-0071 の残りの行が先で、この RFC の窓はまだ取らない。
+
+## 2026-12-23 triage 照合 (by: judge)
+
+verdict: dead-band
+
+RFC-0071 の S77 と直列。その後の窓で null pair（P3-03.2）から始める。

@@ -178,3 +178,18 @@ S75 を main に取り込んだ（[packet](../docs/plans/rfc-0067-s75-comment-re
 - 判断役の full verify は先頭で exit 0（6712 passed）。別 process の review は要修正 0 件。optional 1 件（skill が 1 本も無いときの文言）を採った
 - 残り: DATACARD block 7（`docs/evidence/regimes/datacard-patch.md`）の data repo への貼り付けはオーナーの手
 - P2-05.9 は閉じた。この RFC の残りは P2-05.1、P2-05.2（残り）、P3-05.8、P3-05.1、P0-03.6、P3-02.2
+
+## 2026-12-23 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+12-19 の検収が書いた「残り 6 行」を実物と照合した。2 行は済んでいて、2 行は要らなくなり、着手できるのは 2 行。
+
+- P2-05.1: 済（2026-11-06 に取り込み、`e2ba431d`）。残りの一覧に入れていたのは誤り
+- P2-05.2: 済。`pipeline/gate/` と `pipeline/decisions/` は data repo にあり、退役 skill の一覧は `pipeline/skills-index.json` の `retired`、DATACARD §2 に decisions / gate の 2 行がある
+- P3-05.8（`source_ids` の backfill）: 本番の skill 53 本のうち 48 本の frontmatter に `source_ids` が無いが、うち 44 本は公開済みの `pipeline/decisions/decisions.jsonl` の行（`source_ids` を持つ 1,229 行）からファイル名で引ける。引けない 4 本は記録そのものが無い。値層のファイルを 48 本書き換える理由が無いので、閉じる案を digest で聞く
+- P0-03.6（メール形の allowlist）: data repo 全体でメール形は 3 件、すべて `example.com`。閉じる案を digest で聞く
+- P3-05.1（data repo の点検を週次に配線）: 待っていた 2 つが揃った。段の順序 P2-04.13 は済（STATUS）、data repo のパスは `scripts/weekly-analysis.sh:42` にある。`--data-repo` を今の data repo に当てると findings 0 / errors 0。開始の OK を digest で聞く。`scripts/weekly-*` なので取り込みは diff を見せて別に OK をもらう
+- P3-02.2（初期 14 日分析の改題）: data repo の README・llms.txt・DATACARD は直っていて、本文 2 本（英・日）の 1 行目だけが旧題のまま。digest で聞く
+
+4 行が決まれば、この RFC は done にできる。

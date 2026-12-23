@@ -168,3 +168,14 @@ S76 を main に取り込んだ（[packet](../docs/plans/rfc-0071-s76-novelty-ga
 - 「通った」に改訂を数えるかで分岐が変わったので著者に聞き、新しい skill だけを数えると決まった（2026-12-19、A）。gate は据え置き。理由は計算の節約で、ADR-0111 に注記した
 - 別 process の review は要修正 2 件（節約の見積もりの範囲、戻し方の commit 名）。どちらも採り、判断役が直した。full verify は先頭で exit 0（6712 passed）
 - P1-04.13 は閉じた。残る行は P1-04.15→.8、P3-03.9、P1-15.4、P3-02.3、P3-04.9 のうち未着手のもの
+
+## 2026-12-23 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+残りの行を実物と照合した。12-19 の検収が「残る行」に入れた P1-04.15→.8 は 2026-12-12 に済んでいる（5 定数は据え置き、記録は S68）。
+
+- P3-02.3（全件再埋め込み）と P3-04.9（identity の null pair）: 未着手。手順は `docs/evidence/regimes/README.md` と `docs/evidence/identity-drift/README.md` にあり、どちらも読むだけの計測。1 本の packet（S77）で出す案を digest で聞く
+- P1-15.4: 再採点での ECE は 2026-12-12 の 3 回目の読みで出た（0.161、加重 0.137、`docs/evidence/rfc-0046/README.md`）。残りは 4 段ラベルの位置バイアスだけ。t = 0.3 は今のラベルの順で選び、同じ順で 2 回目も維持を確かめたので、偏りがあっても閾値に織り込まれていて、読みで変わる決定が無い。閉じる案を聞く
+- P3-03.9（RFC-0041 形 A の lab）: RFC-0041 は withdrawn。形 A の enum（same / revises / none）と同じ答えは、命名段の `reconfirm` / `revise` / `new` が本番で出していて、改訂の経路（RFC-0084）が 12-19 に 5 件を通した。測らずに閉じ、lab script を消す案を聞く
+- P1-04.11（eval baseline）: S55 の smoke は baseline に回さないと決めた。最後の baseline は 2026-09-12（102 日前）、fixture は skill 45 本の頃のもの。使うのはモデルを替えるときだけ（`docs/runbooks/model-swap.md:12` に取り直しの行がある）。この RFC では閉じ、そのときに取り直す案を聞く
