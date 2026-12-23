@@ -1,7 +1,7 @@
 ---
 title: 公開面を 2 層に分け、LLM が書いた文書は人間が promote する — sync と weekly-gate の実装と公開面の仕上げ
-state: accepted
-state_since: 2026-10-31
+state: done
+state_since: 2026-12-23
 review-when: 無人の sync commit に `reports/analysis/` の差分が出なくなり、下の投影がすべて公開面に出た
 admitted-by: shimo4228 2026-10-31
 origin: roadmap
@@ -200,3 +200,15 @@ verdict: ask-owner
 - P0-03.6: 作業なしで閉じた。data repo のメール形は 3 件で、すべて `example.com`
 - P3-02.2: 本文 2 本（英・日）の 1 行目を「最初の 14 日間の分析（旧題つき）」に直した。ファイル名は変えていない
 - P3-05.1: S78 で始める。`scripts/weekly-*` に触るので、取り込みは diff を見せて別に OK をもらう。済めばこの RFC は done にできる
+
+## 2026-12-23 検収: S78（P3-05.1）と完了 (by: judge)
+
+オーナーが差分を見て取り込みを承認し、main に入れた（`a7ae32dc`..`f28fd3f3`、packet は [S78](../docs/plans/rfc-0067-s78-weekly-data-repo-scan.md)）。
+
+- 週次の stage 6b は、data repo の checkout があるときに `--data-repo` を渡す。audit の行の `data_repo=checked|absent` で読んだかどうかが分かる。最初に読むのは 2026-12-26 の週次
+- レビュー: 指摘 1 件を採った（形の違う `graph.jsonld` で本体側の findings まで失われる。判断役が packet の例外を認め、`scripts/docs_consistency_scan.py` を直した）。修正版の再レビューは指摘 0 件
+- 判断役の full verify は取り込んだ先頭で exit 0（6862 passed）
+- 決めていないこと: `--data-repo` の撤去条件「8 回連続の土曜で 0 件」は、4 回空振りで月次に落ちる規則と噛み合わない（事実は ADR-0093 の 2026-12-23 追補）。次の digest で聞く
+- diff 外: `.claude/skills/weekly-gate/SKILL.md:479` は docs の findings を「自己文書のみ、同じ commit で直す」と書いているが、`data_*` の findings は data repo 側で直す。`.claude/` の変更なのでオーナーの一言を待つ
+
+残る行は無い。state を done にした。
