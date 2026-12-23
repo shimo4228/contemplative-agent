@@ -860,16 +860,28 @@ def _grep_stale(label: str, text: str) -> list[dict]:
     return out
 
 
+def _graph_nodes(graph: Path) -> list[dict]:
+    """The ``@graph`` nodes; ValueError when the file is valid JSON of another shape."""
+    doc = json.loads(graph.read_text(encoding="utf-8"))
+    nodes = doc.get("@graph", []) if isinstance(doc, dict) else None
+    if not isinstance(nodes, list) or not all(isinstance(n, dict) for n in nodes):
+        raise ValueError("not a JSON object whose @graph is a list of objects")
+    # A lone surrogate escape parses, but would break the UTF-8 report that quotes @id.
+    json.dumps(nodes, ensure_ascii=False).encode("utf-8")
+    return nodes
+
+
 def _check_graph(data_repo: Path) -> tuple[list[dict], list[dict]]:
     """Per-node stale claims and the live RetrievalView count against views/."""
     graph = data_repo / "graph.jsonld"
     try:
-        nodes = json.loads(graph.read_text(encoding="utf-8")).get("@graph", [])
+        nodes = _graph_nodes(graph)
     except FileNotFoundError:
         return [], [
             {"check": "data_stale_claim", "reason": "FILE_MISSING", "detail": "graph.jsonld"}
         ]
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
+        # One unusable data-repo file must not cost the week's other findings.
         return [], [{"check": "data_graph_drift", "reason": "GRAPH_UNREADABLE", "detail": str(exc)}]
     findings: list[dict] = []
     live_views = 0

@@ -36,6 +36,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 # scripts/ is not a package; import the module by path.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import docs_consistency_scan as dcs  # noqa: E402  # pyright: ignore[reportMissingImports]
@@ -562,6 +564,39 @@ class TestDataGovernance:
         (d / "NOTICE").unlink()
         findings, errors = dcs.check_data_governance(d)
         assert findings == [] and errors[0]["reason"] == "FILE_MISSING"
+
+    @pytest.mark.parametrize(
+        "graph",
+        [
+            "[]",
+            '{"@graph": null}',
+            '{"@graph": ["x"]}',
+            "[" * 200_000,
+            '{"@graph": [{"@id": "\\ud800", "name": "Qwen"}]}',
+        ],
+        ids=["top_level_list", "null_graph", "string_node", "too_deep", "lone_surrogate"],
+    )
+    def test_an_unusable_graph_is_an_error_and_never_costs_the_other_findings(
+        self, tmp_path: Path, graph: str
+    ):
+        """Through the CLI: a crash here exits 1 and stage 6b deletes the week's JSON."""
+        d = self._data_repo(tmp_path)
+        (d / "graph.jsonld").write_text(graph, encoding="utf-8")
+        (d / "DATACARD.md").write_text("no restriction\n", encoding="utf-8")
+        root = tmp_path / "root"
+        (root / "docs").mkdir(parents=True)
+        (root / "docs" / "a.md").write_text("[x](gone.md)\n", encoding="utf-8")
+        argv = [sys.executable, str(dcs.__file__), "--repo", str(root), "--data-repo", str(d)]
+        proc = subprocess.run(argv, capture_output=True, encoding="utf-8", timeout=60)
+        assert proc.returncode == 0, proc.stderr
+        out = json.loads(proc.stdout)
+        assert [(f["check"], f["file"]) for f in out["findings"]] == [
+            ("broken_link", "docs/a.md"),
+            ("data_stale_claim", "DATACARD.md"),
+        ]
+        assert [
+            (e["check"], e["reason"]) for e in out["errors"] if e["check"].startswith("data_")
+        ] == [("data_graph_drift", "GRAPH_UNREADABLE")]
 
 
 class TestEgressDocs:
