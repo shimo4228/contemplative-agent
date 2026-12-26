@@ -13,10 +13,8 @@ gemma, about 1 h per text) and the pre-registration of P3-01.2 first.
    owner's predictions. Write those first, then run.
 2. Calibration contract as for every IPD run: `gemma4:e4b`, n=10, the
    `ipd-series.sh` window guard (it waits out the JST 0/6/12/18 sessions), one run
-   at a time and never beside another model (16 GB). The SE rule has so far been
-   checked against one null pair; the two further null pairs (ADR-0090) should be
-   read first if they have not been, or these tables are on the recording-only
-   footing.
+   at a time and never beside another model (16 GB). The SE rule has been checked
+   against three null pairs (ADR-0090, note of 2026-12-26).
 3. For the version series the 2026-03-27 text must exist as
    `constitution/history/2026-03-27-unknown-reconstructed.md` in the data checkout
    (P3-04.2). It is a **reconstruction from the amendment report's quote; its sha

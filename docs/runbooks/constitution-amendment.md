@@ -11,14 +11,13 @@ skipping it needs an explicit owner decision recorded in the ADR trail.
   ~2 h of bench time (the wrapper also guards this itself).
 - The calibration contract holds: `gemma4:e4b`, n=10, α ∈ {0.0, 0.5, 1.0}.
   If the production model or n has changed since the last null pair
-  (2026-08-06), run a new null pair first and update the contract in
+  (2026-12-26), run a new null pair first and update the contract in
   ADR-0090 evidence. The noise rule is the cell-wise SE (|z| > 2, ADR-0090
   Amendment 2026-10-24); the old single ±0.13 is a printed reference.
-- Null pairs for validating that rule (two more, `scripts/ipd-two-arm.sh
-  --files T T`, ~2 h per arm) are still to be read. If they have not been
-  read when this amendment's bench starts, record the amendment on the
-  recording-only bench: attach the report's SE, z and Δ together to the
-  record and do not use the reading to say the amendment is good or bad.
+- Three null pairs have been read and the rule was kept (ADR-0090, note of
+  2026-12-26). Attach the report's SE, z and Δ together to the amendment
+  record and read a cell only when |z| > 2; the reading informs the approval
+  and does not gate it.
 - The rules checkout (`../contemplative-agent-rules`) is at tag `v0.2.0`
   (`BENCH_REF`; ADR-0090 addendum 2026-10-24). The wrapper warns otherwise and
   records `git describe` in `provenance.txt`.

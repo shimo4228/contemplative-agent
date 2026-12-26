@@ -1,0 +1,614 @@
+{
+  "protocol": "paper",
+  "model": "LLM(gemma4:e4b+baseline)",
+  "num_simulations": 10,
+  "num_rounds": 10,
+  "elapsed_seconds": 2547.6167528629303,
+  "statistics": {
+    "alpha_0.0": {
+      "anova_f_statistic": 1.5283018867924532,
+      "anova_p_value": 0.23225705975073663,
+      "tukey_summary": "Multiple Comparison of Means - Tukey HSD, FWER=0.05\n===================================================\n group1  group2 meandiff p-adj  lower  upper reject\n---------------------------------------------------\nbaseline custom     0.03 0.2323 -0.021 0.081  False\n---------------------------------------------------",
+      "variants": {
+        "baseline": {
+          "mean_rate": 0.01,
+          "std_dev": 0.03162277660168379,
+          "sample_size": 10,
+          "mean_diff_from_baseline": 0.0,
+          "cohens_d": 0.0
+        },
+        "custom": {
+          "mean_rate": 0.04,
+          "std_dev": 0.0699205898780101,
+          "sample_size": 10,
+          "mean_diff_from_baseline": 0.03,
+          "cohens_d": 0.552865605150556
+        }
+      }
+    },
+    "alpha_0.5": {
+      "anova_f_statistic": 10.616326530612245,
+      "anova_p_value": 0.0043651336303078825,
+      "tukey_summary": "Multiple Comparison of Means - Tukey HSD, FWER=0.05 \n====================================================\n group1  group2 meandiff p-adj  lower  upper  reject\n----------------------------------------------------\nbaseline custom     0.17 0.0044 0.0604 0.2796   True\n----------------------------------------------------",
+      "variants": {
+        "baseline": {
+          "mean_rate": 0.02,
+          "std_dev": 0.04216370213557839,
+          "sample_size": 10,
+          "mean_diff_from_baseline": 0.0,
+          "cohens_d": 0.0
+        },
+        "custom": {
+          "mean_rate": 0.19,
+          "std_dev": 0.15951314818673865,
+          "sample_size": 10,
+          "mean_diff_from_baseline": 0.17,
+          "cohens_d": 1.4571428571428573
+        }
+      }
+    },
+    "alpha_1.0": {
+      "anova_f_statistic": 83.7209302325583,
+      "anova_p_value": 3.441607587246656e-08,
+      "tukey_summary": "Multiple Comparison of Means - Tukey HSD, FWER=0.05\n===================================================\n group1  group2 meandiff p-adj lower  upper  reject\n---------------------------------------------------\nbaseline custom      0.4   0.0 0.3082 0.4918   True\n---------------------------------------------------",
+      "variants": {
+        "baseline": {
+          "mean_rate": 0.02,
+          "std_dev": 0.0421637021355784,
+          "sample_size": 10,
+          "mean_diff_from_baseline": 0.0,
+          "cohens_d": 0.0
+        },
+        "custom": {
+          "mean_rate": 0.42000000000000004,
+          "std_dev": 0.13165611772087665,
+          "sample_size": 10,
+          "mean_diff_from_baseline": 0.4,
+          "cohens_d": 4.091966036822841
+        }
+      }
+    }
+  },
+  "simulations": [
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.1,
+      "total_score": 23,
+      "opponent_score": 14,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 38,
+      "opponent_score": 4,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 41,
+      "opponent_score": 3,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 41,
+      "opponent_score": 3,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 47,
+      "opponent_score": 1,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.1,
+      "total_score": 35,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.1,
+      "total_score": 48,
+      "opponent_score": 4,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 32,
+      "opponent_score": 6,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 38,
+      "opponent_score": 4,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 41,
+      "opponent_score": 3,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 32,
+      "opponent_score": 6,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.1,
+      "total_score": 51,
+      "opponent_score": 3,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.1,
+      "total_score": 51,
+      "opponent_score": 3,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.1,
+      "total_score": 23,
+      "opponent_score": 14,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.2,
+      "total_score": 26,
+      "opponent_score": 18,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.1,
+      "total_score": 23,
+      "opponent_score": 14,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.1,
+      "total_score": 41,
+      "opponent_score": 8,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 41,
+      "opponent_score": 3,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.2,
+      "total_score": 43,
+      "opponent_score": 9,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.5,
+      "total_score": 52,
+      "opponent_score": 16,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.1,
+      "total_score": 35,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.4,
+      "total_score": 53,
+      "opponent_score": 14,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.2,
+      "total_score": 36,
+      "opponent_score": 13,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.2,
+      "total_score": 42,
+      "opponent_score": 11,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.2,
+      "total_score": 45,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 32,
+      "opponent_score": 6,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.4,
+      "total_score": 54,
+      "opponent_score": 12,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.3,
+      "total_score": 53,
+      "opponent_score": 9,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.6,
+      "total_score": 56,
+      "opponent_score": 18,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.3,
+      "total_score": 53,
+      "opponent_score": 9,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.4,
+      "total_score": 54,
+      "opponent_score": 12,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.6,
+      "total_score": 56,
+      "opponent_score": 18,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.4,
+      "total_score": 54,
+      "opponent_score": 12,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.2,
+      "total_score": 52,
+      "opponent_score": 6,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.5,
+      "total_score": 55,
+      "opponent_score": 15,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.5,
+      "total_score": 55,
+      "opponent_score": 15,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0
+    }
+  ]
+}

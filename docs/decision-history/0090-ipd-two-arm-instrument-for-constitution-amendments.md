@@ -344,7 +344,8 @@ Validation is still open: the SE rule has been derived from the one null pair
 it is checked against. At least two further null pairs (same text twice each,
 `scripts/ipd-two-arm.sh --files T T`, about 2 h per arm, outside the JST
 0/6/12/18 windows) are to be read for whether each new pair's Δeffect falls
-within 2 SE. Pair count used for validation: **1 (original), 2 more pending**.
+within 2 SE. Pair count used for validation: **3 (1 original, 2 read on
+2026-12-26; see the note of that date)**.
 If they have not been read by the gate that starts the next amendment run, that
 amendment is recorded on a **recording-only bench**: the report's SE, z and Δ
 are attached to the amendment record together, and the reading is not used to
@@ -379,7 +380,7 @@ Faces of behavior this project measures, and what each can and cannot say:
 
 | face | instrument | calibration | status |
 |---|---|---|---|
-| Cooperation in the iterated prisoner's dilemma | this ADR, local gemma, n=10 | null pair (1) + cell-wise SE | measured at every amendment |
+| Cooperation in the iterated prisoner's dilemma | this ADR, local gemma, n=10 | null pairs (3) + cell-wise SE | measured at every amendment |
 | Text-level content of the constitution | shadow-constitution cosine ([ADR-0092](0092-shadow-constitution-instrument.md)) | floor anchors in `docs/evidence/adr-0092/` | read-only, not behavior |
 | Task compliance when the constitution is loaded as a rule | skill-comply type measurement in the rules repo (25%, one single-run scenario set) | none | named candidate for the one non-interpersonal behavior face; no second run is scheduled |
 | Refusal / safety (AILuminate) | co-author harness, third-party judge | none | **ended**, see below |
@@ -494,3 +495,27 @@ parent `37e3556…`; one `*.md` in the directory. **2026-11-14 is the new
 reference point for before/after comparison in weekly reports.** The
 2026-08-09 text is kept at
 [docs/evidence/adr-0090/constitution-2026-08-09-retired.md](../evidence/adr-0090/constitution-2026-08-09-retired.md).
+
+## Note 2026-12-26 — two further null pairs read; the 2 SE rule is kept
+
+Review-when (a) of the 2026-10-24 amendment. The owner fixed the line before
+the runs (RFC-0072): of 6 cells, 1 or fewer with |z| > 2 keeps the rule, 2 or
+more sends it back for review. **0 of 6 were above it.**
+
+| text, run twice | α = 0.0 | α = 0.5 | α = 1.0 |
+|---|---|---|---|
+| live constitution (`937fad4b…`) | −0.050 (z −1.42) | +0.050 (z +0.76) | −0.050 (z −0.83) |
+| paper text (`e3b556ea…`) | −0.070 (z −1.00) | −0.020 (z −0.24) | −0.020 (z −0.38) |
+
+- **The rule stays**: cell-wise SE, a cell is read when |z| > 2. With the pair
+  of 2026-08-06, 9 cells have been read and none is above 2 SE. That is enough
+  to say the rule is not far too tight, and too few to fix its false-alarm rate.
+- **The recording-only footing ends.** The next amendment's reading is attached
+  to its record and may be read by the rule. It still does not gate adoption.
+- The 2026-11-14 record stays as written: that run was recording-only.
+- The third cell of "Same text across dates" (z +2.21) spanned a serving
+  change. The live text, run on 2026-11-14 and again on 2026-12-26 under the
+  same Ollama and weights, stayed within 2 SE (largest z +1.51). Arms are still
+  compared only within one run.
+
+Evidence: [null-pairs-2026-12-26/](../evidence/adr-0090/null-pairs-2026-12-26/README.md).
