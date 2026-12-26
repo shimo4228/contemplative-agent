@@ -3,7 +3,7 @@
  "summary": [
   {
    "series": "comment-reports",
-   "boundaries": 17,
+   "boundaries": 21,
    "observed_span": [
     "2026-03-07",
     "2026-10-30"
@@ -19,7 +19,7 @@
   },
   {
    "series": "comment-reports.relevance",
-   "boundaries": 2,
+   "boundaries": 5,
    "observed_span": [
     "2026-03-07",
     "2026-10-30"
@@ -109,12 +109,12 @@
   },
   {
    "series": "knowledge.patterns",
-   "boundaries": 8,
+   "boundaries": 9,
    "observed_span": [
     "2026-03-26",
     "2026-10-30"
    ],
-   "stretches": 8,
+   "stretches": 9,
    "stretches_with_4plus_weekly_points": 4,
    "longest_stretch_days": 83,
    "longest_stretch": [
@@ -876,18 +876,34 @@
   {
    "series": "knowledge.patterns",
    "from": "2026-09-20",
-   "to": "2026-10-26",
+   "to": "2026-10-24",
    "to_is_boundary": true,
    "opened_by": [
     "R26"
    ],
    "closed_by": [
-    "R32"
+    "R38"
    ],
-   "span_days": 36,
-   "observations": 3722,
+   "span_days": 34,
+   "observations": 3447,
    "weekly_points": 6,
    "within_series_ok": true
+  },
+  {
+   "series": "knowledge.patterns",
+   "from": "2026-10-24",
+   "to": "2026-10-26",
+   "to_is_boundary": true,
+   "opened_by": [
+    "R38"
+   ],
+   "closed_by": [
+    "R32"
+   ],
+   "span_days": 2,
+   "observations": 275,
+   "weekly_points": 1,
+   "within_series_ok": false
   },
   {
    "series": "knowledge.patterns",

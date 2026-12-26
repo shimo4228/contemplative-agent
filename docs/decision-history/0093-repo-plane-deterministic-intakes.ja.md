@@ -260,3 +260,5 @@ signal を足さずに運用面だけ増やす。
 - `count` はこの repo と data repo の合計。data 側の 0 件は `count` でなく、`check` が `data_` で始まる findings で読む（`errors` に `data_*` が無く、`data_repo=checked` であること）。data 側に 1 件でもあれば、scan 全体が週次のまま続く。
 - 両側とも 0 件なら、scan は 4 回で月次に落ち（P1-04.6）、飛ばした土曜は JSON を書かない。そのとき連続する 8 回の土曜に含まれる読みは 8 回でなく 5 回（1〜4 週目と 8 週目）。
 - stage 自体の撤去条件（月次の実行が 3 回続けて 0 件）は 7 回目の 0 件で満たされ、8 回目の 0 件の読みより先に来る。
+
+> **注記（2026-12-26）**: data repo 側だけの「8 週連続で findings が 0」の規則は廃した。data repo の検査は stage 6b の撤去条件（月次の実行が 3 回続けて findings 0）に従い、stage と一緒に外す。

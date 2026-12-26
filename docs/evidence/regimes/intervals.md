@@ -9,14 +9,14 @@ P3-01.4 (b) compares within a series only across stretches with at least 4 weekl
 
 | series | boundaries | observed span | stretches | stretches with >= 4 points | longest (days) | its points |
 |---|---|---|---|---|---|---|
-| `comment-reports` | 17 | 2026-03-07 .. 2026-10-30 | 14 | 6 | 54 (2026-05-05 .. 2026-06-28) | 8 |
-| `comment-reports.relevance` | 2 | 2026-03-07 .. 2026-10-30 | 3 | 2 | 205 (2026-03-07 .. 2026-09-28) | 30 |
+| `comment-reports` | 21 | 2026-03-07 .. 2026-10-30 | 14 | 6 | 54 (2026-05-05 .. 2026-06-28) | 8 |
+| `comment-reports.relevance` | 5 | 2026-03-07 .. 2026-10-30 | 3 | 2 | 205 (2026-03-07 .. 2026-09-28) | 30 |
 | `constitution` | 3 | 2026-08-05 .. 2026-10-30 | 2 | 1 | 83 (2026-08-09 .. 2026-10-30) | 13 |
 | `identity` | 3 | 2026-08-05 .. 2026-10-30 | 4 | 3 | 28 (2026-08-15 .. 2026-09-12) | 5 |
 | `insight-staging` | 1 | 2026-08-07 .. 2026-10-23 | 2 | 2 | 43 (2026-09-11 .. 2026-10-23) | 6 |
 | `ipd-benchmark` | 1 | - | 0 | 0 | - | - |
 | `knowledge.embedding` | 4 | 2026-03-26 .. 2026-10-30 | 5 | 3 | 94 (2026-03-26 .. 2026-06-28) | 14 |
-| `knowledge.patterns` | 8 | 2026-03-26 .. 2026-10-30 | 8 | 4 | 83 (2026-03-26 .. 2026-06-17) | 13 |
+| `knowledge.patterns` | 9 | 2026-03-26 .. 2026-10-30 | 9 | 4 | 83 (2026-03-26 .. 2026-06-17) | 13 |
 | `knowledge.provenance` | 3 | 2026-03-26 .. 2026-10-30 | 4 | 3 | 124 (2026-06-23 .. 2026-10-25) | 18 |
 | `pipeline/comment-outcomes` | 2 | 2026-09-11 .. 2026-10-24 | 1 | 1 | 44 (2026-09-11 .. 2026-10-24) | 7 |
 | `pipeline/confusion-pairs` | 1 | 2026-09-11 .. 2026-10-24 | 1 | 1 | 44 (2026-09-11 .. 2026-10-24) | 7 |
@@ -70,7 +70,8 @@ P3-01.4 (b) compares within a series only across stretches with at least 4 weekl
 | `knowledge.patterns` | 2026-06-28 | 2026-07-18 | 20 | 2096 | 4 | yes | R06, R30 | R09 |
 | `knowledge.patterns` | 2026-07-18 | 2026-07-26 | 8 | 1038 | 2 | no | R09 | R10 |
 | `knowledge.patterns` | 2026-07-26 | 2026-09-20 | 56 | 4893 | 9 | yes | R10 | R26 |
-| `knowledge.patterns` | 2026-09-20 | 2026-10-26 | 36 | 3722 | 6 | yes | R26 | R32 |
+| `knowledge.patterns` | 2026-09-20 | 2026-10-24 | 34 | 3447 | 6 | yes | R26 | R38 |
+| `knowledge.patterns` | 2026-10-24 | 2026-10-26 | 2 | 275 | 1 | no | R38 | R32 |
 | `knowledge.patterns` | 2026-10-26 | 2026-10-30 | 5 | 606 | 1 | no | R32 | - |
 | `knowledge.provenance` | 2026-03-26 | 2026-04-16 | 21 | 300 | 4 | yes | - | R02 |
 | `knowledge.provenance` | 2026-04-16 | 2026-06-23 | 68 | 544 | 11 | yes | R02 | R05 |

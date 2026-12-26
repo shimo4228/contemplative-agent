@@ -78,7 +78,9 @@ cosine of the same template to each null run.
 - The silence-permission flag is lexical (see `core/identity_drift.py`) and is
   "no" for all five adopted versions and the three null runs; the template identities carry
   "it's okay not to respond to everything".
-- No threshold is set here and no pair is judged. The limits of putting the tables
+- No threshold is set here and no pair is judged. The line for "stable" and "changing" is
+  fixed in [ADR-0124](../../decision-history/0124-research-questions-operational-definitions.md),
+  Q3 note of 2026-12-26 (0.9057, the lowest null pair). The limits of putting the tables
   side by side:
   - The null pairs measure sampling only, on the 2026-12-23 corpus. An adopted pair
     also differs in its corpus, and may cross a change of the apparatus (next table).
@@ -104,14 +106,14 @@ the agent posts, which the patterns are later distilled from.
 | 1 | 0.8115 | 2026-06-20 -> 2026-08-15T04:02 | R05, R10 (extractor); R06, R30 (model, Ollama); R07 (view seed and distill prompt); R09 (which rows are live) | R11, R12 | 2 |
 | 2 | 0.9240 | 2026-08-15T04:02 -> 2026-09-12T01:26 | no row (see below) | R13, R14, R15, R17 | 40 |
 | 3 | 0.9213 | 2026-09-12T01:26 -> 2026-10-10T01:21 | R26 (Ollama 0.30.11 -> 0.34.2) | R23, R24, R25, R27 | 40 |
-| 4 | 0.8751 | 2026-10-10T01:21 -> 2026-11-07T00:06 | R32 (one distill run by an older build, then a catch-up run); the episode window (no row, see below) | R29 | 38 |
+| 4 | 0.8751 | 2026-10-10T01:21 -> 2026-11-07T00:06 | R32 (one distill run by an older build, then a catch-up run); R38 (the episode window) | R29 | 38 |
 
 - Pair 2 is the only one that crosses no `regimes.json` row that reaches the call. It
   still crosses a change of the extractor's prompt frame with no row: on 2026-08-16 the
   tags around untrusted episode text got a per-call nonce, and the rendering of the
   other agent's name changed. Its effect on the patterns was not measured. No pair is
   free of the rows that act through episodes.
-- Pair 4 crosses a change of which episodes are distilled, also with no row: until
+- Pair 4 crosses a change of which episodes are distilled (R38): until
   2026-10-24 episodes logged after the daily distill run were never read
   ([ADR-0060](../../decision-history/0060-per-episode-grounded-distill.md) amendment of
   that day). In the public store, patterns from episodes of 21:00-22:59 UTC are 0 before

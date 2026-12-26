@@ -1,10 +1,13 @@
 ---
 id: T-VERIFY-ACCEPTED-ANSWER-MEMORY
 title: 使い回される検証チャレンジで、サーバーが受理済みの答えを覚えておらず、同じ問題に後から失敗する
-state: draft
+state: accepted
 filed_by: weekly-2026-12-25-090004
 producer: src/contemplative_agent/adapters/moltbook/verification.py:206
 state_since: 2026-12-26
+review-when: 実装が main に入り、その後 2 週の監査ログで、受理済みの答えがある問題の失敗が 0 になったかを読んだ、または platform が再出題をやめた
+admitted-by: shimo4228 2026-12-26
+alignment: repair
 origin: gate
 ---
 
@@ -49,3 +52,15 @@ verdict: ask-owner
 - 再出題は多い: 2026-12-12 以降の `verification-audit.jsonl` 789 行のうち 682 行（86%）は、すでに受理された答えのある問題。そのうち失敗は 9 行、LLM を呼んだのは 103 行で、どちらも記憶で避けられる
 - 答えの食い違いは無い: 受理された答えのある 11,717 問で、答えが 2 つ以上ある問題は 0、受理と拒否の両方がある答えも 0
 - 利得が消える条件は、platform が再出題をやめること
+
+## 2026-12-26 digest 承認（オーナー）
+
+採用。build S79 で始める。受け入れ条件:
+
+- 監査ログの受理済みの答えを parser より先に使う
+- 監査ログの `solver_path` で、記憶からの答えと分かる
+- 覚えた答えが後で拒否されたら、その答えを使わず今の経路に戻る
+- 受理された答えが 2 つ以上ある問題では記憶を使わない
+- `.claude/verify.sh` が rc=0
+
+ADR-0062 に追補が付くので、main に入れる前に差分をオーナーに見せる。

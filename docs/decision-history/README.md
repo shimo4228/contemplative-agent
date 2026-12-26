@@ -104,7 +104,7 @@ The table is generated from the record bodies by `python3 scripts/adr_index.py` 
 | [0090](0090-ipd-two-arm-instrument-for-constitution-amendments.md) | Run an IPD Two-Arm Bench Before Adopting a Constitution Amendment `[AKC: Measure]` | 2026-08-09 | 2026-11-14 |  |
 | [0091](0091-value-layer-cadence-in-the-weekly-chain.md) | Value-Layer Cadence in the Weekly Chain `[AKC: Promote]` | 2026-08-10 | 2026-10-24 |  |
 | [0092](0092-shadow-constitution-instrument.md) | Shadow Constitution Instrument — Patterns-Only Synthesis, Observe-Only `[AKC: Measure]` | 2026-08-11 | 2026-10-24 |  |
-| [0093](0093-repo-plane-deterministic-intakes.md) | Repo-Plane Deterministic Intakes — Docs Consistency and Ledger Condition Watch `[AKC: Maintain]` | 2026-08-14 | 2026-12-23 |  |
+| [0093](0093-repo-plane-deterministic-intakes.md) | Repo-Plane Deterministic Intakes — Docs Consistency and Ledger Condition Watch `[AKC: Maintain]` | 2026-08-14 | 2026-12-26 |  |
 | [0094](0094-agent-first-task-ledger.md) | Agent-First Task Ledger — Store / Journal / Projection | 2026-08-15 | 2026-08-15 |  |
 | [0095](0095-retire-task-ledger-machinery.md) | Retire the Task-Ledger Machinery — Keep the Store and the Claims, Drop Everything That Parsed | 2026-08-16 | 2026-08-16 |  |
 | [0096](0096-insight-promotion-worth-abstain.md) | Promotion-Worth Abstain at Insight Time — Judge the Produced Skill, List the Surprise | 2026-08-17 | 2026-09-23 |  |
@@ -130,7 +130,7 @@ The table is generated from the record bodies by `python3 scripts/adr_index.py` 
 | [0116](0116-approval-gate-records-as-acts-of-responsibility.md) | Approval-Gate Records as Acts of Responsibility `[AKC: Promote]` | 2026-10-24 | 2026-11-07 |  |
 | [0122](0122-skill-store-layer1-unattended-exit.md) | The Skill Store's Layer-1 Exit Runs Unattended — Deterministic, Reversible, Reported, With a Right of Return `[AKC: Curate]` | 2026-10-24 | 2026-10-31 |  |
 | [0123](0123-knowledge-live-pool-retention.md) | The Knowledge Live Pool Is Kept Whole — No Garbage Collection, a 50 MB Trigger, and an Age Reading `[AKC: Curate]` | 2026-10-24 | 2026-10-24 |  |
-| [0124](0124-research-questions-operational-definitions.md) | Research Questions — Operational Definitions for the Founding Questions and Q4 | 2026-10-24 | 2026-10-31 |  |
+| [0124](0124-research-questions-operational-definitions.md) | Research Questions — Operational Definitions for the Founding Questions and Q4 | 2026-10-24 | 2026-12-26 |  |
 | [0126](0126-value-layer-version-history-in-the-data-home.md) | Value-Layer Version History Lives in the Data Home | 2026-10-24 | 2026-10-24 |  |
 | [0127](0127-takedown-suppression-list-for-republished-text.md) | A Suppression List for Withdrawing Republished Third-Party Text | 2026-10-24 | 2026-10-24 |  |
 | [0128](0128-principle-coverage-columns.md) | Four Deterministic Principle-Coverage Columns in the Weekly Materials | 2026-10-24 | 2026-10-24 |  |

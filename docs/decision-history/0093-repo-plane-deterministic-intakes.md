@@ -293,3 +293,5 @@ The "eight consecutive Saturdays at zero findings" of the 2026-10-24 plan starts
 - `count` is the sum over this repo and the data repo. A data-side zero is read from the findings whose `check` starts with `data_` (with no `data_*` entry in `errors`, and `data_repo=checked`), not from `count`. A data finding also keeps the whole scan weekly.
 - When both sides are at zero, the scan drops to monthly after four runs (P1-04.6), and a skipped Saturday writes no JSON. Eight consecutive Saturdays then hold five readings (weeks 1–4 and 8), not eight.
 - The stage's own removal condition (three consecutive monthly runs at zero) is met at the seventh zero run, before an eighth zero reading could exist.
+
+> **Note (2026-12-26)**: the separate "eight consecutive Saturdays at zero findings" rule for the data-repo side was dropped. The data-repo check follows stage 6b's own removal condition (three consecutive monthly runs at zero findings) and is removed with the stage.

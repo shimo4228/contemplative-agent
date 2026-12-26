@@ -14,7 +14,8 @@ This directory is the record of the boundaries and of the readings derived from 
 | `datacard-patch.md` | The text to paste into the data repo's `DATACARD.md` (Mac side). | generators above |
 
 `intervals.*` and `manifest-key-generations.md` are frozen against the public data repo as of its 2026-10-30
-sync (103 snapshots, 13,509 patterns; its `pipeline/` files end at 2026-10-24). The T-P3 reading was last
+sync (103 snapshots, 13,509 patterns; its `pipeline/` files end at 2026-10-24). `intervals.*` was regenerated on 2026-12-26 over that same sync, with the
+rows up to R38. The T-P3 reading was last
 regenerated on 2026-12-23, with cosines, from data repo commit `ad6e1da63153` (20,336 patterns); its counts and
 turnover shares equal those of the earlier runs. `pipeline/comment-outcomes` has ended (R33): its last file is
 `comment-outcomes-2026-10-30.json`, so its stretch closes there and no row will open a new one.

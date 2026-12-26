@@ -103,7 +103,7 @@
 | [0090](0090-ipd-two-arm-instrument-for-constitution-amendments.ja.md) | 憲法改正の採択前に IPD 2 アームベンチを回す `[AKC: Measure]` | 2026-08-09 | 2026-11-14 |  |
 | [0091](0091-value-layer-cadence-in-the-weekly-chain.ja.md) | weekly チェーンにおける value 層の更新周期 `[AKC: Promote]` | 2026-08-10 | 2026-10-24 |  |
 | [0092](0092-shadow-constitution-instrument.ja.md) | Shadow 憲法計器 — パターンのみ合成・観測専用 `[AKC: Measure]` | 2026-08-11 | 2026-10-24 |  |
-| [0093](0093-repo-plane-deterministic-intakes.ja.md) | repo 面の決定論 intake — docs 整合性と台帳条件 watch `[AKC: Maintain]` | 2026-08-14 | 2026-12-23 |  |
+| [0093](0093-repo-plane-deterministic-intakes.ja.md) | repo 面の決定論 intake — docs 整合性と台帳条件 watch `[AKC: Maintain]` | 2026-08-14 | 2026-12-26 |  |
 | [0094](0094-agent-first-task-ledger.ja.md) | エージェント優先のタスク台帳 — store / journal / projection | 2026-08-15 | 2026-08-15 |  |
 | [0095](0095-retire-task-ledger-machinery.ja.md) | タスク台帳機構の退役 — store と claims を残し、パースするものを全部落とす | 2026-08-16 | 2026-08-16 |  |
 | [0096](0096-insight-promotion-worth-abstain.ja.md) | insight 時の promotion-worth abstain — 生成された skill を judge し、surprise は材料として列挙する | 2026-08-17 | 2026-09-23 |  |
@@ -129,7 +129,7 @@
 | [0116](0116-approval-gate-records-as-acts-of-responsibility.ja.md) | 承認ゲートの記録は「責任の行為」である `[AKC: Promote]` | 2026-10-24 | 2026-11-07 |  |
 | [0122](0122-skill-store-layer1-unattended-exit.ja.md) | skill store の層 1 出口を無人で動かす — 決定論・可逆・事後報告・復元権 `[AKC: Curate]` | 2026-10-24 | 2026-10-31 |  |
 | [0123](0123-knowledge-live-pool-retention.ja.md) | knowledge の live プールは丸ごと保持する — GC なし、50 MB のトリガ、年齢分布の読み `[AKC: Curate]` | 2026-10-24 | 2026-10-24 |  |
-| [0124](0124-research-questions-operational-definitions.ja.md) | 研究問い — 建立時の 3 問と Q4 の操作的定義 | 2026-10-24 | 2026-10-31 |  |
+| [0124](0124-research-questions-operational-definitions.ja.md) | 研究問い — 建立時の 3 問と Q4 の操作的定義 | 2026-10-24 | 2026-12-26 |  |
 | [0126](0126-value-layer-version-history-in-the-data-home.ja.md) | 価値層の版履歴は data home に置く | 2026-10-24 | 2026-10-24 |  |
 | [0127](0127-takedown-suppression-list-for-republished-text.ja.md) | 再掲した第三者テキストを撤回するための抑止リスト | 2026-10-24 | 2026-10-24 |  |
 | [0128](0128-principle-coverage-columns.ja.md) | 週次 materials の決定論的な四原則カバレッジ 4 列 | 2026-10-24 | 2026-10-24 |  |

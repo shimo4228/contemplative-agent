@@ -475,8 +475,9 @@ sibling 消費の出荷 kit（ADR-0088）。迷ったら削除より whitelist /
 
 ### Step 5b. Docs consistency（JSON があれば）
 
-`docs-consistency-{end-date}.json` の findings を提示し、直せるものは同 commit で直す
-（自己文書のみ・検出と修理の分離は ADR-0093 のまま。修理はこのセッションの人間同席
+`docs-consistency-{end-date}.json` の findings を提示し、直せるものを直す。`check` が `data_` で始まる
+findings は公開データ repo のファイルなので、その repo で直して別に commit する。それ以外はこの repo の
+同 commit で直す（検出と修理の分離は ADR-0093 のまま。修理はこのセッションの人間同席
 commit で、無人には流れない）。
 
 **`errors` が非空なら findings 0 でも「検査 X abstain（reason）」を 1 行提示する**（P1-05.5。緑に隠さない）。

@@ -649,6 +649,21 @@
         "ADR-0113"
       ],
       "evidence": "S73 (docs/plans/rfc-0082-s73-reply-reading-cache.md), docs/evidence/rfc-0082/reply-score-flips-2026-12-16.md. Merged 2026-12-19 (c6a60f14, 5db30a58); the scheduled agent runs the main checkout's editable install, and the first scheduled session on the merged code wrote the first line with the cached_judged_at key of logs/reply-order-2026-12-19.jsonl at 2026-12-19T03:06:25Z; the first reuse of a stored reading is at 2026-12-19T09:04:00Z (confirmed at the 2026-12-23 triage digest)"
+    },
+    {
+      "id": "R38",
+      "date": "2026-10-24",
+      "time": "18:30Z",
+      "status": "confirmed",
+      "kind": "extractor",
+      "change": "Distill window: the calendar day is replaced by the recent day files minus the ledger of processed episodes, so episodes logged after the daily run (06:00 JST session) are distilled by the next run; before it they were never read",
+      "affects": [
+        "knowledge.patterns"
+      ],
+      "refs": [
+        "ADR-0060"
+      ],
+      "evidence": "commit 86a88981 (2026-10-24T11:34:37Z); the first distill run after it is snapshots/distill_20261024T183005030424Z. Patterns from episodes of 21:00-22:59 UTC: 0 of 12,451 before 2026-10-25, 437 of 1,827 from 2026-10-25 to 2026-11-06. Added at the 2026-12-26 triage digest"
     }
   ],
   "serving_history": [

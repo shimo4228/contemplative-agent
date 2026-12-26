@@ -1,7 +1,7 @@
 ---
 title: Mac での 1 回ずつの計測（較正定数・eval baseline・novelty replay・ECE・null pair・全件再埋め込み）
-state: accepted
-state_since: 2026-10-31
+state: done
+state_since: 2026-12-26
 review-when: 各行の 1 回の読みが evidence に凍結され、行ごとに「動かす / 据え置き」が書かれた
 admitted-by: shimo4228 2026-10-31
 origin: roadmap
@@ -209,3 +209,10 @@ verdict: ask-owner
 
 - ADR-0124 の Q3 (b)(c): 線を同一入力の反復 3 組の最小値 0.9057 に置く案。採用済みの 4 対は 0.8115 / 0.9240 / 0.9213 / 0.8751 で、2 番目と 3 番目が線の内側、1 番目と 4 番目が外側。外側が 2 対続いた所は無いので、「変化」の条件はまだ成立しない。限界: 3 組は 3 回の生成を分け合っていて独立ではなく、反復は 2026-12-23 の corpus と今のモデルだけのもの
 - `docs/evidence/regimes/regimes.json` に、2026-10-24 の蒸留の窓の変更（`86a88981`）の行を足す案。merge は 11:34Z、その後の最初の蒸留は 18:30Z（`snapshots/distill_20261024T183005030424Z`）
+
+## 2026-12-26 digest 承認（オーナー）
+
+残っていた 2 つの決定が出て、書き込みも済んだ。この RFC は done。
+
+- ADR-0124 の Q3: 線を同一入力の反復 3 組の最小値 0.9057 に固定した（ADR の 2026-12-26 の注記）
+- `docs/evidence/regimes/regimes.json` に R38（2026-10-24 18:30Z、蒸留の窓）を足し、`intervals.*` を同じ公開データ（2026-10-30 の sync）で作り直した
