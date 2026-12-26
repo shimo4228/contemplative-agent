@@ -42,6 +42,7 @@ stocktake_description_system
 dialogue
 learned_skills_framing
 learned_rules_framing
+insight_revision  # core/insight.py の INSIGHT_REVISION_PROMPT → prompts.py __getattr__（RFC-0084。2026-12-26 weekly gate で偽陽性判定）
 insight_naming
 insight_naming_system
 insight_description
