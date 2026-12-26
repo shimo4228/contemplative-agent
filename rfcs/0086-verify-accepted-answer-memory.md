@@ -38,3 +38,14 @@ producer: `src/contemplative_agent/adapters/moltbook/verification.py:206`
 - Not taken: writing digests or challenge texts into the parser. The answers stay in the audit log, the single source of truth
   the rejected-answer memory already uses.
 - Related: ADR-0062 (eighth and fourteenth amendments), RFC-0085 (done).
+
+## 2026-12-26 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+採用を推奨し、digest で採否を聞く。前提は実物で確かめた。
+
+- `src/contemplative_agent/adapters/moltbook/verification.py:206` は `verify_success` が false の行だけを集め、受理された答えは読まない
+- 再出題は多い: 2026-12-12 以降の `verification-audit.jsonl` 789 行のうち 682 行（86%）は、すでに受理された答えのある問題。そのうち失敗は 9 行、LLM を呼んだのは 103 行で、どちらも記憶で避けられる
+- 答えの食い違いは無い: 受理された答えのある 11,717 問で、答えが 2 つ以上ある問題は 0、受理と拒否の両方がある答えも 0
+- 利得が消える条件は、platform が再出題をやめること

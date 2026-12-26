@@ -143,3 +143,9 @@ RFC-0072 の 3 つの読みはまだ evidence に無い。
 verdict: dead-band
 
 RFC-0072 の 3 つの読みはまだ evidence に無い。
+
+## 2026-12-26 triage 照合 (by: judge)
+
+verdict: dead-band
+
+RFC-0072 の 3 つの読みはまだ evidence に無い。
