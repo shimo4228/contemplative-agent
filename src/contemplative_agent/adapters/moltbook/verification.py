@@ -206,9 +206,10 @@ _SUBMITTABLE_ANSWER = re.compile(r"[0-9]+\.[0-9]{2}")
 # transport/client failures (agent.py's MoltbookClientError/ValueError
 # branch), where the submitted answer may well be CORRECT — suppressing it
 # would blacklist a right answer (found by codex-review), and would equally
-# throw away a remembered accepted one. All 132 genuine rejections in the live
-# corpus carry this message; if the server ever rewords it, matching fails
-# toward no suppression (fail-open).
+# throw away a remembered accepted one. All 675 rejections of a submitted
+# answer in the live corpus carry this message (2026-12-26); if the server ever
+# rewords it, matching fails toward no suppression (fail-open), and a remembered
+# answer that has gone wrong keeps being resubmitted until this marker is updated.
 _REJECTED_ERROR_MARKER = "incorrect answer"
 
 # Abstain reason emitted when both guarded paths (code_parse, llm_extract)
@@ -744,7 +745,8 @@ class VerificationTracker:
     already at the ceiling starts stopped and attempts nothing: the streak can
     only end with a success, so the owner clears such a lock-out by moving
     ``verification-audit.jsonl`` aside after looking at why it failed (a
-    missing log reads as 0).
+    missing log reads as 0). The same file is the solver's answer memory, so
+    moving it also forgets every accepted and rejected answer.
     """
 
     def __init__(
