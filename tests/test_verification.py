@@ -15,7 +15,7 @@ from contemplative_agent.adapters.moltbook.verification import (
     _compute_expression_answer,
     _extract_answer,
     _extract_guarded_answer,
-    _load_rejected_answers,
+    _load_answer_history,
     _verification_audit_record,
     record_verification_audit,
     solve_challenge,
@@ -2476,38 +2476,38 @@ class TestRejectedAnswerSuppression:
         with path.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(record) + "\n")
 
-    def test_load_rejected_answers_collects_failures_by_sha(self, tmp_path):
+    def test_load_answer_history_collects_failures_by_sha(self, tmp_path):
         audit = tmp_path / "audit.jsonl"
         self._write_rejection(audit, "challenge a", "15.00")
         self._write_rejection(audit, "challenge a", "16.00")
         self._write_rejection(audit, "challenge b", "9.00")
 
-        assert _load_rejected_answers(_sha256_text("challenge a"), path=audit) == {
+        assert _load_answer_history(_sha256_text("challenge a"), path=audit).rejected == {
             "15.00",
             "16.00",
         }
-        assert _load_rejected_answers(_sha256_text("challenge b"), path=audit) == {"9.00"}
-        assert _load_rejected_answers(_sha256_text("unseen"), path=audit) == frozenset()
+        assert _load_answer_history(_sha256_text("challenge b"), path=audit).rejected == {"9.00"}
+        assert _load_answer_history(_sha256_text("unseen"), path=audit).rejected == frozenset()
 
     def test_cache_invalidates_after_append(self, tmp_path):
         audit = tmp_path / "audit.jsonl"
         self._write_rejection(audit, "challenge a", "15.00")
-        assert _load_rejected_answers(_sha256_text("challenge a"), path=audit) == {"15.00"}
+        assert _load_answer_history(_sha256_text("challenge a"), path=audit).rejected == {"15.00"}
 
         self._write_rejection(audit, "challenge a", "16.00")
-        assert _load_rejected_answers(_sha256_text("challenge a"), path=audit) == {
+        assert _load_answer_history(_sha256_text("challenge a"), path=audit).rejected == {
             "15.00",
             "16.00",
         }
 
     def test_fails_open_on_missing_file_and_broken_lines(self, tmp_path):
         missing = tmp_path / "nope.jsonl"
-        assert _load_rejected_answers(_sha256_text("x"), path=missing) == frozenset()
+        assert _load_answer_history(_sha256_text("x"), path=missing).rejected == frozenset()
 
         audit = tmp_path / "audit.jsonl"
         audit.write_text('{"broken\n[]\n', encoding="utf-8")
         self._write_rejection(audit, "challenge a", "15.00")
-        assert _load_rejected_answers(_sha256_text("challenge a"), path=audit) == {"15.00"}
+        assert _load_answer_history(_sha256_text("challenge a"), path=audit).rejected == {"15.00"}
 
     def test_transport_failures_are_not_rejections(self, tmp_path):
         # verify_success=false is also written for client/network errors,
@@ -2517,7 +2517,7 @@ class TestRejectedAnswerSuppression:
         self._write_rejection(
             audit, "challenge a", "15.00", error="HTTP request failed: connection reset"
         )
-        assert _load_rejected_answers(_sha256_text("challenge a"), path=audit) == frozenset()
+        assert _load_answer_history(_sha256_text("challenge a"), path=audit).rejected == frozenset()
 
     def test_partial_trailing_line_is_reread_after_completion(self, tmp_path):
         # A concurrent append may leave a torn last line; it must not be
@@ -2534,10 +2534,10 @@ class TestRejectedAnswerSuppression:
         full_line = json.dumps(record) + "\n"
         with audit.open("a", encoding="utf-8") as fh:
             fh.write(full_line[:20])
-        assert _load_rejected_answers(_sha256_text("challenge a"), path=audit) == {"15.00"}
+        assert _load_answer_history(_sha256_text("challenge a"), path=audit).rejected == {"15.00"}
         with audit.open("a", encoding="utf-8") as fh:
             fh.write(full_line[20:])
-        assert _load_rejected_answers(_sha256_text("challenge a"), path=audit) == {
+        assert _load_answer_history(_sha256_text("challenge a"), path=audit).rejected == {
             "15.00",
             "16.00",
         }
@@ -2550,7 +2550,7 @@ class TestRejectedAnswerSuppression:
             "verify_success": True,
         }
         audit.write_text(json.dumps(record) + "\n", encoding="utf-8")
-        assert _load_rejected_answers(_sha256_text("challenge a"), path=audit) == frozenset()
+        assert _load_answer_history(_sha256_text("challenge a"), path=audit).rejected == frozenset()
 
     def test_code_parse_rejected_falls_through_to_llm(self, tmp_path, monkeypatch):
         audit = tmp_path / "audit.jsonl"

@@ -550,6 +550,45 @@ The answers to the four fixed types are not confirmed. They differ from what
 the server rejected and follow accepted twins of the same shape; the server
 judges them when it next issues those challenges.
 
+Fifteenth amendment 2026-12-26: an answer the server accepted is reused when
+the platform reissues the challenge (RFC-0086). The eighth amendment kept only
+the server's rejections from the audit log; the acceptances in the same rows
+were read past. Every recurrence was therefore solved again, and the LLM
+extraction does not always repeat itself. Of the 789 rows since 2026-12-12, 682
+were recurrences of a challenge with an accepted answer already on record. 103
+of them were answered by the LLM, and 9 failed, each leaving a created comment
+or reply invisible.
+
+The solver order became `accepted_memory` → `code_parse` → `llm_extract` →
+abstain. `_collect_verdicts` folds accepted and rejected answers from the one
+incremental read that already served the rejections, so there is still no second
+store and no extra pass over the log. A reused answer is audited as
+`solver_path: accepted_memory`.
+
+The memory stands aside, and the rest of the chain runs as before, when
+
+- the server has also rejected that answer for the same challenge, in either
+  order. Only the incorrect-answer message counts, as in the eighth amendment:
+  a transport failure does not withdraw an answer.
+- two or more different answers were accepted for the challenge.
+- the log cannot be read, or the row is damaged. An accepted answer is
+  resubmitted, not only compared, so a row counts only if its answer has the
+  two-decimal form the solver submits.
+
+Neither of the first two had happened in the log: across 11,717 challenges with
+an accepted answer, none had two, and none had an answer both accepted and
+rejected. They are there because the memory is only right while the text alone
+determines the answer.
+
+The memory goes before the parser, not only before the LLM. A server verdict on
+the exact text is stronger evidence than a parse of it, and a grammar change can
+no longer lose a challenge that was already passing. The cost is in the
+readings: from this change on, the live success rate of `code_parse` and
+`llm_extract` covers mostly first-time challenges, so it is not comparable with
+earlier windows. Grammar regressions on known challenges show up in
+`replay_parser.py` and `differential_replay.py`, which call the parser directly,
+and no longer in the live rows.
+
 ## Date
 
 2026-06-26

@@ -8,9 +8,12 @@ The answer (a number to 2 decimals) must be POSTed to ``/verify`` with the
 ``verification_code`` before the content becomes visible. Trusted agents and
 admins bypass this and receive no ``verification`` object.
 
-The solver is two-tier (order: ``code_parse`` -> ``llm_extract`` -> abstain;
-the free-reasoning ``llm_reason`` fallback was retired by ADR-0062's 9th
-amendment). Code owns the arithmetic and number-word reconstruction for the
+The solver order is ``accepted_memory`` -> ``code_parse`` -> ``llm_extract`` ->
+abstain (the free-reasoning ``llm_reason`` fallback was retired by ADR-0062's
+9th amendment). The platform reissues identical challenges, so an answer the
+server already accepted for this exact text is resubmitted first, read back
+from the audit log (15th amendment). A challenge without one is solved in two
+tiers. Code owns the arithmetic and number-word reconstruction for the
 finite CAPTCHA grammar: ``verification_parse.code_parse_challenge`` runs first
 and, when it recovers exactly two operands and one operation with high
 confidence, returns the ``Decimal`` answer without any LLM call. It is
@@ -19,9 +22,10 @@ de-noising handed to the LLM for cases outside that grammar: the model proposes
 a short ``EXPR``/``FINAL`` pair which Python recomputes with ``Decimal`` (the
 guarded fast path). When that contract is missing or inconsistent the solver
 abstains with a reason code instead of guessing. The trust boundary is the
-*output*: only a parseable number that the code parser computed or that
-survives the code guard is ever submitted; a prompt injected via the challenge
-fails closed to ``None`` and is bounded by ``VerificationTracker``.
+*output*: only a parseable number that the code parser computed, that survives
+the code guard, or that the server accepted before is ever submitted; a prompt
+injected via the challenge fails closed to ``None`` and is bounded by
+``VerificationTracker``.
 """
 
 from __future__ import annotations
@@ -30,7 +34,7 @@ import json
 import logging
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
@@ -128,7 +132,7 @@ class VerificationSolveResult:
     """Internal solve outcome used for challenge-corpus audit logging."""
 
     answer: str | None
-    solver_path: Literal["code_parse", "llm_extract", "none"]
+    solver_path: Literal["accepted_memory", "code_parse", "llm_extract", "none"]
     challenge_sha256: str
     # Categorical reason for a None answer. This comment is the only in-code
     # enumeration of what can appear in the audit log's `error` column for an
@@ -147,23 +151,64 @@ class VerificationSolveResult:
     abstain_reason: str | None = None
 
 
-# Rejected-answer memory (round 8, ADR-0062 8th amendment). The audit log is
-# the single source of truth: every submitted answer already lands there with
-# its verify outcome, so re-deriving "what did the server reject for this
-# challenge?" needs no second store that could drift. The log is append-only
+# Answer memory: what the server said about each answer we submitted, per
+# challenge digest. Rejected answers are never resubmitted (ADR-0062 8th
+# amendment); a single accepted answer is reused when the challenge comes back
+# (15th amendment). The audit log is the single source of truth: every
+# submitted answer already lands there with its verify outcome, so re-deriving
+# the memory needs no second store that could drift. The log is append-only
 # and never rotated, so the cache reads incrementally: only bytes past the
 # last fully parsed line are decoded on a later call (found by
 # python-reviewer: a whole-file reparse keyed on mtime degraded to O(log
-# size) work per solve, because every verify appends to the same file).
-_rejected_answers_cache: dict[str, tuple[int, dict[str, set[str]]]] = {}
+# size) work per solve, because every verify appends to the same file). Both
+# verdicts are folded from that one read.
+@dataclass(frozen=True)
+class _AnswerHistory:
+    """Server verdicts on the answers submitted for one challenge."""
+
+    accepted: frozenset[str] = frozenset()
+    rejected: frozenset[str] = frozenset()
+
+    @property
+    def reusable(self) -> str | None:
+        """The accepted answer to resubmit, or ``None`` to solve afresh.
+
+        Two different accepted answers, or an accepted answer the server also
+        rejected, mean the digest does not determine the answer: neither is
+        trusted and the solver chain runs as if nothing were remembered.
+        """
+        if len(self.accepted) != 1 or self.accepted & self.rejected:
+            return None
+        return next(iter(self.accepted))
+
+
+@dataclass(frozen=True)
+class _VerdictIndex:
+    """Per-digest verdicts folded so far, and the log offset they cover.
+
+    The two dicts grow in place, so an append costs its own rows and not a
+    copy of the index; the offset moves by replacing the cache entry.
+    """
+
+    offset: int = 0
+    accepted: dict[str, set[str]] = field(default_factory=dict)
+    rejected: dict[str, set[str]] = field(default_factory=dict)
+
+
+_answer_memory_cache: dict[str, _VerdictIndex] = {}
+
+# The only shape the solver ever submits. An accepted answer is resubmitted,
+# not just compared, so a damaged row must not put anything else on the wire.
+_SUBMITTABLE_ANSWER = re.compile(r"[0-9]+\.[0-9]{2}")
 
 # Only a record whose error carries the server's arithmetic-rejection message
 # counts as a rejected answer. verify_success=false is also written for
 # transport/client failures (agent.py's MoltbookClientError/ValueError
 # branch), where the submitted answer may well be CORRECT — suppressing it
-# would blacklist a right answer (found by codex-review). All 132 genuine
-# rejections in the live corpus carry this message; if the server ever
-# rewords it, matching fails toward no suppression (fail-open).
+# would blacklist a right answer (found by codex-review), and would equally
+# throw away a remembered accepted one. All 132 genuine rejections in the live
+# corpus carry this message; if the server ever rewords it, matching fails
+# toward no suppression (fail-open).
 _REJECTED_ERROR_MARKER = "incorrect answer"
 
 # Abstain reason emitted when both guarded paths (code_parse, llm_extract)
@@ -190,72 +235,82 @@ _ABSTAIN_REASON_FALLBACK_DISABLED = "reason_fallback_disabled"
 _ABSTAIN_REASON_LLM_NONE = "llm_none"
 
 
-def _collect_rejections(complete: bytes, rejected: dict[str, set[str]]) -> None:
-    """Fold server-rejection rows from a run of complete lines into ``rejected``.
+def _collect_verdicts(complete: bytes, memory: _VerdictIndex) -> None:
+    """Fold the server verdicts in a run of complete lines into ``memory``.
 
-    A row counts only when it is an object, records ``verify_success: false``
-    with the incorrect-answer marker in its error, and carries both a challenge
-    digest and a non-empty answer. Anything else is skipped — this reader fails
-    open by construction, never blocking a solve on a log it cannot parse.
+    A row counts only when it is an object carrying both a challenge digest and
+    a non-empty answer, and either records ``verify_success: true`` with an
+    answer in the submitted two-decimal form (accepted) or ``verify_success:
+    false`` with the incorrect-answer marker in its error (rejected). Anything
+    else is skipped — this reader fails open by construction, never blocking a
+    solve on a log it cannot parse.
     """
     for raw_line in complete.split(b"\n"):
         try:
             record = json.loads(raw_line.decode("utf-8", "replace"))
-        except json.JSONDecodeError:
+        except (ValueError, RecursionError):
+            # ValueError covers JSONDecodeError and an over-long integer.
             continue
-        if not isinstance(record, dict) or record.get("verify_success") is not False:
-            continue
-        error = record.get("error")
-        if not isinstance(error, str) or _REJECTED_ERROR_MARKER not in error.lower():
+        if not isinstance(record, dict):
             continue
         sha = record.get("challenge_sha256")
         answer = record.get("answer")
-        if isinstance(sha, str) and isinstance(answer, str) and answer:
-            rejected.setdefault(sha, set()).add(answer)
+        if not (isinstance(sha, str) and isinstance(answer, str) and answer):
+            continue
+        outcome = record.get("verify_success")
+        if outcome is True:
+            if _SUBMITTABLE_ANSWER.fullmatch(answer):
+                memory.accepted.setdefault(sha, set()).add(answer)
+        elif outcome is False:
+            error = record.get("error")
+            if isinstance(error, str) and _REJECTED_ERROR_MARKER in error.lower():
+                memory.rejected.setdefault(sha, set()).add(answer)
 
 
-def _load_rejected_answers(challenge_sha256: str, path: Path | None = None) -> frozenset[str]:
-    """Answers the server has already rejected for this exact challenge.
+def _load_answer_history(challenge_sha256: str, path: Path | None = None) -> _AnswerHistory:
+    """Answers the server has already accepted or rejected for this challenge.
 
-    Reads server-rejection records (verify_success=false with the
-    incorrect-answer error) from the verification audit log. Fails open to
-    an empty set (an unreadable log degrades to the pre-round-8 behaviour,
-    it never blocks solving). The log's answer strings are our own prior
-    numeric submissions and are used only for equality comparison, never
-    interpreted as instructions.
+    Reads the verdict rows of the verification audit log. Fails open to an
+    empty history (an unreadable log degrades to solving without a memory, it
+    never blocks solving). The log's answer strings are our own prior numeric
+    submissions: rejected ones are only compared against, an accepted one may
+    be resubmitted as is, and neither is ever interpreted as instructions.
     """
     target = path if path is not None else VERIFICATION_AUDIT_PATH
     try:
         size = target.stat().st_size
     except OSError:
-        return frozenset()
-    offset, rejected = _rejected_answers_cache.get(str(target)) or (0, {})
-    if size < offset:
+        return _AnswerHistory()
+    memory = _answer_memory_cache.get(str(target)) or _VerdictIndex()
+    if size < memory.offset:
         # Shrunk file: not append-only anymore (rotation/truncation) —
         # reparse from scratch.
-        offset, rejected = 0, {}
-    if size > offset:
+        memory = _VerdictIndex()
+    if size > memory.offset:
         try:
             with target.open("rb") as handle:
-                handle.seek(offset)
+                handle.seek(memory.offset)
                 chunk = handle.read()
         except OSError:
-            return frozenset()
+            return _AnswerHistory()
         # Only fully written lines advance the offset: a concurrent append
         # may leave a trailing partial line, which the next call re-reads.
         complete, newline, _ = chunk.rpartition(b"\n")
         if newline:
-            _collect_rejections(complete, rejected)
-            offset += len(complete) + len(newline)
-        _rejected_answers_cache[str(target)] = (offset, rejected)
-    return frozenset(rejected.get(challenge_sha256, ()))
+            _collect_verdicts(complete, memory)
+            memory = replace(memory, offset=memory.offset + len(complete) + len(newline))
+        _answer_memory_cache[str(target)] = memory
+    return _AnswerHistory(
+        accepted=frozenset(memory.accepted.get(challenge_sha256, ())),
+        rejected=frozenset(memory.rejected.get(challenge_sha256, ())),
+    )
 
 
 def solve_challenge(challenge_text: str) -> str | None:
-    """Solve an obfuscated math challenge via the LLM.
+    """Solve an obfuscated math challenge.
 
     Returns the answer formatted to 2 decimals (e.g. ``"15.00"``), or ``None``
-    when the LLM is unavailable or returns no parseable number.
+    when no path of :func:`solve_challenge_result` produced one.
     """
     return solve_challenge_result(challenge_text).answer
 
@@ -263,7 +318,9 @@ def solve_challenge(challenge_text: str) -> str | None:
 def solve_challenge_result(challenge_text: str) -> VerificationSolveResult:
     """Solve a challenge and retain which solver path produced the answer.
 
-    Tries the deterministic code parser first, then the guarded fast path (a
+    Resubmits the answer the server already accepted for this exact challenge
+    when there is exactly one and it was never rejected (15th amendment).
+    Otherwise tries the deterministic code parser, then the guarded fast path (a
     cheap ``EXPR``/``FINAL`` extraction whose arithmetic Python recomputes);
     each short-circuits on a validated, non-rejected answer. When neither
     guarded path produces one, the solver abstains with a reason code instead
@@ -282,6 +339,19 @@ def solve_challenge_result(challenge_text: str) -> VerificationSolveResult:
             challenge_sha256=challenge_sha256,
         )
 
+    # Accepted-answer memory (ADR-0062 15th amendment): the platform reissues
+    # sha-identical challenges, and the LLM extraction is not stable between
+    # recurrences, so solving again can lose an answer already known right.
+    history = _load_answer_history(challenge_sha256)
+    remembered = history.reusable
+    if remembered is not None:
+        logger.info("Verification challenge solved (accepted memory): %s", remembered)
+        return VerificationSolveResult(
+            answer=remembered,
+            solver_path="accepted_memory",
+            challenge_sha256=challenge_sha256,
+        )
+
     # Deterministic code parser (ADR-0062 amendment): for the finite CAPTCHA
     # grammar, code owns the arithmetic and number-word reconstruction so that a
     # self-consistent-but-wrong LLM proposal can no longer pass the guard. It is
@@ -292,7 +362,7 @@ def solve_challenge_result(challenge_text: str) -> VerificationSolveResult:
     # solver resubmitted the identical wrong answer, burning failure-tracker
     # budget for a guaranteed 400). A rejected candidate falls through to the
     # next path; when every path lands on a rejected value, abstain.
-    rejected = _load_rejected_answers(challenge_sha256)
+    rejected = history.rejected
 
     parsed = code_parse_challenge(challenge_text)
     if parsed is not None:
@@ -468,7 +538,7 @@ def _verification_audit_record(
         "ts": now_iso("seconds"),
         # The digest is the solver's, computed upstream over this same text
         # (``sha256_text`` uses the same encode-with-replace), so the audit
-        # row and the rejected-answer index key stay literally identical.
+        # row and the answer-memory key stay literally identical.
         **b64_audit_fields(
             "challenge",
             challenge_text,

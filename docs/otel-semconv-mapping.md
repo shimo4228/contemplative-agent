@@ -99,7 +99,7 @@ excluded below).
 | `challenge_encoding` | `ca.audit.challenge_encoding` | |
 | `verification_code_sha256` | `ca.audit.verification_code_sha256` | |
 | `answer` | `ca.audit.answer` | agent-generated two-decimal string |
-| `solver_path` | `ca.audit.solver_path` | `code_parse` / `llm_extract` / `llm_reason` / `none` |
+| `solver_path` | `ca.audit.solver_path` | `accepted_memory` / `code_parse` / `llm_extract` / `llm_reason` / `none` |
 | `solve_success` / `verify_success` | `ca.audit.solve_success` / `ca.audit.verify_success` | |
 | `error` (when `verify_success == false`) | `error.type` | classification only (`http_400`, `abstain`, …); the body is dropped |
 

@@ -36,7 +36,9 @@ num_predict is what disambiguates which stage's telemetry row this is). Ties are
 broken by timestamp proximity to the audit row itself.
 
 Excludes code_parse rows entirely (110/252): deterministic, model-independent, so
-replaying them tells us nothing about model choice.
+replaying them tells us nothing about model choice. accepted_memory rows (ADR-0062
+15th amendment, after this measurement) are excluded for the same reason, and the
+replay runs with the answer memory off, so every replayed row reaches the model.
 verify_success=False rows (34/252) have no known-correct answer and are reported
 only as exploratory context, never as accuracy denominator.
 
@@ -75,6 +77,7 @@ def _find_repo_root() -> Path:
 REPO = _find_repo_root()
 sys.path.insert(0, str(REPO / "src"))
 
+from contemplative_agent.adapters.moltbook import verification  # noqa: E402
 from contemplative_agent.adapters.moltbook.config import EPISODE_LOG_DIR  # noqa: E402
 from contemplative_agent.adapters.moltbook.verification import (  # noqa: E402
     _challenge_prompt,
@@ -84,6 +87,9 @@ from contemplative_agent.adapters.moltbook.verification import (  # noqa: E402
 QWEN = "qwen3.5:9b"
 GEMMA = "gemma4:e4b"
 AUDIT_PATH = EPISODE_LOG_DIR / "verification-audit.jsonl"
+MODEL_FREE_PATHS = frozenset({"code_parse", "accepted_memory"})
+# The solver reads its answer memory from this path; an empty file means no memory.
+verification.VERIFICATION_AUDIT_PATH = Path(os.devnull)
 
 
 def _load_audit_rows() -> list[dict]:
@@ -156,8 +162,8 @@ def _numbers_equal(a: str | None, b: str | None) -> bool:
 
 
 def _prepare_rows() -> dict:
-    """Load, decode, and attribute every non-code_parse audit row once."""
-    audit_rows = [r for r in _load_audit_rows() if r["solver_path"] != "code_parse"]
+    """Load, decode, and attribute every audit row a model answered, once."""
+    audit_rows = [r for r in _load_audit_rows() if r["solver_path"] not in MODEL_FREE_PATHS]
     telemetry = _load_verify_solve_telemetry()
     prepared = []
     unattributed = 0
@@ -177,7 +183,7 @@ def _prepare_rows() -> dict:
             }
         )
     print(
-        f"[prepare] {len(prepared)} non-code_parse rows loaded, "
+        f"[prepare] {len(prepared)} model-path rows loaded, "
         f"{unattributed} unattributed (no telemetry match)",
         file=sys.stderr,
     )

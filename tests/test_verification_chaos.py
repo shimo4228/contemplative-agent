@@ -145,8 +145,8 @@ def telemetry_dir(tmp_path):
 def _isolated_rejected_answer_index(tmp_path, monkeypatch):
     """Point the rejected-answer index at a per-test file, and clear its cache.
 
-    Clearing the module-global cache alone does NOT isolate: `_load_rejected_
-    answers` re-reads `VERIFICATION_AUDIT_PATH` from disk whenever the cache
+    Clearing the module-global cache alone does NOT isolate: `_load_answer_
+    history` re-reads `VERIFICATION_AUDIT_PATH` from disk whenever the cache
     misses, so an empty cache guarantees a full re-read of the shared,
     session-sandboxed log. Today nothing writes a real server-rejection
     record there, but if any earlier-running module ever did, F-VER-1/3/4/6
@@ -160,12 +160,12 @@ def _isolated_rejected_answer_index(tmp_path, monkeypatch):
     """
     from contemplative_agent.adapters.moltbook import verification as verification_mod
 
-    verification_mod._rejected_answers_cache.clear()
+    verification_mod._answer_memory_cache.clear()
     monkeypatch.setattr(
         verification_mod, "VERIFICATION_AUDIT_PATH", tmp_path / "isolated-audit.jsonl"
     )
     yield
-    verification_mod._rejected_answers_cache.clear()
+    verification_mod._answer_memory_cache.clear()
 
 
 @pytest.fixture
@@ -501,7 +501,7 @@ class TestRejectedCandidateOutranksOutage:
 class TestCorruptRejectedLogFVer7:
     """F-VER-7: the rejected-answer index reads a damaged audit log.
 
-    ``_load_rejected_answers`` fails open by design — an unreadable log must
+    ``_load_answer_history`` fails open by design — an unreadable log must
     degrade to "nothing known rejected", never block solving. Covered per
     function in test_verification.py; covered here through the whole solve.
     """
@@ -519,10 +519,193 @@ class TestCorruptRejectedLogFVer7:
             + b'{"verify_success": false, "error": "incorrect answer", "chal'
         )
         monkeypatch.setattr(verification_mod, "VERIFICATION_AUDIT_PATH", corrupt)
-        monkeypatch.setattr(verification_mod, "_rejected_answers_cache", {})
+        monkeypatch.setattr(verification_mod, "_answer_memory_cache", {})
 
         result, _ = _solve_with([OK])
         assert result.answer == OK_ANSWER
+
+
+INCORRECT = 'API error 400: {"statusCode":400,"message":"Incorrect answer"}'
+
+
+def _verdict_row(challenge: str, answer: object, *, accepted: bool, error: str | None = None):
+    return {
+        "ts": "2026-12-20T00:00:00+00:00",
+        "challenge_sha256": _sha256_text(challenge),
+        "answer": answer,
+        "solver_path": "llm_extract",
+        "solve_success": True,
+        "verify_success": accepted,
+        "error": error,
+    }
+
+
+class TestAcceptedAnswerMemory:
+    """ADR-0062 15th amendment (RFC-0086): an accepted answer is reused.
+
+    Driven through the real ``generate()`` like the rest of this file, so
+    "the LLM was not called" is read off the backend's call list.
+    """
+
+    # Deterministically code-parseable: 10 + 5 = 15.00.
+    PARSEABLE = "a claw exerts ten newtons and gains five newtons, what is the total force?"
+
+    @pytest.fixture
+    def audit(self, tmp_path, monkeypatch):
+        from contemplative_agent.adapters.moltbook import verification as verification_mod
+
+        path = tmp_path / "audit.jsonl"
+        monkeypatch.setattr(verification_mod, "VERIFICATION_AUDIT_PATH", path)
+        return path
+
+    @staticmethod
+    def _append(path, *rows):
+        with path.open("a", encoding="utf-8") as fh:
+            for row in rows:
+                fh.write(json.dumps(row) + "\n")
+
+    def test_accepted_answer_is_reused_without_an_llm_call(self, audit):
+        self._append(audit, _verdict_row(NOISE_CHALLENGE, "42.00", accepted=True))
+        result, backend = _solve_with([OK])
+        assert result.answer == "42.00"
+        assert result.solver_path == "accepted_memory"
+        assert result.challenge_sha256 == _sha256_text(NOISE_CHALLENGE)
+        assert result.abstain_reason is None
+        assert backend.calls == []
+
+    def test_memory_comes_before_the_parser(self, audit):
+        # The remembered value differs from the parse, so the order is visible.
+        self._append(audit, _verdict_row(self.PARSEABLE, "16.00", accepted=True))
+        result, backend = _solve_with([OK], challenge=self.PARSEABLE)
+        assert (result.answer, result.solver_path) == ("16.00", "accepted_memory")
+        assert backend.calls == []
+
+    def test_another_challenges_answer_is_not_reused(self, audit):
+        self._append(audit, _verdict_row("some other text", "42.00", accepted=True))
+        result, backend = _solve_with([OK])
+        assert (result.answer, result.solver_path) == (OK_ANSWER, "llm_extract")
+        assert len(backend.calls) == 1
+
+    def test_solved_then_accepted_round_trips_through_the_audit_writer(self, audit):
+        """The writer's row is what the memory reads, and a hit is written apart."""
+        first, _ = _solve_with([OK])
+        assert first.solver_path == "llm_extract"
+        for solved in (first, None):
+            if solved is None:
+                solved, backend = _solve_with([NONE])
+                assert backend.calls == []
+            record_verification_audit(
+                challenge_text=NOISE_CHALLENGE,
+                verification_code="code",
+                solve_result=solved,
+                verify_success=True,
+            )
+        rows = [json.loads(line) for line in audit.read_text(encoding="utf-8").splitlines()]
+        assert [(r["solver_path"], r["answer"]) for r in rows] == [
+            ("llm_extract", OK_ANSWER),
+            ("accepted_memory", OK_ANSWER),
+        ]
+
+    @pytest.mark.parametrize("rejected_first", [False, True])
+    def test_later_rejected_answer_falls_back_to_the_solver_chain(self, audit, rejected_first):
+        rows = [
+            _verdict_row(self.PARSEABLE, "16.00", accepted=True),
+            _verdict_row(self.PARSEABLE, "16.00", accepted=False, error=INCORRECT),
+        ]
+        self._append(audit, *(reversed(rows) if rejected_first else rows))
+        result, _ = _solve_with([OK], challenge=self.PARSEABLE)
+        assert (result.answer, result.solver_path) == ("15.00", "code_parse")
+
+    def test_withdrawn_answer_is_not_resubmitted_by_the_chain(self, audit):
+        self._append(
+            audit,
+            _verdict_row(NOISE_CHALLENGE, OK_ANSWER, accepted=True),
+            _verdict_row(NOISE_CHALLENGE, OK_ANSWER, accepted=False, error=INCORRECT),
+        )
+        result, backend = _solve_with([OK])
+        assert len(backend.calls) == 1
+        assert result.answer is None
+        assert result.abstain_reason == "answer_previously_rejected"
+
+    def test_transport_failure_does_not_withdraw_the_answer(self, audit):
+        self._append(
+            audit,
+            _verdict_row(NOISE_CHALLENGE, "42.00", accepted=True),
+            _verdict_row(
+                NOISE_CHALLENGE, "42.00", accepted=False, error="HTTP request failed: reset"
+            ),
+        )
+        result, _ = _solve_with([OK])
+        assert (result.answer, result.solver_path) == ("42.00", "accepted_memory")
+
+    def test_a_different_rejected_answer_does_not_withdraw_it(self, audit):
+        self._append(
+            audit,
+            _verdict_row(NOISE_CHALLENGE, "27.00", accepted=False, error=INCORRECT),
+            _verdict_row(NOISE_CHALLENGE, "42.00", accepted=True),
+        )
+        result, _ = _solve_with([OK])
+        assert (result.answer, result.solver_path) == ("42.00", "accepted_memory")
+
+    def test_two_accepted_answers_disable_the_memory(self, audit):
+        self._append(
+            audit,
+            _verdict_row(NOISE_CHALLENGE, "42.00", accepted=True),
+            _verdict_row(NOISE_CHALLENGE, "43.00", accepted=True),
+        )
+        result, backend = _solve_with([OK])
+        assert (result.answer, result.solver_path) == (OK_ANSWER, "llm_extract")
+        assert len(backend.calls) == 1
+
+    @pytest.mark.parametrize(
+        "answer", [None, "", 42.0, "42", "nan", "42.00 ", "-1.00", "4\u0662.00", ["42.00"]]
+    )
+    def test_accepted_row_without_a_submittable_answer_is_skipped(self, audit, answer):
+        self._append(audit, _verdict_row(NOISE_CHALLENGE, answer, accepted=True))
+        result, _ = _solve_with([OK])
+        assert (result.answer, result.solver_path) == (OK_ANSWER, "llm_extract")
+
+    def test_broken_rows_are_skipped_and_the_rest_still_counts(self, audit):
+        audit.write_bytes(
+            b"not json\n[1, 2]\n\xff\xfe\n"
+            + b'{"verify_success": true, "answer": '
+            + b"9" * 5000
+            + b"}\n"
+            + b"[" * 200_000
+            + b"\n"
+            + b'{"verify_success": true, "answer": "1.00"}\n'
+        )
+        self._append(audit, _verdict_row(NOISE_CHALLENGE, "42.00", accepted=True))
+        result, _ = _solve_with([OK])
+        assert (result.answer, result.solver_path) == ("42.00", "accepted_memory")
+
+    def test_unreadable_log_solves_as_before(self, audit):
+        audit.mkdir()  # stat() succeeds, open() raises IsADirectoryError
+        result, _ = _solve_with([OK])
+        assert (result.answer, result.solver_path) == (OK_ANSWER, "llm_extract")
+
+    def test_both_verdicts_share_one_incremental_read(self, audit, monkeypatch):
+        from contemplative_agent.adapters.moltbook import verification as verification_mod
+
+        reads: list[int] = []
+        real = verification_mod._collect_verdicts
+
+        def counting(complete, memory):
+            reads.append(len(complete.splitlines()))
+            real(complete, memory)
+
+        monkeypatch.setattr(verification_mod, "_collect_verdicts", counting)
+        self._append(
+            audit,
+            _verdict_row("other", "1.00", accepted=False, error=INCORRECT),
+            _verdict_row(NOISE_CHALLENGE, "42.00", accepted=True),
+        )
+        _solve_with([OK])
+        _solve_with([OK])  # nothing appended: nothing decoded
+        self._append(audit, _verdict_row(NOISE_CHALLENGE, "42.00", accepted=False, error=INCORRECT))
+        result, _ = _solve_with([OK])
+        assert reads == [2, 1]
+        assert result.solver_path == "llm_extract"
 
 
 class TestUnwritableAuditLogFVer8:

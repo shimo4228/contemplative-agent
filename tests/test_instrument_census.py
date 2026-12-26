@@ -142,6 +142,17 @@ class TestStatus:
         assert r.status == reg.NO_ROWS
         assert r.rows_out_of_window == 1
 
+    def test_accepted_memory_rows_are_counted_apart(self, home):
+        """ADR-0062 15th amendment: a new ``solver_path`` value needs no registry edit."""
+        row = {"ts": IN, "solve_success": True, "verify_success": True, "action": "reply"}
+        _write(
+            home / "logs" / "verification-audit.jsonl",
+            [{**row, "solver_path": p} for p in ("accepted_memory", "accepted_memory", "none")],
+        )
+        r = _by_name(ic.census(home / "logs", START, END), "verification-audit.jsonl")
+        assert r.status == reg.OK
+        assert r.frame["solver_path"].value_counts().to_dict() == {"accepted_memory": 2, "none": 1}
+
     def test_missing_heartbeat_event_is_named(self, home):
         _write(
             home / "logs" / "injection-detect-2026-09-08.jsonl",

@@ -16,6 +16,7 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
 - A self-post no longer publishes a copied `untrusted_content_<nonce>` delimiter line. Before publish, every line that is only such a delimiter is dropped from the generated body; the count goes to `injection-detect-*.jsonl` as a `frame_lines_stripped` row, and a body left empty is not published (`outcome: empty_after_frame_strip`). The prompt is unchanged ([RFC-0081](rfcs/0081-self-post-seed-block-quote.md)).
 - The verification-challenge parser no longer returns any answer the server is known to have rejected, except on 67 challenges whose natural reading was rejected, and answers 85.1% of the recorded challenges instead of 81.1% ([ADR-0062](docs/decision-history/0062-create-time-verification-handshake.md), [RFC-0085](rfcs/0085-verify-recurring-challenge-round.md)).
+- A reissued verification challenge is answered with the answer the server already accepted for it, before the parser and the LLM run; the audit row says `solver_path: accepted_memory` ([ADR-0062](docs/decision-history/0062-create-time-verification-handshake.md), [RFC-0086](rfcs/0086-verify-accepted-answer-memory.md)).
 
 ## v2.14.0 — Public Data Without Other Agents' Text, First-Run Checks, and Generated Ledgers (2026-10-31) [DOI](https://doi.org/10.5281/zenodo.23837915)
 
