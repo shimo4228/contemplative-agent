@@ -7,7 +7,7 @@ carry dissolution vocabulary. Nothing here steers: no gate, threshold or
 generation step reads the row (ADR-0071 read-only composition, ADR-0101
 consumption plan in ADR-0091's amendment).
 
-Why counts and not rates. An identity is 694-954 B, about 8-12 sentences. A rate
+Why counts and not rates. An adopted identity is 694-971 B, 3-5 sentences. A rate
 over that denominator reads as more resolution than it has, so the row stores
 counts (``k`` of ``n``) and the reader attaches a Wilson interval
 (``scripts/_stats.wilson_ci``; counts only when ``n < 10``). The writer does not
