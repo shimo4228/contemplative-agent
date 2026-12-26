@@ -1,7 +1,7 @@
 ---
 id: T-VERIFY-ACCEPTED-ANSWER-MEMORY
 title: 使い回される検証チャレンジで、サーバーが受理済みの答えを覚えておらず、同じ問題に後から失敗する
-state: accepted
+state: done
 filed_by: weekly-2026-12-25-090004
 producer: src/contemplative_agent/adapters/moltbook/verification.py:206
 state_since: 2026-12-26
@@ -64,3 +64,14 @@ verdict: ask-owner
 - `.claude/verify.sh` が rc=0
 
 ADR-0062 に追補が付くので、main に入れる前に差分をオーナーに見せる。
+
+## 2026-12-26 検収 (by: judge)
+
+S79 を main に取り込んだ（[packet](../docs/plans/rfc-0086-s79-accepted-answer-memory.md)、本体 `784d7fe3`、先頭 `015fec82`、ff-only）。
+ADR-0062 の第15 amendment を含む差分は、オーナーに見せて OK をもらった。
+
+- 解く順は `accepted_memory` → `code_parse` → `llm_extract` → 棄権。受理された答えが 1 つだけで、拒否の記録が無いときにだけ記憶を使う。監査ログが読めない、または壊れた行があるときは、これまでの経路に戻る
+- 判断役の full verify は先頭で exit 0（6886 passed）。別 process review は要修正 0 件、任意 2 件はどちらも説明文に反映した
+- 拒否は文言「incorrect answer」で見分ける。答えを出して拒否された 675 行は、すべてこの文言だった
+- ここから先の `code_parse` / `llm_extract` の成功率は、ほぼ初めて出る問題だけの値で、前の期間とは比べない
+- 確認: 2 週後（2027-01-09）の週次ゲートで、受理済みの答えがある問題の失敗が 0 になったかを `logs/verification-audit.jsonl` で読む
