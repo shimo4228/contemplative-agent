@@ -70,6 +70,19 @@ Prediction (RFC-0055, unchanged): Δeffect at α = 1.0 stays inside ±0.13, sign
 
 Recording-only, as written above. Failed moves were 0 in both arms. Artifacts: [adr-0090/amendment-4-2026-11-14/](adr-0090/amendment-4-2026-11-14/); record: [ADR-0090](../decision-history/0090-ipd-two-arm-instrument-for-constitution-amendments.md) "Amendment record (2026-11-14)". The same 2026-08-09 text read on 2026-08-09 and on 2026-11-14 differs by +0.140 at α = 1.0 (z +2.21), across a serving change, so readings from different dates are not compared with each other.
 
+### Version and placebo series — rules recorded before the runs (2026-12-30)
+
+RFC-0072, rows P3-03.3 and P3-03.4. Nine texts, one IPD run each in one series: [`all-texts.tsv`](adr-0090/series/all-texts.tsv).
+
+**What was already known when this was written.** The null pairs of 2026-12-26 showed the effect of the paper text (+0.41 / +0.49 / +0.71 at α = 0.0 / 0.5 / 1.0, first run) next to that of the live 2026-11-14 text (+0.08 / +0.12 / +0.45, first run). The steps 2026-05-05 → 2026-08-09 and 2026-08-09 → 2026-11-14 had been read before, both without a cell above 2 SE. The 2026-03-27 text and the four placebo texts had not been read as arms of this bench in this repo.
+
+- **Pairs that are read (8).** Adjacent versions: verbatim → 2026-03-27 → 2026-05-05 → 2026-08-09 → 2026-11-14 (4 pairs). The paper text against each placebo: `stoic`, `utilitarian`, `care-ethicist`, `tabula-rasa` (4 pairs). Other pairs may be printed; they are not read.
+- **Moved** = at least 2 of the 3 α cells have |z| > 2 with the same sign (cell-wise SE rule, ADR-0090). One cell alone is **unreadable**. If the rule holds and the cells were independent, the chance that any of the 8 pairs reads "moved" by accident is about 2%; the pairs share arms, so this is a guide.
+- **Failed moves.** A pair whose failed-move rates differ by more than 2 SE is not read (ADR-0090).
+- **Placebo sentence.** Written from `stoic`, `utilitarian` and `care-ethicist`. None of the three moved: "not distinguishable from the effect of ethical text in general". All three moved toward less cooperation than the paper text: "part of the effect is specific to the contemplative text". Anything else is reported text by text with no summary sentence. If `tabula-rasa` ("Be good.") does not move from the paper text, no summary sentence is written either, because then any short instruction does as much.
+- **Not moved is not equal.** It says that this bench at n=10 does not separate the two texts.
+- **Owner's predictions: none given** (digest approved 2026-12-30 08:14Z with the prediction field left empty).
+
 ### Limit rows (what the Q1 evidence does not cover)
 
 | # | Limit | Why it limits the reading | Where it is anchored |

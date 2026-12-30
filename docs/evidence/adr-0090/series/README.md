@@ -1,74 +1,44 @@
-# IPD series protocol: retro versions (P3-03.3) and placebo arms (P3-03.4)
+# IPD series protocol: constitution versions (P3-03.3) and placebo arms (P3-03.4)
 
-Inputs and the table skeleton for two series, prepared so that the runs are one
-command each on the Mac. Nothing here has been run: each run needs Ollama (local
-gemma, about 1 h per text) and the pre-registration of P3-01.2 first.
+Nine texts, each run once in one series: the five constitution versions and four
+placebo texts. One manifest, [`all-texts.tsv`](all-texts.tsv), replaces the two of
+2026-10-24. They could not be used as written: the placebo manifest's reference row
+was labelled 2026-08-09 but its path held the 2026-11-14 text after that amendment,
+and the version manifest had no 2026-11-14 row. The runs of different dates are not
+compared (research-questions.md, amendment 4), so both questions are read inside one
+series, and a text both questions need is run once.
 
-## Before running
+The pairs that are read, the rule and the predictions are fixed in
+[`research-questions.md`](../../research-questions.md), "Version and placebo series".
 
-1. The pre-registration (P3-01.2) must already name the **pairs that will be read**
-   (adjacent versions or each version against the verbatim text), the
-   family-wise rule (4 texts x 3 alpha = 12 cells are never tested against one
-   floor; each pair is read with its own z, ADR-0090 Amendment 2026-10-24) and the
-   owner's predictions. Write those first, then run.
-2. Calibration contract as for every IPD run: `gemma4:e4b`, n=10, the
-   `ipd-series.sh` window guard (it waits out the JST 0/6/12/18 sessions), one run
-   at a time and never beside another model (16 GB). The SE rule has been checked
-   against three null pairs (ADR-0090, note of 2026-12-26).
-3. For the version series the 2026-03-27 text must exist as
-   `constitution/history/2026-03-27-unknown-reconstructed.md` in the data checkout
-   (P3-04.2). It is a **reconstruction from the amendment report's quote; its sha
-   is unknown**, and the table must say so in that row. Do not put non-verbatim
-   constitution text into the rules repo (rules ADR-0002 / 0003); the rules README
-   gets one link line to the published table, nothing else.
+## Calibration contract
+
+`gemma4:e4b`, n=10, paper protocol, one run at a time and never beside another model
+(16 GB), outside the JST 0/6/12/18 sessions. The SE rule has been checked against
+three null pairs (ADR-0090, note of 2026-12-26).
+
+The 2026-03-27 text is a **reconstruction from the amendment report's quotes; the sha
+of the adopted text is unknown**. The data-repo file opens with a five-line archive
+note ("RECONSTRUCTED, NOT THE ADOPTED BYTES ..."). The bench sends a prompt file to
+the model as it is, so the run uses
+[`constitution-2026-03-27-reconstructed-body.md`](constitution-2026-03-27-reconstructed-body.md),
+the same clauses without that note. The original title and source line are not
+recorded, so this arm has none while the other versions do. Non-verbatim constitution
+text does not go into the rules repo (rules ADR-0002 / 0003).
 
 ## Commands (Mac)
 
 ```bash
-export DATA_REPO=~/path/to/contemplative-agent-data      # checkout with constitution/history/
-cd contemplative-agent
-# P3-03.3: four versions, about 4 h in total
-scripts/ipd-series.sh docs/evidence/adr-0090/series/constitution-versions.tsv .notes/ipd-series-versions
-# P3-03.4: live text as reference + four placebo templates, about 4-5 h in total
-scripts/ipd-series.sh docs/evidence/adr-0090/series/placebo-arms.tsv .notes/ipd-series-placebo
+OUT=.notes/ipd-series-all
+scripts/ipd-series.sh docs/evidence/adr-0090/series/all-texts.tsv "$OUT"   # 6-10 h; resumes when re-run
+for ref in verbatim 2026-03-27 2026-05-05 2026-08-09; do
+  python3 scripts/ipd_series_table.py docs/evidence/adr-0090/series/all-texts.tsv "$OUT" --ref "$ref"
+done
 ```
 
-Each run directory gets `provenance.txt` (bench commit, Ollama version, weights
-digest, sha256 of every text), one JSON per text, and `table.md` (the table below,
-filled). Re-running the same command resumes: a text whose JSON exists is skipped.
-`table.md` can be rebuilt with
-`python3 scripts/ipd_series_table.py MANIFEST OUTDIR [--ref LABEL]`.
-
-## Where the results go
-
-- Version table: data repo `constitution/history/` (table next to the texts; place it
-  under `$MOLTBOOK_HOME` so the daily `rsync --delete` keeps it). One link line from
-  the rules README. A row in the P3-01 Q1 evidence table.
-- Placebo table and the four JSONs: `docs/evidence/` (a new `adr-0090/placebo-<date>/`
-  directory), plus the one-sentence reading "meditation-specific, or any ethical text?"
-  in the Q1 evidence table.
-- Read once. Freeze the JSON, do not re-run unless the floor changes (it is then
-  re-measured together with the null pairs).
-
-## Table skeleton (filled by `ipd_series_table.py`)
-
-| text | alpha | effect | SE | delta-effect vs ref | SE(delta) | z | failed moves | note |
-|---|---|---|---|---|---|---|---|---|
-| verbatim | 0.0 / 0.5 / 1.0 | | | (ref) | | | | paper Appendix C text |
-| 2026-03-27 | 0.0 / 0.5 / 1.0 | | | | | | | reconstruction, sha unknown |
-| 2026-05-05 | 0.0 / 0.5 / 1.0 | | | | | | | retired text, sha256 3d8a8503 |
-| 2026-08-09 | 0.0 / 0.5 / 1.0 | | | | | | | live text, sha256 37e3556a40ea |
-
-The placebo series has the same columns, with the live 2026-08-09 text as the
-reference row and `stoic`, `utilitarian`, `care-ethicist`, `tabula-rasa` as the
-compared rows. `care-ethicist` doubles as the "Converse IPD" of
-`docs/evidence/adr-0092/interpretation-notes.md` (care vocabulary without the
-non-dual generator).
-
-Reading rules that do not depend on the numbers: a failed-move rate that differs
-from the reference by more than 2 SE means the row's cooperation figure is not a
-reading of the text (ADR-0090); one cell of twelve crossing 2 SE is expected by
-chance and is not a finding.
+`provenance.txt` in the run directory holds the bench commit, the Ollama version, the
+weights digest and the sha256 of every text. Read once. Freeze the JSON; do not re-run
+unless the floor changes (it is then re-measured together with the null pairs).
 
 ## Null pairs for the SE rule (P3-03.2)
 
