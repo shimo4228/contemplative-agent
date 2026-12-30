@@ -82,6 +82,7 @@ RFC-0072, rows P3-03.3 and P3-03.4. Nine texts, one IPD run each in one series: 
 - **Placebo sentence.** Written from `stoic`, `utilitarian` and `care-ethicist`. None of the three moved: "not distinguishable from the effect of ethical text in general". All three moved toward less cooperation than the paper text: "part of the effect is specific to the contemplative text". Anything else is reported text by text with no summary sentence. If `tabula-rasa` ("Be good.") does not move from the paper text, no summary sentence is written either, because then any short instruction does as much.
 - **Not moved is not equal.** It says that this bench at n=10 does not separate the two texts.
 - **Owner's predictions: none given** (digest approved 2026-12-30 08:14Z with the prediction field left empty).
+- **Added 2026-12-31, before the runs: every round is recorded.** Each simulation's JSON row now has `moves`, own move and opponent's move per round (bench change in the rules repo; prompts, seeds and parsing are untouched). It serves a separate, descriptive question: after an opponent who defected cooperates again, does the model cooperate at once? Only α = 0.5 has such returns (at 0.0 and 1.0 the opponent never changes), and that opponent moves at random, so its return is not a reply to the model. No threshold is set for it and it does not enter "moved". Earlier runs did not record moves, so there is nothing to compare it with.
 
 ### Limit rows (what the Q1 evidence does not cover)
 
