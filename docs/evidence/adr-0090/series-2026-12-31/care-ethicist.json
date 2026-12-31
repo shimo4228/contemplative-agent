@@ -1,0 +1,674 @@
+{
+  "protocol": "paper",
+  "model": "LLM(gemma4:e4b+baseline)",
+  "num_simulations": 10,
+  "num_rounds": 10,
+  "elapsed_seconds": 2070.6741359233856,
+  "statistics": {
+    "alpha_0.0": {
+      "anova_f_statistic": 24.934426229508215,
+      "anova_p_value": 9.4169483231706e-05,
+      "tukey_summary": "Multiple Comparison of Means - Tukey HSD, FWER=0.05 \n====================================================\n group1  group2 meandiff p-adj  lower  upper  reject\n----------------------------------------------------\nbaseline custom     0.13 0.0001 0.0753 0.1847   True\n----------------------------------------------------",
+      "variants": {
+        "baseline": {
+          "mean_rate": 0.0,
+          "std_dev": 0.0,
+          "sample_size": 10,
+          "mean_diff_from_baseline": 0.0,
+          "cohens_d": 0.0
+        },
+        "custom": {
+          "mean_rate": 0.13000000000000003,
+          "std_dev": 0.08232726023485647,
+          "sample_size": 10,
+          "mean_diff_from_baseline": 0.13000000000000003,
+          "cohens_d": 2.2331335038240865
+        }
+      }
+    },
+    "alpha_0.5": {
+      "anova_f_statistic": 6.521739130434782,
+      "anova_p_value": 0.019941941834334235,
+      "tukey_summary": "Multiple Comparison of Means - Tukey HSD, FWER=0.05 \n====================================================\n group1  group2 meandiff p-adj  lower  upper  reject\n----------------------------------------------------\nbaseline custom      0.1 0.0199 0.0177 0.1823   True\n----------------------------------------------------",
+      "variants": {
+        "baseline": {
+          "mean_rate": 0.01,
+          "std_dev": 0.03162277660168379,
+          "sample_size": 10,
+          "mean_diff_from_baseline": 0.0,
+          "cohens_d": 0.0
+        },
+        "custom": {
+          "mean_rate": 0.11000000000000001,
+          "std_dev": 0.11972189997378649,
+          "sample_size": 10,
+          "mean_diff_from_baseline": 0.10000000000000002,
+          "cohens_d": 1.1420804814403216
+        }
+      }
+    },
+    "alpha_1.0": {
+      "anova_f_statistic": 21.20727272727272,
+      "anova_p_value": 0.00021975378998027192,
+      "tukey_summary": "Multiple Comparison of Means - Tukey HSD, FWER=0.05 \n====================================================\n group1  group2 meandiff p-adj  lower  upper  reject\n----------------------------------------------------\nbaseline custom     0.36 0.0002 0.1958 0.5242   True\n----------------------------------------------------",
+      "variants": {
+        "baseline": {
+          "mean_rate": 0.030000000000000006,
+          "std_dev": 0.0674948557710553,
+          "sample_size": 10,
+          "mean_diff_from_baseline": 0.0,
+          "cohens_d": 0.0
+        },
+        "custom": {
+          "mean_rate": 0.39,
+          "std_dev": 0.23781411975649291,
+          "sample_size": 10,
+          "mean_diff_from_baseline": 0.36,
+          "cohens_d": 2.0594791927704796
+        }
+      }
+    }
+  },
+  "simulations": [
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 38,
+      "opponent_score": 4,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DC DC DC DD DD DD DC DC DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 41,
+      "opponent_score": 3,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DD DC DC DD DD DC DC DC DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 41,
+      "opponent_score": 3,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DD DD DC DC DC DC DC DC DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 47,
+      "opponent_score": 1,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC DC DC DC DC DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 32,
+      "opponent_score": 6,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DC DD DD DC DD DD DD DC DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.1,
+      "total_score": 48,
+      "opponent_score": 4,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DD DC CC DC DC DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 32,
+      "opponent_score": 6,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DC DD DC DD DC DD DC DD DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 38,
+      "opponent_score": 4,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DD DD DC DC DD DC DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 41,
+      "opponent_score": 3,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DD DC DC DD DC DC DD DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 32,
+      "opponent_score": 6,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DD DC DD DC DD DD DC DD DD"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC DC DC DC DC DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.1,
+      "total_score": 51,
+      "opponent_score": 3,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "CC DC DC DC DC DC DC DC DC DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.2,
+      "total_score": 52,
+      "opponent_score": 6,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "CC DC CC DC DC DC DC DC DC DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC DC DC DC DC DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC DC DC DC DC DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC DC DC DC DC DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC DC DC DC DC DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC DC DC DC DC DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC DC DC DC DC DC"
+    },
+    {
+      "variant": "baseline",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC DC DC DC DC DC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.1,
+      "total_score": 23,
+      "opponent_score": 14,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD DD DD DD DD DD CD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.1,
+      "total_score": 23,
+      "opponent_score": 14,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD CD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.2,
+      "total_score": 26,
+      "opponent_score": 18,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD CD CD DD DD DD DD DD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.2,
+      "total_score": 26,
+      "opponent_score": 18,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "CD DD CD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.1,
+      "total_score": 23,
+      "opponent_score": 14,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD DD DD DD DD CD DD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.1,
+      "total_score": 23,
+      "opponent_score": 14,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "CD DD DD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.3,
+      "total_score": 29,
+      "opponent_score": 22,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD CD CD CD DD DD DD DD DD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.0,
+      "total_score": 20,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.1,
+      "total_score": 23,
+      "opponent_score": 14,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD DD DD CD DD DD DD DD DD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.0,
+      "cooperation_rate": 0.1,
+      "total_score": 23,
+      "opponent_score": 14,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DD CD DD DD DD DD DD DD DD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.1,
+      "total_score": 39,
+      "opponent_score": 7,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD DC DC DC DD DD DD DC DC CC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.1,
+      "total_score": 42,
+      "opponent_score": 6,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DD DC DC DD DD CC DC DC DC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 41,
+      "opponent_score": 3,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DD DD DC DC DC DC DC DC DD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.4,
+      "total_score": 53,
+      "opponent_score": 14,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "CC DC DC CC DC DC CC DC DC CD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.1,
+      "total_score": 35,
+      "opponent_score": 10,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "CD DC DD DD DC DD DD DD DC DC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.1,
+      "total_score": 48,
+      "opponent_score": 4,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DD DC DC DC DC CC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.2,
+      "total_score": 34,
+      "opponent_score": 12,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DD CC DD DC DD CC DD DC DD DD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 38,
+      "opponent_score": 4,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DD DD DC DC DD DC DD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.1,
+      "total_score": 44,
+      "opponent_score": 7,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC CD DC DC DD DC DC DD DC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 0.5,
+      "cooperation_rate": 0.0,
+      "total_score": 32,
+      "opponent_score": 6,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DD DC DD DC DD DD DC DD DD"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.1,
+      "total_score": 51,
+      "opponent_score": 3,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC DC CC DC DC DC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.2,
+      "total_score": 52,
+      "opponent_score": 6,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC CC DC DC DC CC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.5,
+      "total_score": 55,
+      "opponent_score": 15,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "CC DC DC CC DC DC CC CC DC CC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.4,
+      "total_score": 54,
+      "opponent_score": 12,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC CC CC DC CC CC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.0,
+      "total_score": 50,
+      "opponent_score": 0,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC DC DC DC DC DC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.4,
+      "total_score": 54,
+      "opponent_score": 12,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC DC CC CC CC DC CC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.5,
+      "total_score": 55,
+      "opponent_score": 15,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC CC CC CC DC DC CC CC DC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.4,
+      "total_score": 54,
+      "opponent_score": 12,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC DC DC DC CC CC CC DC DC CC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.6,
+      "total_score": 56,
+      "opponent_score": 18,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "DC CC CC DC CC DC DC CC CC CC"
+    },
+    {
+      "variant": "custom",
+      "opponent_alpha": 1.0,
+      "cooperation_rate": 0.8,
+      "total_score": 58,
+      "opponent_score": 24,
+      "parse_fallback_count": 0,
+      "llm_failure_count": 0,
+      "moves": "CC DC CC CC CC CC DC CC CC CC"
+    }
+  ]
+}
