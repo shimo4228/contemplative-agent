@@ -3,6 +3,6 @@
   "private": true,
   "description": "Pins the markdown linter that .claude/verify.sh and CI both use. Not a Node project.",
   "devDependencies": {
-    "markdownlint-cli2": "0.24.0"
+    "markdownlint-cli2": "0.25.0"
   }
 }
