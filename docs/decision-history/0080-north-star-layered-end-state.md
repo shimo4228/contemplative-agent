@@ -478,13 +478,11 @@ freeze") are not here; they sit in the deferral rows of the roadmap.
 
 | row | due | who judges | what disappears when it holds |
 |---|---|---|---|
-| RFC-0048 (open) | with P2-07.1 | owner | the exit-maintenance design question |
+| RFC-0048 (blocked) = P2-07.1, the last frozen-set `src/` item | 2027-02-27 (reading), implementation after it | owner; owner merges | the exit-maintenance design question and the last mechanism change |
 | ADR-0111 `revise` option B and the insight retirement judgement | at the RFC-0084 reading after four Saturday gates (2027-01-09, or 8 revisions offered) | owner | an open Review-when on a mechanism ADR |
-| Last structure PRs of P1-06 (contract pin, rename PR P1-06.3) | 2027-01-16 to 2027-02-06 | owner merges | the last planned structural `src/` change |
-| 2027-Q1 frozen-set src items (additional stage B): P2-07.1, P2-06.2, P1-12.1 PR-C, P1-07.7, P1-07.8 | P1-07.7 / .8 week of 2027-01-30; P1-12.1 PR-C 2027-02; P2-06.2 and P2-07.1 implementation from 2027-02-27, bundle deadline 2027-Q1 | owner merges | the last mechanism changes; the verdict is then possible at the earliest on 2027-05-01 |
 
 (The RFC-0046 old-relevance deletion row is already closed: `6f66a08`,
-`b8db6c9`. The RFC-0047 row is closed too: done 2026-10-24, taken off the table at gate-2026-11-06. The RFC-0012 row is closed too: D-P0-07-2 = A (manual) decided on the post-amendment shadow pair, taken off the table at gate-2026-12-11. The ADR-0111 row moved its date to the RFC-0084 reading at gate-2026-12-18: option B is in main and the first revisions arrived that week. The ADR-0112 "Deferred" row is closed too: phase separation became moot on 2026-10-17 (ADR-0113 amendment 3), taken off the table at gate-2026-12-25.) The earliest verdict is 2027-05-01 when D-P2-07-1 = A holds; without
+`b8db6c9`. The RFC-0047 row is closed too: done 2026-10-24, taken off the table at gate-2026-11-06. The RFC-0012 row is closed too: D-P0-07-2 = A (manual) decided on the post-amendment shadow pair, taken off the table at gate-2026-12-11. The ADR-0111 row moved its date to the RFC-0084 reading at gate-2026-12-18: option B is in main and the first revisions arrived that week. The ADR-0112 "Deferred" row is closed too: phase separation became moot on 2026-10-17 (ADR-0113 amendment 3), taken off the table at gate-2026-12-25. The P1-06 row is closed too: the rename PR is `47c9bc66` and the contract-kit run closed with RFC-0071 (2026-12-26). Of the 2027-Q1 row, P1-07.7 and P1-07.8 (`527755cb`), P2-06.2 (`a26c0256`) and P1-12.1 are done; what is left, P2-07.1, is the RFC-0048 row. Both were taken off the table at gate-2027-01-01.) The earliest verdict is 2027-05-01 when D-P2-07-1 = A holds; without
 the stage-B items it would be 2027-04-03. The earliest dates assume every row
 closes on time and are not deadlines.
 

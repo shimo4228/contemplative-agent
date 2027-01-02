@@ -279,12 +279,13 @@ REGISTRY: tuple[Entry, ...] = (
     Entry("reply-order-*.jsonl", "ADR-0113", category="reason", enum_fields=("reason", "route"),
           enum_values=(("reason", REPLY_ORDER_REASONS), ("route", REPLY_ROUTES)),
           numeric_fields=("p_top",)),
-    # kept 2026-09-26 gate; `until` = the T4 run 3 date (ADR-0101), a proposal for the owner
-    Entry("insight-worth.jsonl", "ADR-0097", status=KEPT, until="2027-01-09"),
-    Entry("noise-*.jsonl", "ADR-0060", status=KEPT, until="2027-01-09"),
+    # kept 2026-09-26 gate, again 2027-01-02 (T4 run 3); `until` = the T4 run 4 date (ADR-0101)
+    Entry("insight-worth.jsonl", "ADR-0097", status=KEPT, until="2027-04-03"),
+    Entry("noise-*.jsonl", "ADR-0060", status=KEPT, until="2027-04-03"),
     # The weekly chain's flock file (scripts/weekly-pipeline.sh), empty, not a log.
     # Kept 2026-10-31 gate; the clean fix is the census skipping lock files.
-    Entry(".weekly.lock", "ADR-0085", status=KEPT, until="2027-01-09"),
+    Entry(".weekly.lock", "ADR-0085", status=KEPT,
+          until="the weekly chain stops using this flock"),
 )
 
 

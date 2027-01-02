@@ -112,7 +112,7 @@ The table is generated from the record bodies by `python3 scripts/adr_index.py` 
 | [0098](0098-weekly-single-session-and-triage-delegation.md) | Weekly Chain Single-Session Redesign and Repair Delegation to the Task-Triage Loop `[AKC: Maintain]` | 2026-08-24 | 2026-10-24 |  |
 | [0099](0099-weekly-report-instrument-redesign.md) | Weekly Report Content Redesign: From A–E Quote Audit to a Six-Section Instrument Document `[AKC: Measure]` | 2026-08-26 | 2026-11-11 |  |
 | [0100](0100-retire-chaos-tdd-by-default-mandate.md) | Retire the Chaos-TDD By-Default Mandate — Fault Columns Return to Opt-In Judgment | 2026-08-29 | 2026-08-29 |  |
-| [0101](0101-instrument-dissolution-mandate.md) | Instrument Dissolution Mandate — New Instruments Must Name Their Consumption `[AKC: Measure]` | 2026-08-29 | 2026-10-17 |  |
+| [0101](0101-instrument-dissolution-mandate.md) | Instrument Dissolution Mandate — New Instruments Must Name Their Consumption `[AKC: Measure]` | 2026-08-29 | 2027-01-02 |  |
 | [0102](0102-retire-codemaps.md) | Retire docs/CODEMAPS — Structure Is Derived From Code, Not Stored `[AKC: Maintain]` | 2026-09-05 | 2026-09-05 |  |
 | [0103](0103-retire-the-wiki-mechanism.md) | Retire the Wiki Mechanism — the Form Works, the Production Model Does Not | 2026-09-05 | 2026-09-05 |  |
 | [0104](0104-novelty-gate-retrieval-topk.md) | The Novelty Gate Judges Against Retrieved Candidates, Not the Whole Inventory `[AKC: Curate]` | 2026-09-07 | 2026-10-31 |  |

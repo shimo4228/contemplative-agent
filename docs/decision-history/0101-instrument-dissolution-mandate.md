@@ -196,6 +196,29 @@ sibling records:
 > 11-21; the embedding `.bak` is out of the public tree since PR #14 and only
 > history remains, D-P0-03-1 on 11-21; adapter count and permissions unchanged).
 
+> **Note (2027-01-02, T4 run 3 — Saturday gate `gate-2027-01-01`)**: the target set is
+> the census registry (live 19 + kept 3). Retirement candidates: 0. Live rows added since
+> run 2, and their readers:
+>
+> | log | owner | reader type | reader |
+> |---|---|---|---|
+> | `identity-drift.jsonl` | ADR-0091 | human | the identity gate, once per staging (plan in ADR-0091) |
+> | `distill-processed.jsonl` | ADR-0060 | code | distill's own ledger of processed episodes |
+> | `feed-order-*.jsonl` | ADR-0113 | headless | weekly-report Phase 0; no consumption plan names it |
+> | `reply-order-*.jsonl` | ADR-0113 | headless | weekly-report Phase 0; no consumption plan names it |
+>
+> Kept rows: `insight-worth.jsonl` and `noise-*.jsonl` stay until run 4 (2027-04-03);
+> `.weekly.lock` stays while the weekly chain uses it. The reader named for `noise-*.jsonl`
+> in the run 2 table was not found in the code at this run. The two rows without a plan mean
+> the "two consecutive runs at zero" condition above does not hold.
+>
+> Roadmap §2 layer verdicts (recorded in `gate_record`): 1a not met (1 quiet week of 8);
+> 1b not met (0 zero-load weeks of 8); 1c no material (saturation is defined with RFC-0048,
+> 2027-02-27); 2 partial (approver, reason, rejected bodies and version history are kept;
+> the public-side chain was not checked); 3 not met (Q1 answered in the IPD game only); 4 met
+> (the `.bak` is out of the public tree, and D-P0-03-3 = A+C settled the verbatim spans by
+> disclosure and takedown); 5 partial (the wind-down dry run is left).
+
 ## Alternatives Considered
 
 ### A declared reduction moratorium

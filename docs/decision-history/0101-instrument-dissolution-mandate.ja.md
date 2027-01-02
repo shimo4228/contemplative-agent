@@ -161,6 +161,26 @@ endpoint 法 — 2 つの端点の総行数の差であって、commit ごとの
 > embedding 入り `.bak` は PR #14 以降公開の木から外れ、残るのは履歴のみ — D-P0-03-1 は 11-21。
 > adapter 数と権限は不変）。
 
+> **注記（2027-01-02、T4 第 3 回 — 土曜ゲート `gate-2027-01-01`）**: 対象集合は census の登録表
+> （live 19 + kept 3）。退役候補は 0。第 2 回の後に増えた live の行と読み手:
+>
+> | ログ | 所有 | 読み手の種別 | 読み手 |
+> |---|---|---|---|
+> | `identity-drift.jsonl` | ADR-0091 | 人間 | identity のゲート、staging 1 回につき 1 回（計画は ADR-0091） |
+> | `distill-processed.jsonl` | ADR-0060 | code | 処理済み episode の、distill 自身の台帳 |
+> | `feed-order-*.jsonl` | ADR-0113 | headless | weekly-report Phase 0。名指す消費計画は無い |
+> | `reply-order-*.jsonl` | ADR-0113 | headless | weekly-report Phase 0。名指す消費計画は無い |
+>
+> kept の行: `insight-worth.jsonl` と `noise-*.jsonl` は第 4 回（2027-04-03）まで残す。
+> `.weekly.lock` は週次チェーンが使う間は残す。第 2 回の表が `noise-*.jsonl` に名指した読み手は、
+> この回のコードでは見つからなかった。計画の無い行が 2 本あるので、上の「連続 2 回ゼロ」は成立していない。
+>
+> ロードマップ §2 の層別判定（`gate_record` に記録）: 1a 未達（静かな週は 8 週のうち 1 週）、
+> 1b 未達（負荷 0 の週は 8 週のうち 0 週）、1c 材料なし（飽和は RFC-0048 で 2027-02-27 に定義する）、
+> 2 部分的（承認者・理由・却下本文・版履歴は残る。公開側の連鎖は確かめていない）、3 未達（Q1 は
+> IPD の中でだけ答えが出た）、4 達成（`.bak` は公開の木から外れ、逐語断片は D-P0-03-3 = A+C で
+> 開示と取り下げの扱いに決まった）、5 部分的（wind-down の試し運転が残る）。
+
 ## Alternatives Considered
 
 ### 削減モラトリアムの宣言

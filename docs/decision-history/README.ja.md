@@ -111,7 +111,7 @@
 | [0098](0098-weekly-single-session-and-triage-delegation.ja.md) | 週次チェーンの単一セッション化と修理の task-triage loop への委譲 `[AKC: Maintain]` | 2026-08-24 | 2026-10-24 |  |
 | [0099](0099-weekly-report-instrument-redesign.ja.md) | 週次レポート内容の再設計 — A–E quote 監査から 6 節の計器型文書へ `[AKC: Measure]` | 2026-08-26 | 2026-11-11 |  |
 | [0100](0100-retire-chaos-tdd-by-default-mandate.ja.md) | chaos-TDD by-default 義務の退役 — fault column は opt-in の判断に戻す | 2026-08-29 | 2026-08-29 |  |
-| [0101](0101-instrument-dissolution-mandate.ja.md) | 計器の溶解義務 — 新しい計器は消費計画を明記する `[AKC: Measure]` | 2026-08-29 | 2026-10-17 |  |
+| [0101](0101-instrument-dissolution-mandate.ja.md) | 計器の溶解義務 — 新しい計器は消費計画を明記する `[AKC: Measure]` | 2026-08-29 | 2027-01-02 |  |
 | [0102](0102-retire-codemaps.ja.md) | docs/CODEMAPS の退役 — 構造は保存せずコードから導出する `[AKC: Maintain]` | 2026-09-05 | 2026-09-05 |  |
 | [0103](0103-retire-the-wiki-mechanism.ja.md) | wiki 機構の退役 — 形は正しく、本番モデルが成立させない | 2026-09-05 | 2026-09-05 |  |
 | [0104](0104-novelty-gate-retrieval-topk.ja.md) | novelty gate は候補検索の top-k に対して判定する（在庫全部ではない） `[AKC: Curate]` | 2026-09-07 | 2026-10-31 |  |
