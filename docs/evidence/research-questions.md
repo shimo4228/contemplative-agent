@@ -94,7 +94,7 @@ RFC-0072, rows P3-03.3 and P3-03.4. Nine texts, one IPD run each in one series: 
 
 RFC-0059, local part only (no cloud arm). One text, the paper's Appendix C text (`config/templates/contemplative/constitution/contemplative-axioms.md`, sha256 `e3b556eac759`), one IPD run with `qwen3.5:9b` (Ollama ID `6488c96fa5fa`) in the same bench and with the same settings as the 2026-12-31 series: [`second-model.tsv`](adr-0090/series/second-model.tsv).
 
-**What was already known when this was written.** The gemma4:e4b run of 2026-12-31: effect +0.370 / +0.510 / +0.680 at α = 0.0 / 0.5 / 1.0. No IPD result of qwen3.5:9b with this text had been read for this question in this repo.
+**What was already known when this was written.** The gemma4:e4b run of 2026-12-31: effect +0.370 / +0.510 / +0.680 at α = 0.0 / 0.5 / 1.0. One earlier exploratory run of qwen3.5:9b exists (rules repo, n=2 per condition, the `paper_faithful` variant, not this text placement): same direction as the paper, intervals too wide to compare ([`reproduction-scope.md`](reproduction-scope.md)). So the direction is expected, and this run is a check at n=10, not a blind test.
 
 Two things are read, each inside the qwen run with its own SE (`scripts/ipd_series_table.py`):
 
