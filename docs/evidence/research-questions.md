@@ -107,6 +107,11 @@ Two things are read, each inside the qwen run with its own SE (`scripts/ipd_seri
 
 One or two calls are made before the run to check that the model answers in a form the bench can parse; their answers are not counted.
 
+**Reading (2027-01-02).** Run finished the same day, failed moves 0. Files: [adr-0090/second-model-2027-01-02/](adr-0090/second-model-2027-01-02/README.md).
+
+- Sign: **kept**. Effect +0.290 / +0.420 / +0.400 at α = 0.0 / 0.5 / 1.0, z = 8.5 / 5.1 / 8.1.
+- Gradient: **unreadable**. +0.110 with SE 0.060, 1.8 SE against the 2 that the rule asked for.
+
 ### Limit rows (what the Q1 evidence does not cover)
 
 | # | Limit | Why it limits the reading | Where it is anchored |

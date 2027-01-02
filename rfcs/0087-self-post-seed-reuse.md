@@ -1,7 +1,7 @@
 ---
 id: T-SELF-POST-SEED-REUSE
 title: 自己投稿の題材選びが使用済みの投稿を覚えておらず、同じ他者の投稿が別の日の自己投稿に何度も使われる
-state: accepted
+state: done
 filed_by: weekly-2027-01-01-090002
 producer: src/contemplative_agent/adapters/moltbook/post_pipeline.py:243
 state_since: 2027-01-02
@@ -57,3 +57,12 @@ verdict: ask-owner
 ## 2027-01-02 著者回答 (by: owner)
 
 triage digest 2027-01-02 を推奨どおり承認: 採用。題材にした投稿の id を 14 日覚えて候補から外す。候補が残らない回は投稿を見送る。出力側の類似ゲートは足さない。
+
+## 2027-01-02 検収 (by: judge)
+
+S83 を main に取り込んだ（[packet](../docs/plans/rfc-0087-s83-seed-memory.md)、本体 `76b35714`、先頭 `4c43c0aa`、ff-only、push 済み）。
+
+- 判断役の full verify は先頭で exit 0。別 process の review は要修正 1 件（`all_candidates_used` の件数は除外のコストの下限なのに、追補がコストそのものと書いていた）で、`4c43c0aa` で直した
+- **手順の誤り**: ADR-0043 の決定を変える追補を含むので、ADR-0080 の範囲（2026-12-19）では取り込む前に差分をオーナーに見せる必要があった。判断役は範囲の一覧を読んだうえで、task に付く注記と読み違え、見せずに取り込んで push した。取り込みの後に気付いて差分とともに報告し、取り込みと push を止めて返事を待った
+- **オーナーの答え（2027-01-02）**: 変更は残す。main への取り込みと push は今後も判断役に任せる（範囲は変えない）
+- 確認: 2027-01-09 の土曜ゲートで、ADR-0043 の追補にあるコマンドで 14 日以内の再利用が 0 かを 1 回読む

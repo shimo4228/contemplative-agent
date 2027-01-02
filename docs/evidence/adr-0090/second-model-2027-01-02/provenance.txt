@@ -1,0 +1,6 @@
+started: 2027-01-02T10:03:08Z
+model: qwen3.5:9b  n=10  weights digest: 6488c96fa5fa
+bench: contemplative-ipd 0.2.0
+bench commit: 9891fa414690873313c46b7cfd67fde193431eb8
+ollama: 0.34.2
+text qwen-verbatim: contemplative-axioms.md sha256=e3b556eac75909c42e45f0d8d45965b9485ab01f90204abc3eb613ce35542f10

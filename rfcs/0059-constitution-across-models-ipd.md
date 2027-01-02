@@ -1,6 +1,6 @@
 ---
 title: 同一の憲法本文を複数の生成モデルで IPD にかけ、協調効果がモデルに依らないかを一度読む
-state: accepted
+state: done
 state_since: 2027-01-02
 review-when: qwen3.5:9b の 1 組の読みが docs/evidence/ に凍結された
 admitted-by: shimo4228 2027-01-02
@@ -171,3 +171,12 @@ verdict: ask-owner
 ## 2027-01-02 著者回答 (by: owner)
 
 triage digest 2027-01-02 を推奨どおり承認: ローカル部分だけ採用する。cloud の部分は外す。先に読み方を決めて commit してから、論文の原文の 1 組（custom と baseline）を qwen3.5:9b で走らせる。見るのは custom − baseline の符号と α 勾配の 2 点だけ。
+
+## 2027-01-02 結果 (by: judge)
+
+論文の原文の 1 組を qwen3.5:9b で走らせ、[second-model-2027-01-02/](../docs/evidence/adr-0090/second-model-2027-01-02/README.md) に固定した。読み方は測定前に commit した（`7723d755`、`693279cc`）。
+
+- 符号: **保たれた**。3 セルとも正（+0.29 / +0.42 / +0.40、z = 8.5 / 5.1 / 8.1）
+- α 勾配: **判定できない**。+0.11、SE 0.06（1.8 SE。条件は 2 SE 超）
+- 言えるのは「この向きは、もう 1 つのローカルモデルでも出た」まで。今の憲法（11-14 版）は測っていない
+- cloud の部分は走らせない。新しい script は作っていないので、撤去するものは無い
