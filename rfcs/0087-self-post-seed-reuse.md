@@ -40,3 +40,13 @@ producer: `src/contemplative_agent/adapters/moltbook/post_pipeline.py:243`
 - Not taken: any gate on the generated post. The published bodies differ (0 exact duplicates), and output-side similarity gates are a
   rejected mechanism.
 - Related: ADR-0043, ADR-0075.
+
+## 2027-01-02 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+前提を確かめた: コードは題材を覚えていない（`post_pipeline.py:243-280` の絞り込みは購読 submolt・本文の有無・自分の投稿だけ、`feed_seeder.py:80-104` は毎回シャッフルして先頭から取る）。
+
+同じ投稿が別の session でまた題材に選ばれることも、`logs/relevance-*.jsonl` の `source: seed` の行で確かめた。ゲートを通った行のうち、前の session でも通っていた投稿の割合は、10-09 から 11-27 までの 7 週で 15〜60%。1 つの投稿は最多で 6 session で通った。11-28 以降は行数が週 2〜14 に減り、割合は読めない。間隔は最大 150 時間。起票の言い回しの組が同じ id かどうかは、この読みでは個別に確かめていない。
+
+- 推奨: 採用。既定: 使った題材の id を 14 日覚え、候補から外す。候補が残らない回は投稿を見送る（いまの「通る候補が無い回」と同じ）。出力側の類似ゲートは足さない

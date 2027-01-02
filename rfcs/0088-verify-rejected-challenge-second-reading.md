@@ -45,3 +45,12 @@ producer: `src/contemplative_agent/adapters/moltbook/verification.py:396`
 - Not taken: writing digests, challenge texts or answers into the parser or the labels.
 - The gain ends if the platform stops reissuing.
 - Related: RFC-0085 (done), RFC-0086 (done, read on 2027-01-09).
+
+## 2027-01-02 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+前提を確かめた: 拒否された答えは `verification.py:370` と `:396` で捨てられ、`:415-425` で棄権する。拒否された値は prompt に渡らない（`:384`）。`verification-audit.jsonl` で 2026-12-11 以降に受理が 1 度も無い再出題は `80fda566e313`（30 行）と `181d786e349f`（23 行）の 2 つ。
+
+- 推奨: 採用。既定: 1 問につき別の答えを最大 2 回まで試し、1 回の再出題で出す答えは 1 つ。計算は Python がやり直し、拒否済みの値は出さない。使い切ったらいまと同じく棄権する。連続失敗の自動停止は変えない
+- RFC-0086 の 2 週の読み（2027-01-09）が見るのは受理済みの答えがある問題の失敗なので、この変更と混ざらない

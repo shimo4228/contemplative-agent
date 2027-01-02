@@ -195,7 +195,7 @@ sibling records:
 > (third-party verbatim spans in public patterns unrepaired, D-P0-03-3 on
 > 11-21; the embedding `.bak` is out of the public tree since PR #14 and only
 > history remains, D-P0-03-1 on 11-21; adapter count and permissions unchanged).
-
+>
 > **Note (2027-01-02, T4 run 3 — Saturday gate `gate-2027-01-01`)**: the target set is
 > the census registry (live 19 + kept 3). Retirement candidates: 0. Live rows added since
 > run 2, and their readers:

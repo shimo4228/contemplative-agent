@@ -155,3 +155,13 @@ RFC-0072 の 3 つの読みはまだ evidence に無い。
 verdict: dead-band
 
 RFC-0072 の 3 つの読みのうち evidence にあるのは P3-03.2（null pair）だけ。残り 2 つは今日の digest で開始を聞く。
+
+## 2027-01-02 triage 照合 (by: judge)
+
+verdict: ask-owner
+
+再開条件が成立した: RFC-0072 の 3 つの読みが evidence に入った（`22d7832e`、RFC-0072 は done）。採否を digest で聞く。
+
+- 推奨: ローカル部分だけ採用する。cloud の部分は D-P1-11-1 = B（凍結）のとおり走らせない
+- 本文の版: この RFC が書く「現行 08-09 版」は古い（現行は 11-14 版）。S81 で差がはっきり出たのは論文の原文なので、原文の 1 組（custom と baseline）を qwen3.5:9b で走らせ、gemma の S81 の行と並べる
+- 前提: `ollama list` に qwen3.5:9b がある。1 回の時間は gemma で約 35 分（S81）、qwen は未測定

@@ -119,3 +119,9 @@ verdict: dead-band
 verdict: dead-band
 
 (a) 2027-02-27、(b) 2027-Q2 は先。(c) は 12-26 から変化なし: `sw_vers` 27.2.1、`ollama --version` 0.34.2。
+
+## 2027-01-02 triage 照合 (by: judge)
+
+verdict: dead-band
+
+(a) 2027-02-27、(b) 2027-Q2 は先。(c) は 12-30 から変化なし: `sw_vers` 27.2.1、`ollama --version` 0.34.2。

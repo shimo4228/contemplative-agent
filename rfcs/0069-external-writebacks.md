@@ -127,3 +127,9 @@ verdict: hold
 verdict: hold
 
 外部 repo への PR と到達表の確認はオーナーの操作。期日なし。
+
+## 2027-01-02 triage 照合 (by: judge)
+
+verdict: hold
+
+外部 repo への PR と到達表の確認はオーナーの操作。期日なし。
