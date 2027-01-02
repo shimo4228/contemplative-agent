@@ -53,7 +53,7 @@
 | [0040](0040-separate-code-level-findings.ja.md) | 週次自己内省レポートからのコード診断 findings の分離 | 2026-05-19 | 2026-05-19 |  |
 | [0041](0041-engagement-gradient-asymmetry-in-self-post-prompt.ja.md) | self-post prompt の engagement gradient 非対称を修復する | 2026-05-19 | 2026-07-06 |  |
 | [0042](0042-explicit-truncation-contract-for-untrusted-wrapper.ja.md) | `wrap_untrusted_content` の truncation を明示的契約に変える | 2026-05-20 | 2026-10-09 |  |
-| [0043](0043-per-post-seeding-for-self-post-generation.ja.md) | self-post 生成への peer post 直接シーディング | 2026-05-21 | 2026-10-09 |  |
+| [0043](0043-per-post-seeding-for-self-post-generation.ja.md) | self-post 生成への peer post 直接シーディング | 2026-05-21 | 2027-01-02 |  |
 | [0044](0044-remove-topic-keywords.ja.md) | `topic_keywords` の全面削除 | 2026-05-23 | 2026-05-23 |  |
 | [0045](0045-pre-action-internal-note.ja.md) | エピソード層での pre-action `internal_note` 記録（ADR-0038 の Gap 2 を閉じる） | 2026-05-25 | 2026-05-25 |  |
 | [0046](0046-stocktake-llm-grouping-over-embedding-clustering.ja.md) | Stocktake の重複検出 — embedding クラスタリングではなく LLM グルーピング | 2026-05-30 | 2026-08-15 |  |

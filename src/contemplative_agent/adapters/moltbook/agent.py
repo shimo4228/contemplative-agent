@@ -34,12 +34,14 @@ from .config import (
     OLLAMA_MODEL,
     RATE_LIMITS,
     RATE_STATE_PATH,
+    SEED_MEMORY_PATH,
 )
 from .content import ContentManager
 from .feed_manager import FeedManager
 from .novelty import NoveltyGate
 from .post_pipeline import PostPipeline
 from .reply_handler import ReplyHandler
+from .seed_memory import SeedMemory
 from .session_context import SessionContext
 from .session_quota import SessionQuota, plan_session_quota
 from .submolt_scope import SubmoltScopeScan, scan_submolt_scope
@@ -184,6 +186,7 @@ class Agent:
             get_feed=self._get_feed,
             confirm_action=self._confirm_action,
             novelty_gate=self._novelty_gate,
+            seed_memory=SeedMemory(SEED_MEMORY_PATH),
             handle_verification=self._handle_verification,
         )
 

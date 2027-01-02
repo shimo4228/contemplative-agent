@@ -648,6 +648,13 @@ reads the feed's section and writes neither. It holds ids, digests
 and numbers only, and is excluded from the public research-data sync. Deleting
 it is safe: the next session starts empty.
 
+`seed-memory.jsonl` ([ADR-0043](decision-history/0043-per-post-seeding-for-self-post-generation.md)
+amendment, RFC-0087) is both a log and the memory of used self-post seeds: one `seed_used`
+row per peer post behind a published self-post (`post_id` the self-post, `seed_id` the peer
+post), and one `all_candidates_used` row per post cycle skipped because every candidate had
+been used. A post used in the last 14 days is left out of seed selection. Ids only, no text;
+not in the public sync. Deleting it lets used posts seed again.
+
 ---
 
 ## Failure Behaviour

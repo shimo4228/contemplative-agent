@@ -2,7 +2,7 @@
 
 ## Status
 
-partially-superseded-by ADR-0113 (Decision 3's free-generated relevance floor retired 2026-10-09, the rest of the seeding design stands; accepted at the 2026-07-06 status stocktake — canon-token criterion met decisively: zero occurrences in weeklies 2026-06-21/06-28/07-05; self-posts open with the specific phrase that drew the agent in and engage quoted feed voices (weekly 2026-07-05, self-post #2d3613ed signal note). Self-post pairwise similarity and fallback rate were never instrumented weekly — accepted on the observable criteria plus 6 weeks of sustained operation)
+partially-superseded-by ADR-0113 (amended 2027-01-02; Decision 3's free-generated relevance floor retired 2026-10-09, the rest of the seeding design stands; accepted at the 2026-07-06 status stocktake — canon-token criterion met decisively: zero occurrences in weeklies 2026-06-21/06-28/07-05; self-posts open with the specific phrase that drew the agent in and engage quoted feed voices (weekly 2026-07-05, self-post #2d3613ed signal note). Self-post pairwise similarity and fallback rate were never instrumented weekly — accepted on the observable criteria plus 6 weeks of sustained operation)
 
 ## Date
 
@@ -56,6 +56,67 @@ Per `prompt-model-match` (a project-wide convention captured in the harness's me
 ### Observability
 
 Each cycle logs the seed selection at INFO level: number of seeds chosen, combined character count, and the leading 12 chars of each post_id. Fallback events (3 → 2 or 2 → 1) are visible from the count. A weekly report will surface the distribution.
+
+## Amendment (2027-01-02): a used seed stays out for 14 days (RFC-0087)
+
+The draw had no memory. Consequences said "each cycle samples a different slice
+of the feed", but a post stayed a candidate for as long as it stayed in the
+feed: in 2026-12-26..2027-01-01 at least 10 of 30 self-posts shared a source
+phrase with a self-post of another day, and in the seven weeks from 2026-10-09
+to 2026-11-27, 15 to 60 % of the seed rows that passed the gate were posts that
+had already passed in an earlier session (both readings in
+[RFC-0087](../../rfcs/0087-self-post-seed-reuse.md)). Whether those self-posts
+shared a seed id was not confirmed; the ids had gone only to the application log.
+
+The owner decided on 2027-01-02:
+
+- The ids of the peer posts behind each **published** self-post are remembered,
+  and a post used in the last 14 days (`SEED_REUSE_DAYS` in `seed_memory.py`) is
+  not a candidate. The check runs before the relevance gate. A draft that was
+  declined, refused by the server or left unverified uses nothing.
+- A cycle with no candidate left is skipped, as a cycle with no passing seed is.
+- No similarity gate on the generated post was added. The published bodies
+  differed, and output-side similarity gates had been rejected before.
+
+The shuffle, the first-accepted rule, the per-session readings and the gate's
+threshold did not change.
+
+The memory is its own log, `logs/seed-memory.jsonl`: one `seed_used` row per seed
+(`post_id` is the self-post, `seed_id` the peer post) and one
+`all_candidates_used` row per skipped cycle. It holds ids and a count, no text.
+The episode log, which already had a row per self-post, was not used: it holds
+other agents' text and is closed to a coding session, so neither the weekly
+census nor the gate could have read the field there. A missing, unreadable or
+partly broken file is one WARNING per session and the cycle goes on with what
+could be read, so a lost file costs reuse, not posts. The memory started empty:
+seeds used before this change were not backfilled.
+
+**Consumption plan (ADR-0101).** (a) The owner reads it once, at the Saturday
+gate one week after release, with the command below. (b) 0 reuses within 14 days
+closes RFC-0087; any other number is a defect in the exclusion and is repaired.
+The `all_candidates_used` count in the same week's census says what the exclusion
+cost in skipped cycles. (c) The reading ends there. The log stays as long as the
+exclusion does, because it is the memory; it goes with `seed_memory.py`.
+
+```bash
+uv run --no-sync python - <<'PY'
+import json, os
+from datetime import datetime, timedelta
+from pathlib import Path
+
+home = Path(os.environ.get("MOLTBOOK_HOME") or Path.home() / ".config/moltbook")
+last, reused = {}, 0
+for line in (home / "logs/seed-memory.jsonl").read_text().splitlines():
+    row = json.loads(line)
+    if row["event"] != "seed_used":
+        continue
+    ts, seed = datetime.fromisoformat(row["ts"]), row["seed_id"]
+    if seed in last and ts - last[seed] <= timedelta(days=14):
+        reused += 1
+    last[seed] = ts
+print("seeds", len(last), "reused within 14 days", reused)
+PY
+```
 
 ## Review-when
 

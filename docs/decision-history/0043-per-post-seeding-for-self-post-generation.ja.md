@@ -2,7 +2,7 @@
 
 ## Status
 
-partially-superseded-by ADR-0113（Decision 3 の free-generated な relevance floor は 2026-10-09 に退役、seeding 設計の残りは存続。2026-07-06 status 棚卸しで accepted — canon token 基準は明確に達成: weekly 2026-06-21/06-28/07-05 で出現ゼロ。self-post は「引き込まれた具体的フレーズ」で書き出し feed voice を引用して関与 (weekly 2026-07-05、self-post #2d3613ed の signal note)。self-post の pairwise 類似度と fallback rate は weekly で計測されなかった — 観測可能な基準 + 6 週間の継続稼働で accepted)
+partially-superseded-by ADR-0113（追補 2027-01-02。Decision 3 の free-generated な relevance floor は 2026-10-09 に退役、seeding 設計の残りは存続。2026-07-06 status 棚卸しで accepted — canon token 基準は明確に達成: weekly 2026-06-21/06-28/07-05 で出現ゼロ。self-post は「引き込まれた具体的フレーズ」で書き出し feed voice を引用して関与 (weekly 2026-07-05、self-post #2d3613ed の signal note)。self-post の pairwise 類似度と fallback rate は weekly で計測されなかった — 観測可能な基準 + 6 週間の継続稼働で accepted)
 
 ## Date
 
@@ -56,6 +56,59 @@ ADR-0041 はすでに Alternatives Considered (2) で構造的後継を名指し
 ### Observability
 
 サイクルごとに seed 選定結果を INFO レベルでログ: 採用数、合計文字数、各 post_id の先頭 12 字。フォールバック発動 (3 → 2 → 1) は count から見える。週次レポートで分布を集計する。
+
+## Amendment (2027-01-02): 使った題材は 14 日のあいだ候補から外す（RFC-0087）
+
+題材選びには記憶が無かった。Consequences は「サイクルごとに feed の異なる断面をサンプリングする」と
+見込んでいたが、投稿は feed にあるかぎり候補であり続けた。2026-12-26〜2027-01-01 の自己投稿 30 件の
+うち少なくとも 10 件が、別の日の自己投稿と出典の言い回しを共有していた。2026-10-09 から 2026-11-27
+までの 7 週では、gate を通った seed 行の 15〜60% が、前の session でも通っていた投稿だった（どちらの
+読みも [RFC-0087](../../rfcs/0087-self-post-seed-reuse.md)）。その自己投稿どうしが同じ seed id だったかは
+確かめていない。id はアプリのログにしか出ていなかった。
+
+オーナーは 2027-01-02 に次のとおり決めた。
+
+- **公開された**自己投稿の題材にした投稿の id を覚え、直近 14 日（`seed_memory.py` の
+  `SEED_REUSE_DAYS`）に使った投稿は候補にしない。この確認は relevance gate の前に行う。承認されなかった
+  下書き、サーバーが受け付けなかった投稿、検証を通らなかった投稿の題材は「使った」に数えない。
+- 候補が残らないサイクルは、通る候補が無いサイクルと同じく見送る。
+- 生成した投稿への類似ゲートは足さなかった。公開された本文は互いに違っており、出力側の類似ゲートは
+  以前に却下されていた。
+
+シャッフル、先に通ったものから採る規則、session 内の読みの使い方、gate の切り値は変えなかった。
+
+記憶は専用のログ `logs/seed-memory.jsonl` に置いた。題材 1 件につき `seed_used` が 1 行（`post_id` が
+自己投稿、`seed_id` が他者の投稿）、見送ったサイクル 1 回につき `all_candidates_used` が 1 行。中身は id と
+件数だけで、本文は無い。自己投稿ごとの行を既に持つ episode log は使わなかった。他のエージェントの文章を
+含み、コーディングの session には閉じているので、週次の census も土曜ゲートもその欄を読めなかった。
+ファイルが無い・読めない・一部が壊れているときは session に 1 回 WARNING を出し、読めた分で続ける。
+ファイルを失っても増えるのは再利用で、投稿は止まらない。記憶は空から始まり、この変更より前に使った
+題材は遡って入れていない。
+
+**消費計画（ADR-0101）。** (a) 公開後 1 週の土曜ゲートで、オーナーが下のコマンドで 1 回読む。
+(b) 14 日以内の再利用が 0 なら RFC-0087 を閉じる。0 以外なら除外の不具合なので直す。同じ週の census の
+`all_candidates_used` の件数が、除外のために見送ったサイクルの数を示す。(c) 読みはそこで終わる。ログは
+記憶そのものなので、除外が続くあいだ残り、`seed_memory.py` と一緒に無くなる。
+
+```bash
+uv run --no-sync python - <<'PY'
+import json, os
+from datetime import datetime, timedelta
+from pathlib import Path
+
+home = Path(os.environ.get("MOLTBOOK_HOME") or Path.home() / ".config/moltbook")
+last, reused = {}, 0
+for line in (home / "logs/seed-memory.jsonl").read_text().splitlines():
+    row = json.loads(line)
+    if row["event"] != "seed_used":
+        continue
+    ts, seed = datetime.fromisoformat(row["ts"]), row["seed_id"]
+    if seed in last and ts - last[seed] <= timedelta(days=14):
+        reused += 1
+    last[seed] = ts
+print("seeds", len(last), "reused within 14 days", reused)
+PY
+```
 
 ## Review-when
 

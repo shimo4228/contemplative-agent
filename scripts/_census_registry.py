@@ -37,6 +37,7 @@ from _md import md_safe, printable
 from contemplative_agent.adapters.moltbook.feed_order import CANDIDATE_SOURCES, FEED_ORDER_REASONS
 from contemplative_agent.adapters.moltbook.relevance_gate import ENFORCE_REASONS
 from contemplative_agent.adapters.moltbook.reply_order import REPLY_ORDER_REASONS, REPLY_ROUTES
+from contemplative_agent.adapters.moltbook.seed_memory import SEED_MEMORY_EVENTS
 from contemplative_agent.core.llm.decision import DECISION_REASONS
 
 # Episode-log day files (any suffix) live in logs/episodes/ since ADR-0107;
@@ -279,6 +280,10 @@ REGISTRY: tuple[Entry, ...] = (
     Entry("reply-order-*.jsonl", "ADR-0113", category="reason", enum_fields=("reason", "route"),
           enum_values=(("reason", REPLY_ORDER_REASONS), ("route", REPLY_ROUTES)),
           numeric_fields=("p_top",)),
+    # RFC-0087: the peer posts behind each published self-post (seed_used, one row per
+    # seed) and the post cycles skipped because every candidate had been used.
+    Entry("seed-memory.jsonl", "ADR-0043", category="event", enum_fields=("event",),
+          enum_values=(("event", SEED_MEMORY_EVENTS),), numeric_fields=("candidates",)),
     # kept 2026-09-26 gate, again 2027-01-02 (T4 run 3); `until` = the T4 run 4 date (ADR-0101)
     Entry("insight-worth.jsonl", "ADR-0097", status=KEPT, until="2027-04-03"),
     Entry("noise-*.jsonl", "ADR-0060", status=KEPT, until="2027-04-03"),

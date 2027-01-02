@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timezone
 from typing import Any
 
@@ -33,6 +33,7 @@ from .llm_functions import (
 from .novelty import NoveltyGate
 from .publish import VerificationHandler, client_error_guard, log_published, passes_verification
 from .relevance_gate import CONFIGURATION_REASONS, SOURCE_SEED, RecordedReading
+from .seed_memory import SEED_REUSE_DAYS, SeedMemory
 from .session_context import SessionContext
 
 logger = logging.getLogger(__name__)
@@ -129,6 +130,7 @@ class PostPipeline:
         get_feed: Callable[[], list[dict]],
         confirm_action: Callable[..., bool],
         novelty_gate: NoveltyGate,
+        seed_memory: SeedMemory,
         handle_verification: VerificationHandler,
     ) -> None:
         self._ctx = ctx
@@ -141,6 +143,7 @@ class PostPipeline:
         self._get_feed = get_feed
         self._confirm_action = confirm_action
         self._novelty_gate = novelty_gate
+        self._seed_memory = seed_memory
         self._handle_verification = handle_verification
 
     def run_cycle(
@@ -238,6 +241,7 @@ class PostPipeline:
             content_hash=content_hash,
             thinking=generated.thinking,
             selection_fields=selection_episode_fields(generated),
+            seed_ids=[str(s.get("id") or "") for s in feed_seeds],
         )
 
     def _seed_candidates(self, posts: list[dict]) -> list[dict]:
@@ -279,6 +283,35 @@ class PostPipeline:
                 )
         return candidates
 
+    def _drop_used_seeds(self, candidates: list[dict]) -> list[dict]:
+        """Leave out posts that seeded a published self-post lately (RFC-0087).
+
+        Runs before the relevance gate, so a used post costs no LLM call. When
+        it leaves nothing the cycle is skipped like one with no passing seed,
+        and recorded under its own reason.
+        """
+        if not candidates:
+            return candidates
+        used = self._seed_memory.recent_ids()
+        fresh = [p for p in candidates if str(p.get("id") or "") not in used]
+        if not fresh:
+            logger.info(
+                "post-seeding: all %d candidate(s) seeded a self-post in the last %d days "
+                "(all_candidates_used), skipping post cycle",
+                len(candidates),
+                SEED_REUSE_DAYS,
+            )
+            self._seed_memory.record_all_used(len(candidates))
+        elif len(fresh) < len(candidates):
+            logger.info(
+                "post-seeding: left out %d of %d candidate(s) that seeded a self-post "
+                "in the last %d days",
+                len(candidates) - len(fresh),
+                len(candidates),
+                SEED_REUSE_DAYS,
+            )
+        return fresh
+
     def _select_and_log_seeds(self, posts: list[dict]) -> list[dict]:
         """Sample peer-post seeds (ADR-0043); empty list when none pass.
 
@@ -289,7 +322,10 @@ class PostPipeline:
         later post the same way, so it ends the walk and the cycle, the same
         call the feed makes.
         """
-        candidates = self._seed_candidates(posts)
+        feed_candidates = self._seed_candidates(posts)
+        candidates = self._drop_used_seeds(feed_candidates)
+        if feed_candidates and not candidates:
+            return []
         threshold = self._domain.relevance_threshold_score4
         # The fail-closed reading that ended the walk, when one did.
         closed: list[RecordedReading] = []
@@ -499,6 +535,7 @@ class PostPipeline:
         content_hash: str,
         thinking: str | None = None,
         selection_fields: Mapping[str, Any] | None = None,
+        seed_ids: Sequence[str] = (),
     ) -> None:
         """POST the content and record it in episodes / memory / NoveltyGate.
 
@@ -507,6 +544,8 @@ class PostPipeline:
         for later inspection (comment report), never published.
         ``selection_fields`` (``selection_episode_fields``) go onto the episode
         as they are; the comment report prints the skill names from them.
+        ``seed_ids`` are the peer posts it was written from, remembered once
+        the post is visible so later cycles leave them out (RFC-0087).
         """
         ctx = self._ctx
         with client_error_guard("post dynamic content", on_rate_limited=ctx.set_rate_limited):
@@ -555,6 +594,7 @@ class PostPipeline:
             # collapse.
             self._get_content().mark_posted(content)
             ctx.own_post_ids.add(post_id)
+            self._seed_memory.record_used(post_id, seed_ids)
             ctx.actions_taken.append(f"Posted: {title}")
             # Preview only: full bodies in *.log become anomaly-sweep noise
             # and cross the self-written-log trust boundary (F1.1 2026-07-11).

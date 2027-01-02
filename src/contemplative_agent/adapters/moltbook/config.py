@@ -33,6 +33,8 @@ EPISODE_LOG_DIR = MOLTBOOK_DATA_DIR / "logs"
 # is a folder, not a filename regex over everything in logs/. Every other file
 # under EPISODE_LOG_DIR is self-written telemetry and stays readable (ADR-0107).
 EPISODES_DIR = EPISODE_LOG_DIR / "episodes"
+# RFC-0087: ids of the peer posts behind each published self-post (seed_memory).
+SEED_MEMORY_PATH = EPISODE_LOG_DIR / "seed-memory.jsonl"
 
 COMMENTED_CACHE_PATH = MOLTBOOK_DATA_DIR / "commented_cache.json"
 # RFC-0046 S38: relevance readings remembered across sessions (relevance_cache).

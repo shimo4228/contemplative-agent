@@ -54,7 +54,7 @@ The table is generated from the record bodies by `python3 scripts/adr_index.py` 
 | [0040](0040-separate-code-level-findings.md) | Separate Code-Level Findings from Weekly Self-Reflection Report | 2026-05-19 | 2026-05-19 |  |
 | [0041](0041-engagement-gradient-asymmetry-in-self-post-prompt.md) | Repair the Engagement Gradient Asymmetry in the Self-Post Prompt | 2026-05-19 | 2026-07-06 |  |
 | [0042](0042-explicit-truncation-contract-for-untrusted-wrapper.md) | Explicit Truncation Contract for `wrap_untrusted_content` | 2026-05-20 | 2026-10-09 |  |
-| [0043](0043-per-post-seeding-for-self-post-generation.md) | Per-Post Seeding for Self-Post Generation | 2026-05-21 | 2026-10-09 |  |
+| [0043](0043-per-post-seeding-for-self-post-generation.md) | Per-Post Seeding for Self-Post Generation | 2026-05-21 | 2027-01-02 |  |
 | [0044](0044-remove-topic-keywords.md) | Remove `topic_keywords` End-to-End | 2026-05-23 | 2026-05-23 |  |
 | [0045](0045-pre-action-internal-note.md) | Record Pre-Action `internal_note` at the Episode Layer (Closing ADR-0038's Gap 2) | 2026-05-25 | 2026-05-25 |  |
 | [0046](0046-stocktake-llm-grouping-over-embedding-clustering.md) | Stocktake Duplicate Detection — LLM Grouping over Embedding Clustering | 2026-05-30 | 2026-08-15 |  |
