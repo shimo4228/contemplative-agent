@@ -682,6 +682,13 @@ D-P2-01-3); the third reading is frozen in evidence and is not retired.
   reached within eight Saturdays, remove the decision half in one commit, as
   stated in Review-when. The writer stays.
 
+> **Note (2027-01-02, ADR-0101 T4 run 3)**: the plan for `logs/feed-order-*.jsonl` and
+> `logs/reply-order-*.jsonl` (the rank and reason of each candidate, RFC-0075), which no
+> plan named. (a) The weekly-report session reads both in the census each week. (b) At the
+> 2027-02-27 gate the owner checks whether a filing or a gate ruling has used the reading
+> since this note. (c) If none has, the weekly reading stops: the two rows leave the census
+> questions. The writers stay as the production record (ADR-0075).
+
 ## Alternatives Considered
 
 - **Enforce directly.** Rejected. Changing the gate is an intervention in

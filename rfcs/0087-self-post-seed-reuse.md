@@ -1,11 +1,14 @@
 ---
 id: T-SELF-POST-SEED-REUSE
 title: 自己投稿の題材選びが使用済みの投稿を覚えておらず、同じ他者の投稿が別の日の自己投稿に何度も使われる
-state: draft
+state: accepted
 filed_by: weekly-2027-01-01-090002
 producer: src/contemplative_agent/adapters/moltbook/post_pipeline.py:243
 state_since: 2027-01-02
 origin: gate
+review-when: 実装が main に入り、その後 1 週の監査ログで、14 日以内に使った題材の再利用が 0 かを読んだ
+admitted-by: shimo4228 2027-01-02
+alignment: repair
 ---
 
 ## タスク
@@ -50,3 +53,7 @@ verdict: ask-owner
 同じ投稿が別の session でまた題材に選ばれることも、`logs/relevance-*.jsonl` の `source: seed` の行で確かめた。ゲートを通った行のうち、前の session でも通っていた投稿の割合は、10-09 から 11-27 までの 7 週で 15〜60%。1 つの投稿は最多で 6 session で通った。11-28 以降は行数が週 2〜14 に減り、割合は読めない。間隔は最大 150 時間。起票の言い回しの組が同じ id かどうかは、この読みでは個別に確かめていない。
 
 - 推奨: 採用。既定: 使った題材の id を 14 日覚え、候補から外す。候補が残らない回は投稿を見送る（いまの「通る候補が無い回」と同じ）。出力側の類似ゲートは足さない
+
+## 2027-01-02 著者回答 (by: owner)
+
+triage digest 2027-01-02 を推奨どおり承認: 採用。題材にした投稿の id を 14 日覚えて候補から外す。候補が残らない回は投稿を見送る。出力側の類似ゲートは足さない。

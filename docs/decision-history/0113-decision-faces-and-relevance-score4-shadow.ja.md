@@ -219,6 +219,8 @@ adopt 行は identity adopt の翌週に土曜ゲートが読む。(b) 3 回目�
 - (b) 4 回の読みの後、または累計 answered 行が 1,000 を超えた時点で、enforce（閾値を確定して gate を差し替える）か retire を決める。判断材料は would-be gate 率と live gate 率の差、latency p95 が 1 cycle に足す時間、answered 率。閾値は読みの後に置く。
 - (c) enforce の ADR が着地したら、shadow の欄は本番の記録になり、ログは残る。土曜 8 回で answered 1,000 行に届かなければ、Review-when に書いたとおり判断の半分を 1 commit で消す。書き手は残る。
 
+> **注記（2027-01-02、ADR-0101 T4 第 3 回）**: どの計画も名指していなかった `logs/feed-order-*.jsonl` と `logs/reply-order-*.jsonl`（候補ごとの順位と理由、RFC-0075）の計画。(a) weekly-report のセッションが毎週 census で両方を読む。(b) 2027-02-27 のゲートで、この注記より後にこの読みが起票かゲートの裁定に使われたかをオーナーが見る。(c) 使われていなければ毎週の読みをやめ、census の問いから 2 行を外す。書き手は本番の記録として残る（ADR-0075）。
+
 ## Alternatives Considered
 
 - **enforce を直接入れる。** 却下。gate の変更は行動への介入。本番の would-be gate 率と latency を見ずに閾値を置くと、RFC-0044 と同じ形になる（offline では成立、本番の代価は未測定）。

@@ -1,8 +1,10 @@
 ---
 title: 同一の憲法本文を複数の生成モデルで IPD にかけ、協調効果がモデルに依らないかを一度読む
-state: draft
-state_since: 2026-10-24
-review-when: RFC-0072 の 3 つの読みが docs/evidence/ に凍結された
+state: accepted
+state_since: 2027-01-02
+review-when: qwen3.5:9b の 1 組の読みが docs/evidence/ に凍結された
+admitted-by: shimo4228 2027-01-02
+alignment: instrument
 ---
 
 ## Summary
@@ -165,3 +167,7 @@ verdict: ask-owner
 - 推奨: ローカル部分だけ採用する。cloud の部分は D-P1-11-1 = B（凍結）のとおり走らせない
 - 本文の版: この RFC が書く「現行 08-09 版」は古い（現行は 11-14 版）。S81 で差がはっきり出たのは論文の原文なので、原文の 1 組（custom と baseline）を qwen3.5:9b で走らせ、gemma の S81 の行と並べる
 - 前提: `ollama list` に qwen3.5:9b がある。1 回の時間は gemma で約 35 分（S81）、qwen は未測定
+
+## 2027-01-02 著者回答 (by: owner)
+
+triage digest 2027-01-02 を推奨どおり承認: ローカル部分だけ採用する。cloud の部分は外す。先に読み方を決めて commit してから、論文の原文の 1 組（custom と baseline）を qwen3.5:9b で走らせる。見るのは custom − baseline の符号と α 勾配の 2 点だけ。

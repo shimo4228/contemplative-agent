@@ -1,0 +1,2 @@
+# label	path	note
+qwen-verbatim	$REPO_ROOT/config/templates/contemplative/constitution/contemplative-axioms.md	paper Appendix C text, sha256 e3b556eac759; run with OLLAMA_MODEL=qwen3.5:9b (RFC-0059)
