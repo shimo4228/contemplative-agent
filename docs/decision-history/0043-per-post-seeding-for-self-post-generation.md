@@ -83,7 +83,8 @@ threshold did not change.
 
 The memory is its own log, `logs/seed-memory.jsonl`: one `seed_used` row per seed
 (`post_id` is the self-post, `seed_id` the peer post) and one
-`all_candidates_used` row per skipped cycle. It holds ids and a count, no text.
+`all_candidates_used` row per cycle whose candidates had all been used. It holds
+ids and a count, no text.
 The episode log, which already had a row per self-post, was not used: it holds
 other agents' text and is closed to a coding session, so neither the weekly
 census nor the gate could have read the field there. A missing, unreadable or
@@ -94,8 +95,9 @@ seeds used before this change were not backfilled.
 **Consumption plan (ADR-0101).** (a) The owner reads it once, at the Saturday
 gate one week after release, with the command below. (b) 0 reuses within 14 days
 closes RFC-0087; any other number is a defect in the exclusion and is repaired.
-The `all_candidates_used` count in the same week's census says what the exclusion
-cost in skipped cycles. (c) The reading ends there. The log stays as long as the
+The `all_candidates_used` count in the same week's census is the number of cycles
+whose candidates had all been used, a lower bound on what the exclusion cost: a
+cycle whose remaining candidates then failed the relevance gate is not in it. (c) The reading ends there. The log stays as long as the
 exclusion does, because it is the memory; it goes with `seed_memory.py`.
 
 ```bash
